@@ -12,21 +12,18 @@ export async function GET() {
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const lease = await prisma.lease.findFirst({
-    where: { tenantId: session.tenantId, status: "ACTIVE" },
-    include: {
-      payments: {
-        where: { status: "PAID" },
-        orderBy: { dueDate: "asc" },
-        include: { lease: { include: { unit: { include: { property: true } }, tenant: true } } },
-      },
-    },
+  // All of the tenant's paid payments, including those on earlier leases (a renewal
+  // starts a new lease, and the receipts from before it must stay downloadable).
+  const paidPayments = await prisma.payment.findMany({
+    where: { status: "PAID", lease: { tenantId: session.tenantId } },
+    orderBy: { dueDate: "asc" },
+    include: { lease: { include: { unit: { include: { property: true } }, tenant: true } } },
   });
-  if (!lease || lease.payments.length === 0) {
+  if (paidPayments.length === 0) {
     return NextResponse.json({ error: "No paid receipts found" }, { status: 404 });
   }
   const year = new Date().getFullYear();
-  const receipts = lease.payments
+  const receipts = paidPayments
     .map((payment) => {
       const { lease } = payment;
       const tenantName = `${lease.tenant.firstName} ${lease.tenant.lastName}`;

@@ -26,6 +26,8 @@ export async function GET(request, { params }) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { filename } = await params;
+  // Documents are matched by fileKey, or by URL for records saved before fileKey was
+  // set from the uploaded file name (those got a random placeholder key).
   const safeName = path.basename(filename);
   if (safeName !== filename || filename.includes("..")) {
     return NextResponse.json({ error: "Invalid filename" }, { status: 400 });
@@ -34,7 +36,7 @@ export async function GET(request, { params }) {
     const activeBrand = await getActiveBrand();
     if (activeBrand) {
       const document = await prisma.document.findFirst({
-        where: { fileKey: safeName },
+        where: { OR: [{ fileKey: safeName }, { url: { endsWith: `/api/documents/serve/${safeName}` } }] },
         select: {
           property: { select: { brand: true } },
           tenant: { select: { brand: true } },
@@ -64,7 +66,7 @@ export async function GET(request, { params }) {
     var tenantId;
     var ownedPropertyIds;
     const document = await prisma.document.findFirst({
-      where: { fileKey: safeName },
+      where: { OR: [{ fileKey: safeName }, { url: { endsWith: `/api/documents/serve/${safeName}` } }] },
       select: {
         propertyId: true,
         tenantId: true,

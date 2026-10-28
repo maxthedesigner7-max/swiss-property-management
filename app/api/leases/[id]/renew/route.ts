@@ -28,6 +28,18 @@ export const POST = withErrorHandler(async (request, { params }) => {
   if (activeBrand && lease.unit.property.brand !== activeBrand) {
     return NextResponse.json({ error: "Lease not found" }, { status: 404 });
   }
+  // Renewing creates a new active lease; refuse if the unit already has one (e.g. this
+  // lease was renewed before, or the unit has been let to someone else since).
+  const otherActiveLease = await prisma.lease.findFirst({
+    where: { unitId: lease.unitId, status: "ACTIVE", id: { not: lease.id } },
+    select: { id: true },
+  });
+  if (otherActiveLease) {
+    return NextResponse.json(
+      { error: "This unit already has another active lease. Renew that lease instead." },
+      { status: 409 },
+    );
+  }
   const body = await request.json();
   const parsed = renewSchema.safeParse(body);
   if (!parsed.success) {

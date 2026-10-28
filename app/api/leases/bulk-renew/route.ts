@@ -36,6 +36,16 @@ export async function POST(request) {
   const results = [];
   for (let lease of leases) {
     try {
+      // An expired lease whose unit has since been let again must not be revived:
+      // that would put two active leases, and two rent schedules, on one unit.
+      const otherActiveLease = await prisma.lease.findFirst({
+        where: { unitId: lease.unitId, status: "ACTIVE", id: { not: lease.id } },
+        select: { id: true },
+      });
+      if (otherActiveLease) {
+        results.push({ leaseId: lease.id, newEndDate: "", error: "Unit already has another active lease" });
+        continue;
+      }
       const currentEnd = lease.endDate ? new Date(lease.endDate) : new Date();
       const newEndDate = addMonthsUTC(currentEnd, extensionMonths);
       const newRent = keepRent

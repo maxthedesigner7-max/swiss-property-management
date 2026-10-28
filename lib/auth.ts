@@ -4,23 +4,31 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import { authenticator } from "otplib";
 import { prisma } from "@/lib/prisma";
 
-const LOGIN_ATTEMPT_LIMIT = 5;
+// Brute-force protection: after 5 failed logins for an email, or from one IP, within
+// 15 minutes, further attempts are refused until the window ends. Only failures count,
+// so colleagues sharing an office IP aren't locked out by each other's normal logins.
+const MAX_FAILED_LOGINS = 5;
 const LOGIN_WINDOW_MS = 15 * 60_000;
-const loginAttempts = new Map<string, { count: number; resetAt: number }>();
+const failedLogins = new Map<string, { count: number; resetAt: number }>();
 
-/** Allows 5 login attempts per key (email or IP) per 15 minutes. */
-function allowLoginAttempt(key: string) {
+function isLoginBlocked(key: string) {
+  const entry = failedLogins.get(key);
+  return !!entry && Date.now() <= entry.resetAt && entry.count >= MAX_FAILED_LOGINS;
+}
+
+function recordFailedLogin(key: string) {
   const now = Date.now();
-  const entry = loginAttempts.get(key);
+  const entry = failedLogins.get(key);
   if (!entry || now > entry.resetAt) {
-    loginAttempts.set(key, { count: 1, resetAt: now + LOGIN_WINDOW_MS });
-    return true;
+    failedLogins.set(key, { count: 1, resetAt: now + LOGIN_WINDOW_MS });
+  } else {
+    entry.count++;
   }
-  if (entry.count >= LOGIN_ATTEMPT_LIMIT) {
-    return false;
+  if (failedLogins.size > 10_000) {
+    for (const [staleKey, stale] of failedLogins) {
+      if (now > stale.resetAt) failedLogins.delete(staleKey);
+    }
   }
-  entry.count++;
-  return true;
 }
 
 export const authOptions: NextAuthOptions = {
@@ -41,12 +49,18 @@ export const authOptions: NextAuthOptions = {
         const email = credentials.email.toLowerCase();
         const clientIp =
           request?.headers?.["x-forwarded-for"]?.split(",")[0]?.trim() ?? request?.headers?.["x-real-ip"] ?? "unknown";
-        if (!allowLoginAttempt(email) || !allowLoginAttempt(`ip:${clientIp}`)) {
+        const ipKey = `ip:${clientIp}`;
+        if (isLoginBlocked(email) || isLoginBlocked(ipKey)) {
           throw Error("TOO_MANY_ATTEMPTS");
         }
+        const fail = () => {
+          recordFailedLogin(email);
+          recordFailedLogin(ipKey);
+          return null;
+        };
         const user = await prisma.user.findUnique({ where: { email: credentials.email } });
         if (!user || !(await bcrypt.compare(credentials.password, user.password))) {
-          return null;
+          return fail();
         }
         if (user.twoFactorEnabled) {
           // Accepts either a current authenticator code or an unused backup code (which is then consumed).
@@ -59,7 +73,7 @@ export const authOptions: NextAuthOptions = {
           const backupIndex = user.twoFactorBackupCodes.indexOf(backupCode);
           const usedBackupCode = -1 !== backupIndex;
           if (!validTotp && !usedBackupCode) {
-            return null;
+            return fail();
           }
           if (usedBackupCode) {
             const remainingCodes = [...user.twoFactorBackupCodes];
@@ -67,6 +81,7 @@ export const authOptions: NextAuthOptions = {
             await prisma.user.update({ where: { id: user.id }, data: { twoFactorBackupCodes: remainingCodes } });
           }
         }
+        failedLogins.delete(email);
         return { id: user.id, email: user.email, name: user.name, role: user.role };
       },
     }),

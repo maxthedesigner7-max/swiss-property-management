@@ -5,6 +5,21 @@ import { withErrorHandler } from "@/lib/api-handler";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";
+
+const SERVE_PATH = "/api/documents/serve/";
+
+/** The stored file name if `url` points at a file uploaded through /api/upload, else null. */
+function uploadedFileName(url: string) {
+  let pathname: string;
+  try {
+    pathname = new URL(url, "http://localhost").pathname;
+  } catch {
+    return null;
+  }
+  const name = pathname.startsWith(SERVE_PATH) ? decodeURIComponent(pathname.slice(SERVE_PATH.length)) : "";
+  return name && !name.includes("/") && !name.includes("..") ? name : null;
+}
+
 const documentSchema = z.object({
   name: z.string().min(1),
   url: z.string().min(1),
@@ -66,7 +81,9 @@ export const POST = withErrorHandler(async (request) => {
       return NextResponse.json({ error: "Referenced record not found" }, { status: 404 });
     }
   }
-  const fileKey = `manual-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  // Files from /api/upload are served by their stored file name, which the serve
+  // route looks up as fileKey; links to anything else get a unique placeholder key.
+  const fileKey = uploadedFileName(url) ?? `manual-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const document = await prisma.document.create({
     data: {
       name: name,

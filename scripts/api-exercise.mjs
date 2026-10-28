@@ -36,6 +36,9 @@ class Session {
   constructor(label) {
     this.label = label;
     this.cookies = new Map();
+    // Each session gets its own client address so the app's per-IP API limits treat
+    // test sessions like separate visitors (proxy.php sets X-Real-IP in production).
+    this.ip = `127.${1 + Math.floor(Math.random() * 250)}.${1 + Math.floor(Math.random() * 250)}.${1 + Math.floor(Math.random() * 250)}`;
   }
   store(response) {
     for (const c of response.headers.getSetCookie?.() ?? []) {
@@ -51,7 +54,7 @@ class Session {
   }
   /** Calls the API; the step fails on 5xx or on a status outside `expect` (default 2xx). */
   async call(method, path, body, { expect, name, raw, headers: extra } = {}) {
-    const headers = { cookie: this.header(), ...extra };
+    const headers = { cookie: this.header(), "x-real-ip": this.ip, ...extra };
     let payload;
     if (body instanceof FormData || typeof body === "string") payload = body;
     else if (body !== undefined) {
@@ -68,21 +71,22 @@ class Session {
     } catch {}
     const ok = expect ? [].concat(expect).includes(response.status) : response.status >= 200 && response.status < 300;
     const label = name ?? `[${this.label}] ${method} ${path.replace(/[a-z0-9]{24,}/g, ":id").replace(/\?.*/, "?…")}`;
-    record(label, ok && response.status < 500, ok ? `${response.status}` : `status ${response.status}: ${text.slice(0, 300)}`);
+    // A 5xx only passes when the step explicitly expects it (e.g. 503 "service not configured").
+    record(label, ok, ok ? `${response.status}` : `status ${response.status}: ${text.slice(0, 300)}`);
     return { status: response.status, json, buffer, type: response.headers.get("content-type") ?? "" };
   }
-  async login(email, password, extra = {}) {
-    const csrfRes = await fetch(BASE + "/api/auth/csrf", { headers: { cookie: this.header() } });
+  async login(email, password, extra = {}, ip = undefined) {
+    const csrfRes = await fetch(BASE + "/api/auth/csrf", { headers: { cookie: this.header(), "x-real-ip": this.ip } });
     this.store(csrfRes);
     const { csrfToken } = await csrfRes.json();
     const r = await fetch(BASE + "/api/auth/callback/credentials", {
       method: "POST",
-      headers: { "content-type": "application/x-www-form-urlencoded", cookie: this.header() },
+      headers: { "content-type": "application/x-www-form-urlencoded", cookie: this.header(), "x-real-ip": this.ip, ...(ip ? { "x-forwarded-for": ip } : {}) },
       body: new URLSearchParams({ csrfToken, email, password, ...extra }),
       redirect: "manual",
     });
     this.store(r);
-    const session = await (await fetch(BASE + "/api/auth/session", { headers: { cookie: this.header() } })).json();
+    const session = await (await fetch(BASE + "/api/auth/session", { headers: { cookie: this.header(), "x-real-ip": this.ip } })).json();
     return { session, location: r.headers.get("location") ?? "" };
   }
 }
@@ -224,8 +228,8 @@ section("C. documents, uploads, messages");
     const listed = (await admin.call("GET", `/api/documents?tenantId=${tenant.id}`)).json;
     record("document listed for tenant", JSON.stringify(listed ?? "").includes("API-TEST photo"));
     const fetched = await fetch(BASE + url, { headers: { cookie: admin.header() } });
-    record("uploaded file can be fetched", fetched.status === 200, `status ${fetched.status} for ${url}`);
-    if (doc?.id) await admin.call("DELETE", `/api/documents/${doc.id}`);
+    record("uploaded file can be opened by staff", fetched.status === 200, `status ${fetched.status} for ${url}`);
+    globalThis.uploadedTenantFile = { url, docId: doc?.id };
   }
 }
 const thread = (await admin.call("POST", "/api/messages", { tenantId: tenant.id, subject: "API-TEST hello", body: "Message from the API test" })).json;
@@ -369,8 +373,9 @@ section("G. notifications, messaging, workspace");
   }
   record("notification links open real pages", brokenLinks.length === 0, [...new Set(brokenLinks)].join(", "));
   await admin.call("POST", "/api/tenants/remind", { tenantIds: [tenant.id], channel: "email" });
-  await admin.call("POST", "/api/tenants/mass-email", { tenantIds: [tenant.id], subject: "API-TEST", body: "Hello from the API test" });
-  await admin.call("POST", "/api/tenants/email-campaign", { group: "overdue", subject: "API-TEST campaign", body: "Hello" });
+  const emailOk = [200, 201, ...(process.env.RESEND_API_KEY ? [] : [503])];
+  await admin.call("POST", "/api/tenants/mass-email", { tenantIds: [tenant.id], subject: "API-TEST", body: "Hello from the API test" }, { expect: emailOk });
+  await admin.call("POST", "/api/tenants/email-campaign", { group: "overdue", subject: "API-TEST campaign", body: "Hello" }, { expect: emailOk });
   await admin.call("GET", "/api/tenants/email-campaign");
   await admin.call("POST", "/api/workspace/switch", { brand: "SWISS_HOMES" });
   record("workspace switch sets cookie", admin.cookies.get("active-brand") === "SWISS_HOMES", admin.cookies.get("active-brand"));
@@ -441,7 +446,14 @@ const portal = new Session("tenant");
   record("portal lists the tenant's payments", JSON.stringify(payments ?? "").includes(schedule[0]?.id ?? "none"));
   await portal.call("GET", "/api/portal/documents");
   await portal.call("GET", "/api/portal/messages");
-  await portal.call("GET", "/api/portal/payments/download");
+  const download = await portal.call("GET", "/api/portal/payments/download");
+  record("receipt download includes payments from before the renewal", download.buffer.toString().includes(schedule[0]?.receiptNumber ?? "REC-"), download.buffer.toString().slice(0, 80));
+  if (globalThis.uploadedTenantFile) {
+    const { url, docId } = globalThis.uploadedTenantFile;
+    const opened = await fetch(BASE + url, { headers: { cookie: portal.header() } });
+    record("tenant can open a document attached to them", opened.status === 200, `status ${opened.status}`);
+    if (docId) await admin.call("DELETE", `/api/documents/${docId}`);
+  }
   if (schedule[0]) record("portal receipt PDF", isPdf(await portal.call("GET", `/api/portal/receipts/${schedule[0].id}`, undefined, { raw: true })));
   const otherPayment = (await sql(`select p.id from "Payment" p join "Lease" l on l.id = p."leaseId" where l."tenantId" <> $1 limit 1`, [tenant.id]))[0];
   if (otherPayment) await portal.call("GET", `/api/portal/receipts/${otherPayment.id}`, undefined, { expect: [403, 404], name: "portal can't open another tenant's receipt", raw: true });
@@ -507,6 +519,50 @@ await admin.call("POST", "/api/webhooks/stripe", '{"type":"checkout.session.comp
   name: "Stripe webhook rejects unsigned events",
   headers: { "content-type": "application/json", "stripe-signature": "t=1,v1=bad" },
 });
+
+// ------------------------------------------------------------------ L. one active lease per unit
+section("L. lease integrity");
+{
+  const unit2 = (await admin.call("POST", "/api/units", { propertyId: property.id, unitNumber: `T2-${stamp}`, type: "STUDIO", rentAmount: 3000 })).json;
+  const tenantB = (await admin.call("POST", "/api/tenants", { firstName: "Old", lastName: `Tenant${stamp}` })).json;
+  const tenantC = (await admin.call("POST", "/api/tenants", { firstName: "New", lastName: `Tenant${stamp}` })).json;
+  const oldLease = (await admin.call("POST", "/api/leases", { tenantId: tenantB.id, unitId: unit2.id, startDate: monthStart(-12), endDate: day(-1, new Date(monthStart(0))), rentAmount: 3000 })).json;
+  await admin.call("PATCH", `/api/leases/${oldLease.id}`, { status: "EXPIRED" });
+  const newLease = (await admin.call("POST", "/api/leases", { tenantId: tenantC.id, unitId: unit2.id, startDate: monthStart(0), endDate: yearsFrom(1), rentAmount: 3200 })).json;
+  record("new tenant can lease the unit after the old lease expired", !!newLease?.id);
+  const bulk = (await admin.call("POST", "/api/leases/bulk-renew", { leaseIds: [oldLease.id], extensionMonths: 12 })).json;
+  record("bulk renew refuses to revive a lease on a re-let unit", bulk?.renewed === 0, JSON.stringify(bulk).slice(0, 200));
+  await admin.call("POST", `/api/leases/${oldLease.id}/renew`, { newEndDate: yearsFrom(2), newRentAmount: 3000 }, { expect: 409, name: "renewing a superseded lease is refused" });
+  await admin.call("PATCH", `/api/leases/${oldLease.id}`, { status: "ACTIVE" }, { expect: 409, name: "re-activating a lease on a re-let unit is refused" });
+  const renewedNew = await admin.call("POST", `/api/leases/${newLease.id}/renew`, { newEndDate: yearsFrom(2), newRentAmount: 3300 });
+  record("the current lease can still be renewed", renewedNew.status === 200 || renewedNew.status === 201);
+  await admin.call("POST", `/api/leases/${newLease.id}/renew`, { newEndDate: yearsFrom(3), newRentAmount: 3400 }, { expect: 409, name: "renewing the same lease twice is refused" });
+  const [{ active }] = await sql(`select count(*)::int as active from "Lease" where "unitId" = $1 and status = 'ACTIVE'`, [unit2.id]);
+  record("unit ends with exactly one active lease", active === 1, `${active} active`);
+  await sql(`delete from "Tenant" where id = any($1)`, [[tenantB.id, tenantC.id]]);
+}
+
+// ------------------------------------------------------------------ M. login brute-force protection
+// Uses made-up client IPs (X-Forwarded-For; production's proxy.php strips that header and
+// sets X-Real-IP itself) so this test can't lock out the other test sessions.
+section("M. login protection");
+{
+  const office = `10.${stamp.slice(0, 2)}.1.1`;
+  let allIn = true;
+  for (let i = 0; i < 7; i++) allIn &&= !!(await new Session("office").login(ADMIN_EMAIL, ADMIN_PASSWORD, {}, office)).session?.user;
+  record("7 correct logins from one office IP all succeed", allIn);
+  const victimEmail = `victim${stamp}@example.com`;
+  await admin.call("POST", "/api/users", { name: "Victim", email: victimEmail, password: "Victim123!", role: "MANAGER" });
+  const attacker = `10.${stamp.slice(0, 2)}.2.2`;
+  for (let i = 0; i < 5; i++) await new Session("attacker").login(victimEmail, `guess-${i}`, {}, attacker);
+  const afterGuesses = await new Session("attacker").login(victimEmail, "Victim123!", {}, attacker);
+  record("after 5 wrong passwords even the right one is refused", !afterGuesses.session?.user && afterGuesses.location.includes("TOO_MANY_ATTEMPTS"), afterGuesses.location);
+  const otherIp = await new Session("elsewhere").login(victimEmail, "Victim123!", {}, `10.${stamp.slice(0, 2)}.3.3`);
+  record("the targeted account stays locked from other IPs", !otherIp.session?.user);
+  const sameIpOtherUser = await new Session("attacker").login(ADMIN_EMAIL, ADMIN_PASSWORD, {}, attacker);
+  record("the attacking IP stays locked for other accounts", !sameIpOtherUser.session?.user);
+  await sql(`delete from "User" where email = $1`, [victimEmail]);
+}
 
 // ------------------------------------------------------------------ cleanup
 section("cleanup");

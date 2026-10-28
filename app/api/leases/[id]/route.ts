@@ -63,7 +63,7 @@ export async function PATCH(request, { params }) {
   }
   const existing = await prisma.lease.findUnique({
     where: { id: id },
-    select: { unit: { select: { property: { select: { brand: true } } } } },
+    select: { unitId: true, status: true, unit: { select: { property: { select: { brand: true } } } } },
   });
   if (!existing) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -71,6 +71,16 @@ export async function PATCH(request, { params }) {
   const activeBrand = await getActiveBrand();
   if (activeBrand && existing.unit.property.brand !== activeBrand) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+  // Re-activating an ended lease must not put a second active lease on the unit.
+  if (status === "ACTIVE" && existing.status !== "ACTIVE") {
+    const otherActiveLease = await prisma.lease.findFirst({
+      where: { unitId: existing.unitId, status: "ACTIVE", id: { not: id } },
+      select: { id: true },
+    });
+    if (otherActiveLease) {
+      return NextResponse.json({ error: "This unit already has another active lease" }, { status: 409 });
+    }
   }
   const termsChanged = undefined !== startDate || undefined !== endDate || undefined !== otherFields.rentAmount;
   const updatedLease = await prisma.$transaction(async (tx) => {

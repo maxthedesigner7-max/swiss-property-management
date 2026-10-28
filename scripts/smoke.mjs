@@ -21,7 +21,9 @@ const record = (name, ok, info = "") => {
 };
 
 const browser = await chromium.launch();
-const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+// A per-run client address keeps repeated runs from sharing the app's per-IP API limits.
+const clientIp = `127.${1 + Math.floor(Math.random() * 250)}.${1 + Math.floor(Math.random() * 250)}.${1 + Math.floor(Math.random() * 250)}`;
+const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, extraHTTPHeaders: { "x-real-ip": clientIp } });
 const page = await context.newPage();
 let errors = [];
 page.on("pageerror", (e) => errors.push("pageerror: " + e.message.split("\n")[0].slice(0, 160)));
