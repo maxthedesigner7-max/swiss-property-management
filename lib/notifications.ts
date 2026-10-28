@@ -1,136 +1,142 @@
-// Reconstructed from the production build (module 553123).
 import { sendLeaseExpiringEmail, sendPaymentOverdueEmail } from "@/lib/email";
 import { NotifyTemplates, sendTenantNotification } from "@/lib/notify";
 import { prisma } from "@/lib/prisma";
-function o(e, t) {
-  return Math.floor((t.getTime() - e.getTime()) / 864e5);
+function daysBetween(from: Date, to: Date) {
+  return Math.floor((to.getTime() - from.getTime()) / 864e5);
 }
+/**
+ * Daily notification sweep: marks past-due payments OVERDUE and creates a dashboard
+ * notification for each overdue payment, lease expiring within 30 days and
+ * maintenance request open for more than a day (each only once; tenants are also
+ * emailed/messaged about overdue rent and expiring leases). Notifications older
+ * than 30 days are deleted. Returns how many notifications were created.
+ */
 export async function generateNotifications() {
-  const e = new Date();
-  const t = new Date(e.getTime() + 2592e6);
-  const a = new Date(e.getTime() - 864e5);
-  const s = new Date(e.getTime() - 2592e6);
-  await prisma.notification.deleteMany({ where: { createdAt: { lt: s } } });
-  let l = 0;
-  for (let t of await prisma.payment.findMany({
-    where: { status: { in: ["PENDING", "OVERDUE"] }, dueDate: { lt: e } },
+  const now = new Date();
+  const in30Days = new Date(now.getTime() + 2592e6);
+  const oneDayAgo = new Date(now.getTime() - 864e5);
+  const thirtyDaysAgo = new Date(now.getTime() - 2592e6);
+  await prisma.notification.deleteMany({ where: { createdAt: { lt: thirtyDaysAgo } } });
+  let createdCount = 0;
+  for (let payment of await prisma.payment.findMany({
+    where: { status: { in: ["PENDING", "OVERDUE"] }, dueDate: { lt: now } },
     include: { lease: { include: { tenant: true, unit: { include: { property: true } } } } },
   })) {
-    await prisma.payment.update({ where: { id: t.id }, data: { status: "OVERDUE" } });
-    const a = "Payment Overdue";
+    await prisma.payment.update({ where: { id: payment.id }, data: { status: "OVERDUE" } });
+    const title = "Payment Overdue";
     if (
       await prisma.notification.findFirst({
-        where: { type: "PAYMENT_OVERDUE", title: a, link: `/payments/${t.id}` },
+        where: { type: "PAYMENT_OVERDUE", title: title, link: `/payments/${payment.id}` },
       })
     ) {
       continue;
     }
-    const s = t.lease.tenant;
-    const p = t.lease.unit;
-    const d = o(t.dueDate, e);
-    const u = Number(t.amount).toLocaleString("en-AE", {
+    const tenant = payment.lease.tenant;
+    const unit = payment.lease.unit;
+    const daysOverdue = daysBetween(payment.dueDate, now);
+    const amount = Number(payment.amount).toLocaleString("en-AE", {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     });
     await prisma.notification.create({
       data: {
         type: "PAYMENT_OVERDUE",
-        title: a,
-        message: `Payment of AED ${u} from ${s.firstName} ${s.lastName} for Unit ${p.unitNumber} (${p.property.name}) is overdue by ${d} day${d !== 1 ? "s" : ""}`,
-        link: `/payments/${t.id}`,
+        title: title,
+        message: `Payment of AED ${amount} from ${tenant.firstName} ${tenant.lastName} for Unit ${unit.unitNumber} (${unit.property.name}) is overdue by ${daysOverdue} day${daysOverdue !== 1 ? "s" : ""}`,
+        link: `/payments/${payment.id}`,
       },
     });
-    l++;
-    if (s.email) {
+    createdCount++;
+    if (tenant.email) {
       try {
         await sendPaymentOverdueEmail({
-          tenantEmail: s.email,
-          tenantName: `${s.firstName} ${s.lastName}`,
-          amount: u,
-          unitNumber: p.unitNumber,
-          propertyName: p.property.name,
-          daysOverdue: d,
+          tenantEmail: tenant.email,
+          tenantName: `${tenant.firstName} ${tenant.lastName}`,
+          amount: amount,
+          unitNumber: unit.unitNumber,
+          propertyName: unit.property.name,
+          daysOverdue: daysOverdue,
         });
       } catch {}
     }
-    if (s.phone) {
+    if (tenant.phone) {
       sendTenantNotification(
-        s.phone,
+        tenant.phone,
         NotifyTemplates.paymentOverdue({
-          tenantName: `${s.firstName} ${s.lastName}`,
-          amount: u,
-          unitNumber: p.unitNumber,
-          propertyName: p.property.name,
-          daysOverdue: d,
+          tenantName: `${tenant.firstName} ${tenant.lastName}`,
+          amount: amount,
+          unitNumber: unit.unitNumber,
+          propertyName: unit.property.name,
+          daysOverdue: daysOverdue,
         }),
       ).catch(() => {});
     }
   }
-  for (let a of await prisma.lease.findMany({
-    where: { status: "ACTIVE", endDate: { gte: e, lte: t } },
+  for (let lease of await prisma.lease.findMany({
+    where: { status: "ACTIVE", endDate: { gte: now, lte: in30Days } },
     include: { tenant: true, unit: { include: { property: true } } },
   })) {
-    const e = "Lease Expiring Soon";
+    const title = "Lease Expiring Soon";
     if (
       await prisma.notification.findFirst({
-        where: { type: "LEASE_EXPIRING", title: e, link: `/leases/${a.id}` },
+        where: { type: "LEASE_EXPIRING", title: title, link: `/leases/${lease.id}` },
       })
     ) {
       continue;
     }
-    const t = a.tenant;
-    const i = a.unit;
-    const s = a.endDate
+    const tenant = lease.tenant;
+    const unit = lease.unit;
+    const endDate = lease.endDate
       ? new Intl.DateTimeFormat("en-AE", {
           day: "2-digit",
           month: "2-digit",
           year: "numeric",
-        }).format(new Date(a.endDate))
+        }).format(new Date(lease.endDate))
       : "unknown";
     await prisma.notification.create({
       data: {
         type: "LEASE_EXPIRING",
-        title: e,
-        message: `${t.firstName} ${t.lastName}'s lease for Unit ${i.unitNumber}, ${i.property.name} expires on ${s}`,
-        link: `/leases/${a.id}`,
+        title: title,
+        message: `${tenant.firstName} ${tenant.lastName}'s lease for Unit ${unit.unitNumber}, ${unit.property.name} expires on ${endDate}`,
+        link: `/leases/${lease.id}`,
       },
     });
-    l++;
-    if (t.email) {
+    createdCount++;
+    if (tenant.email) {
       try {
         await sendLeaseExpiringEmail({
-          tenantEmail: t.email,
-          tenantName: `${t.firstName} ${t.lastName}`,
-          unitNumber: i.unitNumber,
-          propertyName: i.property.name,
-          endDate: s,
+          tenantEmail: tenant.email,
+          tenantName: `${tenant.firstName} ${tenant.lastName}`,
+          unitNumber: unit.unitNumber,
+          propertyName: unit.property.name,
+          endDate: endDate,
         });
       } catch {}
     }
   }
-  for (let t of await prisma.maintenanceRequest.findMany({
-    where: { status: { in: ["OPEN", "IN_PROGRESS"] }, reportedDate: { lt: a } },
+  for (let request of await prisma.maintenanceRequest.findMany({
+    where: { status: { in: ["OPEN", "IN_PROGRESS"] }, reportedDate: { lt: oneDayAgo } },
     include: { unit: { include: { property: true } } },
   })) {
-    const a = "Maintenance Overdue";
+    const title = "Maintenance Overdue";
     if (
       await prisma.notification.findFirst({
-        where: { type: "MAINTENANCE_PENDING", title: a, link: `/maintenance/${t.id}` },
+        where: { type: "MAINTENANCE_PENDING", title: title, link: `/maintenance/${request.id}` },
       })
     ) {
       continue;
     }
-    const r = t.unit;
-    const i = o(t.reportedDate, e);
+    const unit = request.unit;
+    const daysOpen = daysBetween(request.reportedDate, now);
     await prisma.notification.create({
       data: {
         type: "MAINTENANCE_PENDING",
-        title: a,
-        message: `${t.title} at Unit ${r.unitNumber}, ${r.property.name} has been open for ${i} day${i !== 1 ? "s" : ""}`,
-        link: `/maintenance/${t.id}`,
+        title: title,
+        message: `${request.title} at Unit ${unit.unitNumber}, ${unit.property.name} has been open for ${daysOpen} day${daysOpen !== 1 ? "s" : ""}`,
+        link: `/maintenance/${request.id}`,
       },
     });
-    l++;
+    createdCount++;
   }
-  return l;
+  return createdCount;
 }

@@ -1,63 +1,71 @@
-// Reconstructed from the production build (module 22118).
 import { prisma } from "@/lib/prisma";
-export async function generateReceiptNumber(e) {
-  let t;
-  const a = await prisma.payment.findUnique({
-    where: { id: e },
+
+const MAX_ATTEMPTS = 4;
+
+function isReceiptNumberConflict(error: unknown) {
+  const code = (error as { code?: string } | null)?.code;
+  const message = error instanceof Error ? error.message : String(error);
+  return (code === "P2002" || /unique constraint/i.test(message)) && /receiptNumber/i.test(message);
+}
+
+/**
+ * Returns the payment's receipt number, assigning the next REC-<year>-NNNN if it
+ * has none. Numbers come from a per-year Postgres sequence. If a number is
+ * already taken (e.g. one entered by hand), the sequence is moved past the
+ * highest existing number and the assignment retried.
+ */
+export async function generateReceiptNumber(paymentId: string) {
+  let lastConflict: unknown;
+  const payment = await prisma.payment.findUnique({
+    where: { id: paymentId },
     select: { receiptNumber: true, receiptGeneratedAt: true },
   });
-  if (a?.receiptNumber && a.receiptGeneratedAt) {
-    return { receiptNumber: a.receiptNumber, receiptGeneratedAt: a.receiptGeneratedAt };
+  if (payment?.receiptNumber && payment.receiptGeneratedAt) {
+    return { receiptNumber: payment.receiptNumber, receiptGeneratedAt: payment.receiptGeneratedAt };
   }
-  const n = new Date().getFullYear();
-  const i = `receipt_seq_${n}`;
-  const s = `REC-${n}-`;
-  const o = await prisma.$queryRawUnsafe(
+  const year = new Date().getFullYear();
+  const sequenceName = `receipt_seq_${year}`;
+  const prefix = `REC-${year}-`;
+  const existing = await prisma.$queryRawUnsafe<{ max_seq: number | null }[]>(
     `SELECT MAX(CAST(SUBSTRING("receiptNumber" FROM '[0-9]+$') AS INTEGER)) AS max_seq
      FROM "Payment" WHERE "receiptNumber" LIKE $1`,
-    `${s}%`,
+    `${prefix}%`,
   );
-  const l = (o[0]?.max_seq ?? 0) + 1;
+  const firstNumber = (existing[0]?.max_seq ?? 0) + 1;
   try {
-    await prisma.$executeRawUnsafe(`CREATE SEQUENCE IF NOT EXISTS "${i}" START ${l}`);
-  } catch (t) {
-    let e;
-    e = t instanceof Error ? t.message : String(t);
-    if (!(/already exists/i.test(e) || /23505/.test(e) || /duplicate key value/i.test(e))) {
-      throw t;
+    await prisma.$executeRawUnsafe(`CREATE SEQUENCE IF NOT EXISTS "${sequenceName}" START ${firstNumber}`);
+  } catch (error) {
+    // Another request may have created the sequence at the same moment.
+    const message = error instanceof Error ? error.message : String(error);
+    if (!(/already exists/i.test(message) || /23505/.test(message) || /duplicate key value/i.test(message))) {
+      throw error;
     }
   }
-  for (let a = 0; a < 4; a++) {
-    const a = await prisma.$queryRawUnsafe(`SELECT nextval('"${i}"') AS n`);
-    const n = String(a[0].n).padStart(4, "0");
-    const o = `${s}${n}`;
-    const l = new Date();
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    const next = await prisma.$queryRawUnsafe<{ n: bigint }[]>(`SELECT nextval('"${sequenceName}"') AS n`);
+    const sequenceNumber = String(next[0].n).padStart(4, "0");
+    const receiptNumber = `${prefix}${sequenceNumber}`;
+    const receiptGeneratedAt = new Date();
     try {
       await prisma.payment.update({
-        where: { id: e },
-        data: { receiptNumber: o, receiptGeneratedAt: l },
+        where: { id: paymentId },
+        data: { receiptNumber, receiptGeneratedAt },
       });
-      return { receiptNumber: o, receiptGeneratedAt: l };
-    } catch (e) {
-      if (
-        !(function (e) {
-          const t = e?.code;
-          const a = e instanceof Error ? e.message : String(e);
-          return (t === "P2002" || /unique constraint/i.test(a)) && /receiptNumber/i.test(a);
-        })(e)
-      ) {
-        throw e;
+      return { receiptNumber, receiptGeneratedAt };
+    } catch (error) {
+      if (!isReceiptNumberConflict(error)) {
+        throw error;
       }
-      t = e;
+      lastConflict = error;
       await prisma.$queryRawUnsafe(
-        `SELECT setval('"${i}"', GREATEST(
-           (SELECT last_value FROM "${i}"),
+        `SELECT setval('"${sequenceName}"', GREATEST(
+           (SELECT last_value FROM "${sequenceName}"),
            COALESCE((SELECT MAX(CAST(SUBSTRING("receiptNumber" FROM '[0-9]+$') AS INTEGER))
                      FROM "Payment" WHERE "receiptNumber" LIKE $1), 0)
          ))`,
-        `${s}%`,
+        `${prefix}%`,
       );
     }
   }
-  throw t;
+  throw lastConflict;
 }

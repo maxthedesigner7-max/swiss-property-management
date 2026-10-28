@@ -1,41 +1,42 @@
-// Reconstructed from the production build (module 683764).
+import type { Brand } from "@prisma/client";
 import { endOfMonth, startOfMonth } from "date-fns";
 import { bucketArrears } from "@/lib/arrears";
 import { outstandingOf } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
-export async function getDashboardStats(e) {
-  const t = new Date();
-  const a = startOfMonth(t);
-  const u = endOfMonth(t);
-  const [l, d, p, c, m, h, R, y, E, N, A, w] = await Promise.all([
-    prisma.property.count({ where: { brand: e } }),
-    prisma.unit.groupBy({ by: ["status"], _count: true, where: { property: { brand: e } } }),
+/** Everything the dashboard shows for one workspace, gathered in a single round of parallel queries. */
+export async function getDashboardStats(brand: Brand) {
+  const now = new Date();
+  const monthStart = startOfMonth(now);
+  const monthEnd = endOfMonth(now);
+  const [propertyCount, unitsByStatus, activeLeases, collectedAggregate, overdueAggregate, overdueCount, openMaintenanceCount, recentPayments, maintenanceByCategory, monthlyRevenueRows, occupancyRows, unpaidPayments] = await Promise.all([
+    prisma.property.count({ where: { brand: brand } }),
+    prisma.unit.groupBy({ by: ["status"], _count: true, where: { property: { brand: brand } } }),
     prisma.lease.findMany({
-      where: { status: "ACTIVE", unit: { property: { brand: e } } },
+      where: { status: "ACTIVE", unit: { property: { brand: brand } } },
       select: { rentAmount: true },
     }),
     prisma.payment.aggregate({
       where: {
         status: "PAID",
-        paidDate: { gte: a, lte: u },
-        lease: { unit: { property: { brand: e } } },
+        paidDate: { gte: monthStart, lte: monthEnd },
+        lease: { unit: { property: { brand: brand } } },
       },
       _sum: { amount: true },
     }),
     prisma.payment.aggregate({
-      where: { status: "OVERDUE", lease: { unit: { property: { brand: e } } } },
+      where: { status: "OVERDUE", lease: { unit: { property: { brand: brand } } } },
       _sum: { amount: true },
     }),
     prisma.payment.count({
-      where: { status: "OVERDUE", lease: { unit: { property: { brand: e } } } },
+      where: { status: "OVERDUE", lease: { unit: { property: { brand: brand } } } },
     }),
     prisma.maintenanceRequest.count({
-      where: { status: { in: ["OPEN", "IN_PROGRESS"] }, unit: { property: { brand: e } } },
+      where: { status: { in: ["OPEN", "IN_PROGRESS"] }, unit: { property: { brand: brand } } },
     }),
     prisma.payment.findMany({
       where: {
         status: { in: ["PAID", "OVERDUE", "PENDING"] },
-        lease: { unit: { property: { brand: e } } },
+        lease: { unit: { property: { brand: brand } } },
       },
       include: { lease: { include: { tenant: true, unit: { include: { property: true } } } } },
       orderBy: { dueDate: "desc" },
@@ -44,9 +45,9 @@ export async function getDashboardStats(e) {
     prisma.maintenanceRequest.groupBy({
       by: ["category"],
       _count: true,
-      where: { status: { not: "CLOSED" }, unit: { property: { brand: e } } },
+      where: { status: { not: "CLOSED" }, unit: { property: { brand: brand } } },
     }),
-    prisma.$queryRaw`
+    prisma.$queryRaw<{ month: string; collected: number; expected: number }[]>`
       SELECT
         TO_CHAR(DATE_TRUNC('month', p."dueDate"), 'Mon YY') as month,
         COALESCE(SUM(CASE WHEN p.status = 'PAID' THEN p.amount ELSE 0 END), 0)::float as collected,
@@ -56,11 +57,11 @@ export async function getDashboardStats(e) {
       JOIN "Unit" u ON u.id = l."unitId"
       JOIN "Property" pr ON pr.id = u."propertyId"
       WHERE p."dueDate" >= NOW() - INTERVAL '6 months'
-        AND pr."brand" = ${e}::"Brand"
+        AND pr."brand" = ${brand}::"Brand"
       GROUP BY DATE_TRUNC('month', p."dueDate")
       ORDER BY DATE_TRUNC('month', p."dueDate") ASC
     `,
-    prisma.$queryRaw`
+    prisma.$queryRaw<{ month: string; occupied: number }[]>`
       WITH months AS (
         SELECT generate_series(
           DATE_TRUNC('month', NOW() - INTERVAL '5 months'),
@@ -77,14 +78,14 @@ export async function getDashboardStats(e) {
         AND (l."endDate" IS NULL OR l."endDate" >= m.month_start)
       LEFT JOIN "Unit" u ON u.id = l."unitId"
       LEFT JOIN "Property" pr ON pr.id = u."propertyId"
-      WHERE l.id IS NULL OR pr."brand" = ${e}::"Brand"
+      WHERE l.id IS NULL OR pr."brand" = ${brand}::"Brand"
       GROUP BY m.month_start
       ORDER BY m.month_start ASC
     `,
     prisma.payment.findMany({
       where: {
         status: { in: ["OVERDUE", "PARTIAL"] },
-        lease: { unit: { property: { brand: e } } },
+        lease: { unit: { property: { brand: brand } } },
       },
       include: {
         lease: {
@@ -96,50 +97,50 @@ export async function getDashboardStats(e) {
       },
     }),
   ]);
-  const C = d.reduce((e, t) => e + t._count, 0);
-  const O = d.find((e) => e.status === "OCCUPIED")?._count ?? 0;
-  const T = d.find((e) => e.status === "VACANT")?._count ?? 0;
-  const g = p.reduce((e, t) => e + Number(t.rentAmount), 0);
-  const f = w.map((e) => ({
-    paymentId: e.id,
-    outstanding: outstandingOf(Number(e.amount), Number(e.amountPaid)),
-    dueDate: e.dueDate,
-    status: e.status,
-    leaseId: e.leaseId,
-    tenantId: e.lease.tenant.id,
-    tenantName: `${e.lease.tenant.firstName} ${e.lease.tenant.lastName}`,
-    propertyId: e.lease.unit.property.id,
-    propertyName: e.lease.unit.property.name,
-    unitNumber: e.lease.unit.unitNumber,
+  const totalUnits = unitsByStatus.reduce((sum, group) => sum + group._count, 0);
+  const occupiedUnits = unitsByStatus.find((group) => group.status === "OCCUPIED")?._count ?? 0;
+  const vacantUnits = unitsByStatus.find((group) => group.status === "VACANT")?._count ?? 0;
+  const expectedMonthlyRevenue = activeLeases.reduce((sum, lease) => sum + Number(lease.rentAmount), 0);
+  const arrearsItems = unpaidPayments.map((payment) => ({
+    paymentId: payment.id,
+    outstanding: outstandingOf(Number(payment.amount), Number(payment.amountPaid)),
+    dueDate: payment.dueDate,
+    status: payment.status,
+    leaseId: payment.leaseId,
+    tenantId: payment.lease.tenant.id,
+    tenantName: `${payment.lease.tenant.firstName} ${payment.lease.tenant.lastName}`,
+    propertyId: payment.lease.unit.property.id,
+    propertyName: payment.lease.unit.property.name,
+    unitNumber: payment.lease.unit.unitNumber,
   }));
-  const v = bucketArrears(f, t);
+  const arrears = bucketArrears(arrearsItems, now);
   return {
-    totalProperties: l,
-    totalUnits: C,
-    occupiedUnits: O,
-    vacantUnits: T,
-    occupancyRate: C > 0 ? Math.round((O / C) * 100) : 0,
-    expectedMonthlyRevenue: g,
-    collectedThisMonth: Number(c._sum.amount ?? 0),
-    overdueAmount: Number(m._sum.amount ?? 0),
-    overduePaymentsCount: h,
-    openMaintenanceRequests: R,
-    recentPayments: y,
-    maintenanceByCategory: E,
-    occupancyTrend: A.map((e) => ({
-      month: e.month,
-      occupancyRate: C > 0 ? Math.round((Number(e.occupied) / C) * 100) : 0,
+    totalProperties: propertyCount,
+    totalUnits: totalUnits,
+    occupiedUnits: occupiedUnits,
+    vacantUnits: vacantUnits,
+    occupancyRate: totalUnits > 0 ? Math.round((occupiedUnits / totalUnits) * 100) : 0,
+    expectedMonthlyRevenue: expectedMonthlyRevenue,
+    collectedThisMonth: Number(collectedAggregate._sum.amount ?? 0),
+    overdueAmount: Number(overdueAggregate._sum.amount ?? 0),
+    overduePaymentsCount: overdueCount,
+    openMaintenanceRequests: openMaintenanceCount,
+    recentPayments: recentPayments,
+    maintenanceByCategory: maintenanceByCategory,
+    occupancyTrend: occupancyRows.map((month) => ({
+      month: month.month,
+      occupancyRate: totalUnits > 0 ? Math.round((Number(month.occupied) / totalUnits) * 100) : 0,
     })),
-    monthlyRevenue: N.map((e) => ({
-      month: e.month,
-      collected: Number(e.collected),
-      expected: Number(e.expected),
+    monthlyRevenue: monthlyRevenueRows.map((month) => ({
+      month: month.month,
+      collected: Number(month.collected),
+      expected: Number(month.expected),
     })),
     arrearsSummary: {
-      totalOutstanding: v.totalOutstanding,
-      totalCount: v.totalCount,
-      buckets: v.buckets,
-      topTenants: v.byTenant.slice(0, 5),
+      totalOutstanding: arrears.totalOutstanding,
+      totalCount: arrears.totalCount,
+      buckets: arrears.buckets,
+      topTenants: arrears.byTenant.slice(0, 5),
     },
     avgDaysVacant: null,
   };

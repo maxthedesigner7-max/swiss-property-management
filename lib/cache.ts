@@ -1,82 +1,92 @@
-// Reconstructed from the production build (module 263955).
 import Redis from "ioredis";
-let n = null;
-function r() {
-  return process.env.REDIS_URL
-    ? (n ||
-        (n = new Redis(process.env.REDIS_URL, {
-          maxRetriesPerRequest: 2,
-          enableOfflineQueue: false,
-          lazyConnect: true,
-        })).on("error", (e) => {
-          console.warn("[redis] connection error:", e.message);
-        }),
-      n)
-    : null;
+
+let redis: Redis | null = null;
+
+/** Lazily connects to Redis. Without REDIS_URL caching is disabled and every call is a no-op. */
+function getRedis() {
+  if (!process.env.REDIS_URL) {
+    return null;
+  }
+  if (!redis) {
+    redis = new Redis(process.env.REDIS_URL, {
+      maxRetriesPerRequest: 2,
+      enableOfflineQueue: false,
+      lazyConnect: true,
+    });
+    redis.on("error", (error) => {
+      console.warn("[redis] connection error:", error.message);
+    });
+  }
+  return redis;
 }
+
+/** JSON cache on Redis. Every operation swallows Redis errors, so a cache outage never breaks a request. */
 export const cache = {
-  async get(e) {
-    const t = r();
-    if (!t) {
+  async get<T>(key: string): Promise<T | null> {
+    const client = getRedis();
+    if (!client) {
       return null;
     }
     try {
-      const n = await t.get(e);
-      if (n === null) {
+      const raw = await client.get(key);
+      if (raw === null) {
         return null;
       }
-      return JSON.parse(n);
+      return JSON.parse(raw);
     } catch {
       return null;
     }
   },
-  async set(e, t, n = 300) {
-    const a = r();
-    if (a) {
+  async set(key: string, value: unknown, ttlSeconds = 300) {
+    const client = getRedis();
+    if (client) {
       try {
-        await a.set(e, JSON.stringify(t), "EX", n);
+        await client.set(key, JSON.stringify(value), "EX", ttlSeconds);
       } catch {}
     }
   },
-  async del(e) {
-    const t = r();
-    if (t) {
+  async del(key: string) {
+    const client = getRedis();
+    if (client) {
       try {
-        await t.del(e);
+        await client.del(key);
       } catch {}
     }
   },
-  async delPattern(e) {
-    const t = r();
-    if (t) {
+  async delPattern(pattern: string) {
+    const client = getRedis();
+    if (client) {
       try {
-        let n = "0";
+        let cursor = "0";
         do {
-          const [r, a] = await t.scan(n, "MATCH", e, "COUNT", 100);
-          n = r;
-          if (a.length > 0) {
-            await t.del(...a);
+          const [nextCursor, keys] = await client.scan(cursor, "MATCH", pattern, "COUNT", 100);
+          cursor = nextCursor;
+          if (keys.length > 0) {
+            await client.del(...keys);
           }
-        } while (n !== "0");
+        } while (cursor !== "0");
       } catch {}
     }
   },
-  async wrap(e, t, n = 300) {
-    const r = await cache.get(e);
-    if (r !== null) {
-      return r;
+  /** Returns the cached value, or computes, stores and returns it. */
+  async wrap<T>(key: string, compute: () => Promise<T>, ttlSeconds = 300): Promise<T> {
+    const cached = await cache.get<T>(key);
+    if (cached !== null) {
+      return cached;
     }
-    const s = await t();
-    await cache.set(e, s, n);
-    return s;
+    const value = await compute();
+    await cache.set(key, value, ttlSeconds);
+    return value;
   },
 };
+
 export const CacheKeys = {
-  dashboard: (e) => `dashboard:summary:${e}`,
-  properties: (e) => `properties:list:${e ?? "all"}`,
-  property: (e) => `property:${e}`,
+  dashboard: (brand: string) => `dashboard:summary:${brand}`,
+  properties: (brand?: string | null) => `properties:list:${brand ?? "all"}`,
+  property: (propertyId: string) => `property:${propertyId}`,
   tenants: () => "tenants:list",
-  payments: (e) => `payments:page:${e}`,
-  reportSummary: (e, t, n, r) => `report:summary:${r}:${e}:${t}:${n}`,
-  cashflow: (e) => `cashflow:${e}`,
+  payments: (page: number | string) => `payments:page:${page}`,
+  reportSummary: (propertyId: string, month: string, year: string, brand: string) =>
+    `report:summary:${brand}:${propertyId}:${month}:${year}`,
+  cashflow: (scope: string) => `cashflow:${scope}`,
 };

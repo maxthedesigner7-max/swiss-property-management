@@ -1,28 +1,40 @@
-// Reconstructed from the production build (module 369749).
 import webpush from "web-push";
 import { prisma } from "@/lib/prisma";
-const u = "BEQVgoUwoKIcIU5GRUjf7FO1rb1YuGht24wzPy9gh-QhWbxRjLp6iqFA_byYHwhmjlMXP6JzBaFRTnvECWUeQA0";
-const h = process.env.VAPID_PRIVATE_KEY;
-const a = process.env.VAPID_SUBJECT ?? "mailto:noreply@swissproperties.net";
-export async function sendPushToTenant(t, e) {
-  if (!u || !h) {
+
+// Inlined at build time from NEXT_PUBLIC_VAPID_PUBLIC_KEY in the production build.
+const VAPID_PUBLIC_KEY = "BEQVgoUwoKIcIU5GRUjf7FO1rb1YuGht24wzPy9gh-QhWbxRjLp6iqFA_byYHwhmjlMXP6JzBaFRTnvECWUeQA0";
+const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY;
+const VAPID_SUBJECT = process.env.VAPID_SUBJECT ?? "mailto:noreply@swissproperties.net";
+
+export interface PushPayload {
+  title: string;
+  body: string;
+  url?: string;
+  icon?: string;
+  tag?: string;
+}
+
+/** Sends a web push to every device the tenant subscribed from, dropping subscriptions that have expired. */
+export async function sendPushToTenant(tenantId: string, payload: PushPayload) {
+  if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) {
     return;
   }
-  const r = await prisma.tenantPushSubscription.findMany({ where: { tenantId: t } });
-  const o = JSON.stringify({ ...e, icon: e.icon ?? "/logo.png" });
-  for (let t of r) {
+  const subscriptions = await prisma.tenantPushSubscription.findMany({ where: { tenantId } });
+  const message = JSON.stringify({ ...payload, icon: payload.icon ?? "/logo.png" });
+  for (const subscription of subscriptions) {
     try {
       await webpush.sendNotification(
-        { endpoint: t.endpoint, keys: { p256dh: t.p256dh, auth: t.auth } },
-        o,
+        { endpoint: subscription.endpoint, keys: { p256dh: subscription.p256dh, auth: subscription.auth } },
+        message,
       );
-    } catch (e) {
-      if (e instanceof Error && "statusCode" in e && e.statusCode === 410) {
-        await prisma.tenantPushSubscription.delete({ where: { id: t.id } }).catch(() => {});
+    } catch (error) {
+      if (error instanceof Error && "statusCode" in error && error.statusCode === 410) {
+        await prisma.tenantPushSubscription.delete({ where: { id: subscription.id } }).catch(() => {});
       }
     }
   }
 }
-if (u && h) {
-  webpush.setVapidDetails(a, u, h);
+
+if (VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY) {
+  webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
 }

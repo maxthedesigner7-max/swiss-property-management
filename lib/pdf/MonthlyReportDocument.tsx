@@ -1,18 +1,17 @@
-// Reconstructed from the production build (module 662155).
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import path from "path";
-const d = path.join(process.cwd(), "public", "logo.png");
-const c = "#2563eb";
-const p = "#1e40af";
-const u = "#111827";
-const h = "#374151";
-const m = "#6b7280";
-const y = "#e5e7eb";
-const f = "#15803d";
-const x = "#b91c1c";
-const g = StyleSheet.create({
-  page: { fontFamily: "Helvetica", fontSize: 9.5, color: u, paddingBottom: 70 },
-  topBar: { backgroundColor: c, height: 6 },
+const LOGO_PATH = path.join(process.cwd(), "public", "logo.png");
+const BLUE = "#2563eb";
+const BLUE_DARK = "#1e40af";
+const TEXT_DARK = "#111827";
+const TEXT = "#374151";
+const TEXT_MUTED = "#6b7280";
+const BORDER = "#e5e7eb";
+const GREEN = "#15803d";
+const RED = "#b91c1c";
+const styles = StyleSheet.create({
+  page: { fontFamily: "Helvetica", fontSize: 9.5, color: TEXT_DARK, paddingBottom: 70 },
+  topBar: { backgroundColor: BLUE, height: 6 },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -21,26 +20,26 @@ const g = StyleSheet.create({
     paddingTop: 18,
     paddingBottom: 16,
     borderBottomWidth: 1,
-    borderBottomColor: y,
+    borderBottomColor: BORDER,
   },
   logo: { width: 130, height: 104, objectFit: "contain" },
   headerRight: { alignItems: "flex-end" },
-  reportLabel: { fontSize: 18, fontFamily: "Helvetica-Bold", color: c, letterSpacing: 0.5 },
-  reportSub: { fontSize: 9, color: m, marginTop: 2 },
+  reportLabel: { fontSize: 18, fontFamily: "Helvetica-Bold", color: BLUE, letterSpacing: 0.5 },
+  reportSub: { fontSize: 9, color: TEXT_MUTED, marginTop: 2 },
   metaRow: { flexDirection: "row", gap: 6, marginTop: 6 },
-  metaLabel: { fontSize: 8, color: m, fontFamily: "Helvetica-Bold", textTransform: "uppercase" },
-  metaValue: { fontSize: 9, color: u, fontFamily: "Helvetica-Bold" },
+  metaLabel: { fontSize: 8, color: TEXT_MUTED, fontFamily: "Helvetica-Bold", textTransform: "uppercase" },
+  metaValue: { fontSize: 9, color: TEXT_DARK, fontFamily: "Helvetica-Bold" },
   body: { paddingHorizontal: 40, paddingTop: 20 },
   cardRow: { flexDirection: "row", gap: 8, marginBottom: 10 },
   card: {
     flex: 1,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: y,
+    borderColor: BORDER,
     padding: 10,
     backgroundColor: "#f9fafb",
   },
-  cardLabel: { fontSize: 7.5, color: m, fontFamily: "Helvetica-Bold", textTransform: "uppercase" },
+  cardLabel: { fontSize: 7.5, color: TEXT_MUTED, fontFamily: "Helvetica-Bold", textTransform: "uppercase" },
   cardValue: { fontSize: 13, fontFamily: "Helvetica-Bold", marginTop: 4 },
   netBox: {
     borderRadius: 6,
@@ -60,7 +59,7 @@ const g = StyleSheet.create({
   sectionTitle: {
     fontSize: 11,
     fontFamily: "Helvetica-Bold",
-    color: p,
+    color: BLUE_DARK,
     marginBottom: 8,
     paddingBottom: 4,
     borderBottomWidth: 1,
@@ -73,7 +72,7 @@ const g = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#f3f4f6",
   },
-  brLabel: { fontSize: 9.5, color: h },
+  brLabel: { fontSize: 9.5, color: TEXT },
   brValue: { fontSize: 9.5, fontFamily: "Helvetica-Bold" },
   tHead: {
     flexDirection: "row",
@@ -83,7 +82,7 @@ const g = StyleSheet.create({
     marginBottom: 2,
     marginTop: 6,
   },
-  th: { fontFamily: "Helvetica-Bold", fontSize: 8, color: h, paddingHorizontal: 6 },
+  th: { fontFamily: "Helvetica-Bold", fontSize: 8, color: TEXT, paddingHorizontal: 6 },
   tRow: {
     flexDirection: "row",
     paddingVertical: 4,
@@ -91,184 +90,184 @@ const g = StyleSheet.create({
     borderBottomColor: "#f3f4f6",
     alignItems: "center",
   },
-  td: { fontSize: 8.5, color: h, paddingHorizontal: 6 },
-  empty: { fontSize: 9, color: m, fontStyle: "italic", paddingVertical: 8 },
+  td: { fontSize: 8.5, color: TEXT, paddingHorizontal: 6 },
+  empty: { fontSize: 9, color: TEXT_MUTED, fontStyle: "italic", paddingVertical: 8 },
   footer: { position: "absolute", bottom: 0, left: 0, right: 0 },
   footerContent: {
     marginHorizontal: 40,
     borderTopWidth: 1,
-    borderTopColor: y,
+    borderTopColor: BORDER,
     paddingVertical: 10,
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
   },
-  footerName: { fontSize: 8, fontFamily: "Helvetica-Bold", color: c, marginBottom: 2 },
-  footerLine: { fontSize: 7, color: m, marginBottom: 1 },
-  footerRight: { fontSize: 7, color: m, textAlign: "right" },
-  footerBar: { backgroundColor: c, height: 4 },
+  footerName: { fontSize: 8, fontFamily: "Helvetica-Bold", color: BLUE, marginBottom: 2 },
+  footerLine: { fontSize: 7, color: TEXT_MUTED, marginBottom: 1 },
+  footerRight: { fontSize: 7, color: TEXT_MUTED, textAlign: "right" },
+  footerBar: { backgroundColor: BLUE, height: 4 },
 });
-function l(e) {
+function formatAed(amount) {
   return new Intl.NumberFormat("en-AE", {
     style: "currency",
     currency: "AED",
     minimumFractionDigits: 2,
-  }).format(e);
+  }).format(amount);
 }
-function s(e) {
-  return new Date(e).toLocaleDateString("en-AE", {
+function formatShortDate(date) {
+  return new Date(date).toLocaleDateString("en-AE", {
     day: "2-digit",
     month: "short",
     year: "numeric",
   });
 }
 export function MonthlyReportDocument({ data }) {
-  const t = data.totals;
-  const r = t.net >= 0;
+  const totals = data.totals;
+  const isProfit = totals.net >= 0;
   return (
     <Document
       title={`Monthly Financial Report — ${data.period}`}
       author="Swiss Properties"
       creator="Swiss Properties Management System"
     >
-      <Page size="A4" style={g.page}>
-        <View style={g.topBar} />
-        <View style={g.header}>
-          <Image src={d} style={g.logo} />
-          <View style={g.headerRight}>
-            <Text style={g.reportLabel}>MONTHLY FINANCIAL REPORT</Text>
-            <Text style={g.reportSub}>GENERAL LEDGER SUMMARY</Text>
-            <View style={g.metaRow}>
-              <Text style={g.metaLabel}>Period:</Text>
-              <Text style={g.metaValue}>{data.period}</Text>
+      <Page size="A4" style={styles.page}>
+        <View style={styles.topBar} />
+        <View style={styles.header}>
+          <Image src={LOGO_PATH} style={styles.logo} />
+          <View style={styles.headerRight}>
+            <Text style={styles.reportLabel}>MONTHLY FINANCIAL REPORT</Text>
+            <Text style={styles.reportSub}>GENERAL LEDGER SUMMARY</Text>
+            <View style={styles.metaRow}>
+              <Text style={styles.metaLabel}>Period:</Text>
+              <Text style={styles.metaValue}>{data.period}</Text>
             </View>
-            <View style={g.metaRow}>
-              <Text style={g.metaLabel}>Scope:</Text>
-              <Text style={g.metaValue}>{data.propertyName}</Text>
+            <View style={styles.metaRow}>
+              <Text style={styles.metaLabel}>Scope:</Text>
+              <Text style={styles.metaValue}>{data.propertyName}</Text>
             </View>
           </View>
         </View>
-        <View style={g.body}>
-          <View style={g.cardRow}>
-            <View style={g.card}>
-              <Text style={g.cardLabel}>Total Income</Text>
-              <Text style={[g.cardValue, { color: f }]}>{l(t.totalIncome)}</Text>
+        <View style={styles.body}>
+          <View style={styles.cardRow}>
+            <View style={styles.card}>
+              <Text style={styles.cardLabel}>Total Income</Text>
+              <Text style={[styles.cardValue, { color: GREEN }]}>{formatAed(totals.totalIncome)}</Text>
             </View>
-            <View style={g.card}>
-              <Text style={g.cardLabel}>Total Expenses</Text>
-              <Text style={[g.cardValue, { color: x }]}>{l(t.expenses)}</Text>
+            <View style={styles.card}>
+              <Text style={styles.cardLabel}>Total Expenses</Text>
+              <Text style={[styles.cardValue, { color: RED }]}>{formatAed(totals.expenses)}</Text>
             </View>
-            <View style={g.card}>
-              <Text style={g.cardLabel}>Transactions</Text>
-              <Text style={[g.cardValue, { color: u }]}>{data.transactions.length}</Text>
+            <View style={styles.card}>
+              <Text style={styles.cardLabel}>Transactions</Text>
+              <Text style={[styles.cardValue, { color: TEXT_DARK }]}>{data.transactions.length}</Text>
             </View>
           </View>
           <View
             style={[
-              g.netBox,
+              styles.netBox,
               {
-                backgroundColor: r ? "#eff6ff" : "#fef2f2",
+                backgroundColor: isProfit ? "#eff6ff" : "#fef2f2",
                 borderWidth: 1,
-                borderColor: r ? "#bfdbfe" : "#fecaca",
+                borderColor: isProfit ? "#bfdbfe" : "#fecaca",
               },
             ]}
           >
-            <Text style={[g.netLabel, { color: r ? p : x }]}>
+            <Text style={[styles.netLabel, { color: isProfit ? BLUE_DARK : RED }]}>
               {"Net "}
-              {r ? "Profit" : "Loss"}
+              {isProfit ? "Profit" : "Loss"}
             </Text>
-            <Text style={[g.netValue, { color: r ? p : x }]}>{l(t.net)}</Text>
+            <Text style={[styles.netValue, { color: isProfit ? BLUE_DARK : RED }]}>{formatAed(totals.net)}</Text>
           </View>
-          <Text style={g.sectionTitle}>Income Breakdown</Text>
+          <Text style={styles.sectionTitle}>Income Breakdown</Text>
           <View style={{ marginBottom: 18 }}>
-            <View style={g.brRow}>
-              <Text style={g.brLabel}>Rent Income (paid leases)</Text>
-              <Text style={[g.brValue, { color: f }]}>{l(t.rentIncome)}</Text>
+            <View style={styles.brRow}>
+              <Text style={styles.brLabel}>Rent Income (paid leases)</Text>
+              <Text style={[styles.brValue, { color: GREEN }]}>{formatAed(totals.rentIncome)}</Text>
             </View>
-            <View style={g.brRow}>
-              <Text style={g.brLabel}>Short-Term Rental Income (net payouts)</Text>
-              <Text style={[g.brValue, { color: f }]}>{l(t.strIncome)}</Text>
+            <View style={styles.brRow}>
+              <Text style={styles.brLabel}>Short-Term Rental Income (net payouts)</Text>
+              <Text style={[styles.brValue, { color: GREEN }]}>{formatAed(totals.strIncome)}</Text>
             </View>
-            <View style={g.brRow}>
-              <Text style={g.brLabel}>Other Income (journal)</Text>
-              <Text style={[g.brValue, { color: f }]}>{l(t.otherIncome)}</Text>
+            <View style={styles.brRow}>
+              <Text style={styles.brLabel}>Other Income (journal)</Text>
+              <Text style={[styles.brValue, { color: GREEN }]}>{formatAed(totals.otherIncome)}</Text>
             </View>
-            {t.adjustments > 0 && (
-              <View style={g.brRow}>
-                <Text style={g.brLabel}>Adjustments</Text>
-                <Text style={[g.brValue, { color: x }]}>-{l(t.adjustments)}</Text>
+            {totals.adjustments > 0 && (
+              <View style={styles.brRow}>
+                <Text style={styles.brLabel}>Adjustments</Text>
+                <Text style={[styles.brValue, { color: RED }]}>-{formatAed(totals.adjustments)}</Text>
               </View>
             )}
-            <View style={[g.brRow, { borderBottomWidth: 0, marginTop: 2 }]}>
-              <Text style={[g.brLabel, { fontFamily: "Helvetica-Bold", color: u }]}>
+            <View style={[styles.brRow, { borderBottomWidth: 0, marginTop: 2 }]}>
+              <Text style={[styles.brLabel, { fontFamily: "Helvetica-Bold", color: TEXT_DARK }]}>
                 Total Income
               </Text>
-              <Text style={[g.brValue, { color: f }]}>{l(t.totalIncome)}</Text>
+              <Text style={[styles.brValue, { color: GREEN }]}>{formatAed(totals.totalIncome)}</Text>
             </View>
           </View>
-          <Text style={g.sectionTitle}>Transactions ({data.transactions.length})</Text>
-          <View style={g.tHead}>
-            <Text style={[g.th, { width: 62 }]}>DATE</Text>
-            <Text style={[g.th, { width: 52 }]}>TYPE</Text>
-            <Text style={[g.th, { flex: 1 }]}>DESCRIPTION</Text>
-            <Text style={[g.th, { width: 70 }]}>REFERENCE</Text>
-            <Text style={[g.th, { width: 78, textAlign: "right" }]}>AMOUNT</Text>
+          <Text style={styles.sectionTitle}>Transactions ({data.transactions.length})</Text>
+          <View style={styles.tHead}>
+            <Text style={[styles.th, { width: 62 }]}>DATE</Text>
+            <Text style={[styles.th, { width: 52 }]}>TYPE</Text>
+            <Text style={[styles.th, { flex: 1 }]}>DESCRIPTION</Text>
+            <Text style={[styles.th, { width: 70 }]}>REFERENCE</Text>
+            <Text style={[styles.th, { width: 78, textAlign: "right" }]}>AMOUNT</Text>
           </View>
           {data.transactions.length === 0 ? (
-            <Text style={g.empty}>No transactions recorded for this period.</Text>
+            <Text style={styles.empty}>No transactions recorded for this period.</Text>
           ) : (
-            data.transactions.map((e, t) => (
-              <View key={t} style={g.tRow} wrap={false}>
-                <Text style={[g.td, { width: 62 }]}>{s(e.date)}</Text>
+            data.transactions.map((transaction, index) => (
+              <View key={index} style={styles.tRow} wrap={false}>
+                <Text style={[styles.td, { width: 62 }]}>{formatShortDate(transaction.date)}</Text>
                 <Text
                   style={[
-                    g.td,
-                    { width: 52, color: e.type === "INCOME" ? f : x, fontFamily: "Helvetica-Bold" },
+                    styles.td,
+                    { width: 52, color: transaction.type === "INCOME" ? GREEN : RED, fontFamily: "Helvetica-Bold" },
                   ]}
                 >
-                  {e.type === "INCOME" ? "Income" : "Expense"}
+                  {transaction.type === "INCOME" ? "Income" : "Expense"}
                 </Text>
-                <Text style={[g.td, { flex: 1 }]}>{e.description}</Text>
-                <Text style={[g.td, { width: 70, color: m }]}>{e.reference || "—"}</Text>
+                <Text style={[styles.td, { flex: 1 }]}>{transaction.description}</Text>
+                <Text style={[styles.td, { width: 70, color: TEXT_MUTED }]}>{transaction.reference || "—"}</Text>
                 <Text
                   style={[
-                    g.td,
+                    styles.td,
                     {
                       width: 78,
                       textAlign: "right",
                       fontFamily: "Helvetica-Bold",
-                      color: e.type === "INCOME" ? f : x,
+                      color: transaction.type === "INCOME" ? GREEN : RED,
                     },
                   ]}
                 >
-                  {e.type === "INCOME" ? "+" : "-"}
-                  {l(e.amount)}
+                  {transaction.type === "INCOME" ? "+" : "-"}
+                  {formatAed(transaction.amount)}
                 </Text>
               </View>
             ))
           )}
         </View>
-        <View style={g.footer} fixed={true}>
-          <View style={g.footerContent}>
+        <View style={styles.footer} fixed={true}>
+          <View style={styles.footerContent}>
             <View>
-              <Text style={g.footerName}>Swiss Properties Management LLC</Text>
-              <Text style={g.footerLine}>
+              <Text style={styles.footerName}>Swiss Properties Management LLC</Text>
+              <Text style={styles.footerLine}>
                 Al Ammar bin Yasir St, Al Rashidiya 1, Ajman, United Arab Emirates
               </Text>
-              <Text style={g.footerLine}>info@swissproperties.net · www.swissproperties.net</Text>
+              <Text style={styles.footerLine}>info@swissproperties.net · www.swissproperties.net</Text>
             </View>
             <View>
-              <Text style={g.footerRight}>
+              <Text style={styles.footerRight}>
                 {"Generated "}
-                {s(data.generatedAt)}
+                {formatShortDate(data.generatedAt)}
               </Text>
               <Text
-                style={g.footerRight}
+                style={styles.footerRight}
                 render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`}
               />
             </View>
           </View>
-          <View style={g.footerBar} />
+          <View style={styles.footerBar} />
         </View>
       </Page>
     </Document>

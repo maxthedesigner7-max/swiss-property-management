@@ -1,16 +1,21 @@
-// Reconstructed from the production build (module 156572).
-export function computeVatReturn(e, t) {
-  let a = 0;
-  let n = 0;
-  for (let t of e) {
-    a += Math.round(100 * t.base);
-    n += Math.round(t.base * t.rate * 100);
+export interface VatSale {
+  base: number;
+  rate: number;
+}
+
+/** VAT return totals. Sums in fils (1/100 AED) so rounding can't drift across many lines. */
+export function computeVatReturn(sales: VatSale[], inputVatAmounts: number[]) {
+  let outputBaseFils = 0;
+  let outputVatFils = 0;
+  for (const sale of sales) {
+    outputBaseFils += Math.round(100 * sale.base);
+    outputVatFils += Math.round(sale.base * sale.rate * 100);
   }
-  const r = t.reduce((e, t) => e + Math.round(100 * t), 0);
+  const inputVatFils = inputVatAmounts.reduce((sum, amount) => sum + Math.round(100 * amount), 0);
   return {
-    outputBase: a / 100,
-    outputVat: n / 100,
-    inputVat: r / 100,
-    netVatPayable: (n - r) / 100,
+    outputBase: outputBaseFils / 100,
+    outputVat: outputVatFils / 100,
+    inputVat: inputVatFils / 100,
+    netVatPayable: (outputVatFils - inputVatFils) / 100,
   };
 }

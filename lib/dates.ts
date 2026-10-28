@@ -1,14 +1,21 @@
-// Reconstructed from the production build (module 135487).
-export function addMonthsUTC(e, t) {
-  const a = e.getUTCDate();
-  const n = e.getUTCHours();
-  const r = e.getUTCMinutes();
-  const s = e.getUTCSeconds();
-  const i = e.getUTCMilliseconds();
-  const o = new Date(Date.UTC(e.getUTCFullYear(), e.getUTCMonth() + t, 1, n, r, s, i));
-  const l = Math.min(
-    a,
-    new Date(Date.UTC(o.getUTCFullYear(), o.getUTCMonth() + 1, 0)).getUTCDate(),
+/**
+ * Adds calendar months in UTC, keeping the time of day and clamping the day to
+ * the target month's length (Jan 31 + 1 month = Feb 28/29).
+ */
+export function addMonthsUTC(date: Date, months: number): Date {
+  const day = date.getUTCDate();
+  const hours = date.getUTCHours();
+  const minutes = date.getUTCMinutes();
+  const seconds = date.getUTCSeconds();
+  const milliseconds = date.getUTCMilliseconds();
+  const targetMonth = new Date(
+    Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + months, 1, hours, minutes, seconds, milliseconds),
   );
-  return new Date(Date.UTC(o.getUTCFullYear(), o.getUTCMonth(), l, n, r, s, i));
+  const clampedDay = Math.min(
+    day,
+    new Date(Date.UTC(targetMonth.getUTCFullYear(), targetMonth.getUTCMonth() + 1, 0)).getUTCDate(),
+  );
+  return new Date(
+    Date.UTC(targetMonth.getUTCFullYear(), targetMonth.getUTCMonth(), clampedDay, hours, minutes, seconds, milliseconds),
+  );
 }

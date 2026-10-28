@@ -1,24 +1,31 @@
-// Reconstructed from the production build (module 325912).
+import type { Brand } from "@prisma/client";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
-const d = ["SWISS_PROPERTIES", "SWISS_HOMES"];
+
+const BRANDS: string[] = ["SWISS_PROPERTIES", "SWISS_HOMES"];
+
 export const ACTIVE_BRAND_COOKIE = "active-brand";
-export function isBrand(e) {
-  return !!e && d.includes(e);
+
+export function isBrand(value: string | null | undefined): value is Brand {
+  return !!value && BRANDS.includes(value);
 }
-export async function getActiveBrand() {
-  const e = await cookies();
-  const t = e.get(ACTIVE_BRAND_COOKIE)?.value;
-  return isBrand(t) ? t : null;
+
+/** The workspace chosen on /workspace, or null if none has been picked yet. */
+export async function getActiveBrand(): Promise<Brand | null> {
+  const cookieStore = await cookies();
+  const value = cookieStore.get(ACTIVE_BRAND_COOKIE)?.value;
+  return isBrand(value) ? value : null;
 }
-export async function leaseInActiveBrand(e) {
-  const t = await getActiveBrand();
-  if (!t) {
+
+/** Whether the lease belongs to a property in the active workspace. */
+export async function leaseInActiveBrand(leaseId: string) {
+  const activeBrand = await getActiveBrand();
+  if (!activeBrand) {
     return false;
   }
-  const a = await prisma.lease.findUnique({
-    where: { id: e },
+  const lease = await prisma.lease.findUnique({
+    where: { id: leaseId },
     select: { unit: { select: { property: { select: { brand: true } } } } },
   });
-  return !!a && a.unit.property.brand === t;
+  return !!lease && lease.unit.property.brand === activeBrand;
 }

@@ -1,4 +1,4 @@
-// Reconstructed from the production build (module 93984).
+import type { Prisma, PrismaClient } from "@prisma/client";
 import { z } from "zod";
 import { addMonthsUTC } from "@/lib/dates";
 export const installmentsPerYearSchema = z.union([
@@ -8,97 +8,134 @@ export const installmentsPerYearSchema = z.union([
   z.literal(6),
   z.literal(12),
 ]);
-function r(e) {
-  return `${e.getUTCFullYear()}-${e.getUTCMonth()}`;
+
+export type InstallmentsPerYear = z.infer<typeof installmentsPerYearSchema>;
+
+type Db = PrismaClient | Prisma.TransactionClient;
+
+export interface ScheduledLease {
+  id: string;
+  rentAmount: Prisma.Decimal | number | string;
+  startDate: Date | string;
+  endDate: Date | string | null;
+  installmentsPerYear?: number | null;
 }
-export async function reconcileLeaseSchedule(e, a, n = {}) {
-  const i = n.openEndedSeed ?? 3;
-  const l = 12 / (a.installmentsPerYear ?? 12);
-  const o = Number(a.rentAmount) * l;
-  const u = new Date(a.startDate);
-  const d = a.endDate ? new Date(a.endDate) : null;
-  const c = new Date();
-  c.setUTCHours(0, 0, 0, 0);
-  const p = new Set(
-    (await e.payment.findMany({ where: { leaseId: a.id }, select: { dueDate: true } })).map((e) =>
-      r(new Date(e.dueDate)),
+
+// Rent is entered per month; with fewer installments a year each one covers several months.
+function monthKey(date: Date) {
+  return `${date.getUTCFullYear()}-${date.getUTCMonth()}`;
+}
+/**
+ * Brings a lease's unpaid PENDING installments in line with its current terms.
+ * Fixed-term leases get every missing installment up to the end date, and unpaid
+ * ones after it are deleted; open-ended leases get the next `openEndedSeed`
+ * installments from today. With `restampRent`, future unpaid installments take the
+ * current rent. Paid installments are never touched.
+ */
+export async function reconcileLeaseSchedule(
+  db: Db,
+  lease: ScheduledLease,
+  options: { openEndedSeed?: number; restampRent?: boolean } = {},
+) {
+  const openEndedSeed = options.openEndedSeed ?? 3;
+  const monthsPerInstallment = 12 / (lease.installmentsPerYear ?? 12);
+  const installmentAmount = Number(lease.rentAmount) * monthsPerInstallment;
+  const startDate = new Date(lease.startDate);
+  const endDate = lease.endDate ? new Date(lease.endDate) : null;
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  const existingMonths = new Set(
+    (await db.payment.findMany({ where: { leaseId: lease.id }, select: { dueDate: true } })).map((payment) =>
+      monthKey(new Date(payment.dueDate)),
     ),
   );
-  const h = [];
-  if (d) {
-    for (let e = 0; e * l < 600; e++) {
-      const n = addMonthsUTC(u, e * l);
-      if (n > d) {
+  const toCreate: Prisma.PaymentCreateManyInput[] = [];
+  if (endDate) {
+    // 600 months (50 years) is a safety cap on the loop.
+    for (let index = 0; index * monthsPerInstallment < 600; index++) {
+      const dueDate = addMonthsUTC(startDate, index * monthsPerInstallment);
+      if (dueDate > endDate) {
         break;
       }
-      if (!p.has(r(n))) {
-        h.push({ leaseId: a.id, amount: o, dueDate: n, status: "PENDING" });
-        p.add(r(n));
+      if (!existingMonths.has(monthKey(dueDate))) {
+        toCreate.push({ leaseId: lease.id, amount: installmentAmount, dueDate, status: "PENDING" });
+        existingMonths.add(monthKey(dueDate));
       }
     }
   } else {
-    let e = 0;
-    for (let n = 0; n * l < 600 && e < i; n++) {
-      const s = addMonthsUTC(u, n * l);
-      if (!(s < c)) {
-        e++;
-        if (!p.has(r(s))) {
-          h.push({ leaseId: a.id, amount: o, dueDate: s, status: "PENDING" });
-          p.add(r(s));
+    let upcomingCount = 0;
+    for (let index = 0; index * monthsPerInstallment < 600 && upcomingCount < openEndedSeed; index++) {
+      const dueDate = addMonthsUTC(startDate, index * monthsPerInstallment);
+      if (!(dueDate < today)) {
+        upcomingCount++;
+        if (!existingMonths.has(monthKey(dueDate))) {
+          toCreate.push({ leaseId: lease.id, amount: installmentAmount, dueDate, status: "PENDING" });
+          existingMonths.add(monthKey(dueDate));
         }
       }
     }
   }
-  let w = 0;
-  if (h.length > 0) {
-    w = (await e.payment.createMany({ data: h, skipDuplicates: true })).count ?? h.length;
+  let created = 0;
+  if (toCreate.length > 0) {
+    created = (await db.payment.createMany({ data: toCreate, skipDuplicates: true })).count ?? toCreate.length;
   }
-  let R = 0;
-  if (d) {
-    R =
+  let deleted = 0;
+  if (endDate) {
+    deleted =
       (
-        await e.payment.deleteMany({
-          where: { leaseId: a.id, dueDate: { gt: d }, status: "PENDING", paidDate: null },
+        await db.payment.deleteMany({
+          where: { leaseId: lease.id, dueDate: { gt: endDate }, status: "PENDING", paidDate: null },
         })
       ).count ?? 0;
   }
-  let m = 0;
-  if (n.restampRent) {
-    m =
+  let restamped = 0;
+  if (options.restampRent) {
+    restamped =
       (
-        await e.payment.updateMany({
-          where: { leaseId: a.id, dueDate: { gte: c }, status: "PENDING", paidDate: null },
-          data: { amount: o },
+        await db.payment.updateMany({
+          where: { leaseId: lease.id, dueDate: { gte: today }, status: "PENDING", paidDate: null },
+          data: { amount: installmentAmount },
         })
       ).count ?? 0;
   }
-  return { created: w, deleted: R, restamped: m };
+  return { created: created, deleted: deleted, restamped: restamped };
 }
-export async function clearFuturePendingPayments(e, t, a) {
+/** Deletes the lease's unpaid PENDING installments due after `after`; returns how many. */
+export async function clearFuturePendingPayments(db: Db, leaseId: string, after: Date) {
   return (
     (
-      await e.payment.deleteMany({
-        where: { leaseId: t, dueDate: { gt: a }, status: "PENDING", paidDate: null },
+      await db.payment.deleteMany({
+        where: { leaseId: leaseId, dueDate: { gt: after }, status: "PENDING", paidDate: null },
       })
     ).count ?? 0
   );
 }
-export function buildPaymentSchedule(e, a, n, r, s = {}) {
-  const i = s.openEndedSeed ?? 3;
-  const l = s.startIndex ?? 0;
-  const o = 12 / (s.installmentsPerYear ?? 12);
-  const u = r * o;
-  const d = n ? 600 : l + i;
-  const c = [];
-  for (let r = l; r < d; r++) {
-    const i = addMonthsUTC(a, r * o);
-    if (
-      (n && i > n) ||
-      (c.push({ leaseId: e, amount: u, dueDate: i, status: "PENDING" }),
-      s.maxRows && c.length >= s.maxRows)
-    ) {
+/**
+ * Installment rows for a new lease, from installment number `startIndex`: up to the
+ * end date for a fixed-term lease, or `openEndedSeed` installments for an open-ended one.
+ */
+export function buildPaymentSchedule(
+  leaseId: string,
+  startDate: Date,
+  endDate: Date | null,
+  monthlyRent: number,
+  options: { openEndedSeed?: number; startIndex?: number; installmentsPerYear?: number; maxRows?: number } = {},
+) {
+  const openEndedSeed = options.openEndedSeed ?? 3;
+  const startIndex = options.startIndex ?? 0;
+  const monthsPerInstallment = 12 / (options.installmentsPerYear ?? 12);
+  const installmentAmount = monthlyRent * monthsPerInstallment;
+  const endIndex = endDate ? 600 : startIndex + openEndedSeed;
+  const rows: { leaseId: string; amount: number; dueDate: Date; status: "PENDING" }[] = [];
+  for (let index = startIndex; index < endIndex; index++) {
+    const dueDate = addMonthsUTC(startDate, index * monthsPerInstallment);
+    if (endDate && dueDate > endDate) {
+      break;
+    }
+    rows.push({ leaseId, amount: installmentAmount, dueDate, status: "PENDING" });
+    if (options.maxRows && rows.length >= options.maxRows) {
       break;
     }
   }
-  return c;
+  return rows;
 }

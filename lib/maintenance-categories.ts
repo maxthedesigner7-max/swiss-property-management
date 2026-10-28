@@ -1,5 +1,6 @@
-// Reconstructed from the production build (module 741386).
-const w3 = [
+import type { JournalEntryType } from "@prisma/client";
+
+const INCOME_CATEGORIES = [
   "Rent Income",
   "Late Fee",
   "Deposit Forfeiture",
@@ -8,7 +9,7 @@ const w3 = [
   "Utility Recovery",
   "Other Income",
 ];
-const w6 = [
+const EXPENSE_CATEGORIES = [
   "Maintenance",
   "Utilities",
   "Insurance",
@@ -20,7 +21,9 @@ const w6 = [
   "Advertising",
   "Other",
 ];
-const w4 = ["Rent Discount", "Write-Off", "Correction", "Credit Note", "Other Adjustment"];
-export function categoriesForType(e) {
-  return e === "INCOME" ? w3 : e === "EXPENSE" ? w6 : w4;
+const ADJUSTMENT_CATEGORIES = ["Rent Discount", "Write-Off", "Correction", "Credit Note", "Other Adjustment"];
+
+/** Category choices for a journal entry of the given type. */
+export function categoriesForType(type: JournalEntryType) {
+  return type === "INCOME" ? INCOME_CATEGORIES : type === "EXPENSE" ? EXPENSE_CATEGORIES : ADJUSTMENT_CATEGORIES;
 }

@@ -1,17 +1,16 @@
-// Reconstructed from the production build (module 263518).
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import path from "path";
-const d = path.join(process.cwd(), "public", "logo.png");
-const c = "#2563eb";
-const p = "#1e40af";
-const u = "#111827";
-const h = "#374151";
-const m = "#6b7280";
-const x = "#e5e7eb";
-const f = "#ffffff";
-const y = StyleSheet.create({
-  page: { fontFamily: "Helvetica", fontSize: 10, color: u, backgroundColor: f },
-  topBar: { backgroundColor: c, height: 6 },
+const LOGO_PATH = path.join(process.cwd(), "public", "logo.png");
+const BLUE = "#2563eb";
+const BLUE_DARK = "#1e40af";
+const TEXT_DARK = "#111827";
+const TEXT = "#374151";
+const TEXT_MUTED = "#6b7280";
+const BORDER = "#e5e7eb";
+const WHITE = "#ffffff";
+const styles = StyleSheet.create({
+  page: { fontFamily: "Helvetica", fontSize: 10, color: TEXT_DARK, backgroundColor: WHITE },
+  topBar: { backgroundColor: BLUE, height: 6 },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -20,17 +19,17 @@ const y = StyleSheet.create({
     paddingTop: 20,
     paddingBottom: 20,
     borderBottomWidth: 1,
-    borderBottomColor: x,
+    borderBottomColor: BORDER,
   },
   logo: { width: 180, height: 144, objectFit: "contain" },
   headerRight: { alignItems: "flex-end" },
-  receiptLabel: { fontSize: 20, fontFamily: "Helvetica-Bold", color: c, letterSpacing: 1 },
-  receiptSubLabel: { fontSize: 9, color: m, marginTop: 2, letterSpacing: 0.5 },
+  receiptLabel: { fontSize: 20, fontFamily: "Helvetica-Bold", color: BLUE, letterSpacing: 1 },
+  receiptSubLabel: { fontSize: 9, color: TEXT_MUTED, marginTop: 2, letterSpacing: 0.5 },
   receiptMetaBox: { marginTop: 10, alignItems: "flex-end" },
   receiptMetaRow: { flexDirection: "row", gap: 8, marginTop: 3 },
   receiptMetaLabel: {
     fontSize: 8,
-    color: m,
+    color: TEXT_MUTED,
     fontFamily: "Helvetica-Bold",
     textTransform: "uppercase",
     width: 80,
@@ -38,14 +37,14 @@ const y = StyleSheet.create({
   },
   receiptMetaValue: {
     fontSize: 9,
-    color: u,
+    color: TEXT_DARK,
     fontFamily: "Helvetica-Bold",
     minWidth: 120,
     textAlign: "right",
   },
   body: { paddingHorizontal: 44, paddingTop: 24 },
   amountHero: {
-    backgroundColor: c,
+    backgroundColor: BLUE,
     borderRadius: 8,
     paddingVertical: 20,
     paddingHorizontal: 24,
@@ -61,7 +60,7 @@ const y = StyleSheet.create({
     textTransform: "uppercase",
     letterSpacing: 0.8,
   },
-  amountHeroValue: { color: f, fontSize: 26, fontFamily: "Helvetica-Bold" },
+  amountHeroValue: { color: WHITE, fontSize: 26, fontFamily: "Helvetica-Bold" },
   paidStampWrap: { alignItems: "flex-end" },
   paidStamp: {
     backgroundColor: "#16a34a",
@@ -69,7 +68,7 @@ const y = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 4,
   },
-  paidStampText: { color: f, fontSize: 11, fontFamily: "Helvetica-Bold", letterSpacing: 2 },
+  paidStampText: { color: WHITE, fontSize: 11, fontFamily: "Helvetica-Bold", letterSpacing: 2 },
   grid: { flexDirection: "row", gap: 16, marginBottom: 20 },
   gridCol: {
     flex: 1,
@@ -77,28 +76,28 @@ const y = StyleSheet.create({
     borderRadius: 6,
     padding: 14,
     borderWidth: 1,
-    borderColor: x,
+    borderColor: BORDER,
   },
   gridColTitle: {
     fontSize: 8,
     fontFamily: "Helvetica-Bold",
-    color: c,
+    color: BLUE,
     textTransform: "uppercase",
     letterSpacing: 0.8,
     marginBottom: 10,
     paddingBottom: 6,
     borderBottomWidth: 1,
-    borderBottomColor: x,
+    borderBottomColor: BORDER,
   },
   gridRow: { flexDirection: "row", marginBottom: 6 },
   gridLabel: {
     width: 90,
     fontSize: 8,
-    color: m,
+    color: TEXT_MUTED,
     fontFamily: "Helvetica-Bold",
     textTransform: "uppercase",
   },
-  gridValue: { flex: 1, fontSize: 9, color: h },
+  gridValue: { flex: 1, fontSize: 9, color: TEXT },
   detailSection: {
     backgroundColor: "#eff6ff",
     borderRadius: 6,
@@ -110,7 +109,7 @@ const y = StyleSheet.create({
   detailSectionTitle: {
     fontSize: 8,
     fontFamily: "Helvetica-Bold",
-    color: p,
+    color: BLUE_DARK,
     textTransform: "uppercase",
     letterSpacing: 0.8,
     marginBottom: 10,
@@ -122,26 +121,26 @@ const y = StyleSheet.create({
   detailLabel: {
     width: 120,
     fontSize: 8,
-    color: p,
+    color: BLUE_DARK,
     fontFamily: "Helvetica-Bold",
     textTransform: "uppercase",
   },
-  detailValue: { flex: 1, fontSize: 9, color: h },
-  notesBox: { borderWidth: 1, borderColor: x, borderRadius: 6, padding: 12, marginBottom: 20 },
+  detailValue: { flex: 1, fontSize: 9, color: TEXT },
+  notesBox: { borderWidth: 1, borderColor: BORDER, borderRadius: 6, padding: 12, marginBottom: 20 },
   notesTitle: {
     fontSize: 8,
     fontFamily: "Helvetica-Bold",
-    color: m,
+    color: TEXT_MUTED,
     textTransform: "uppercase",
     letterSpacing: 0.8,
     marginBottom: 6,
   },
-  notesText: { fontSize: 9, color: h, lineHeight: 1.5 },
+  notesText: { fontSize: 9, color: TEXT, lineHeight: 1.5 },
   footer: { position: "absolute", bottom: 0, left: 0, right: 0 },
   footerContent: {
     marginHorizontal: 44,
     borderTopWidth: 1,
-    borderTopColor: x,
+    borderTopColor: BORDER,
     paddingVertical: 12,
     flexDirection: "row",
     justifyContent: "space-between",
@@ -150,18 +149,18 @@ const y = StyleSheet.create({
   },
   footerLogo: { width: 90, height: 36, objectFit: "contain" },
   footerCompany: { flex: 1 },
-  footerCompanyName: { fontSize: 8, fontFamily: "Helvetica-Bold", color: c, marginBottom: 2 },
-  footerLine: { fontSize: 7.5, color: m, marginBottom: 1 },
+  footerCompanyName: { fontSize: 8, fontFamily: "Helvetica-Bold", color: BLUE, marginBottom: 2 },
+  footerLine: { fontSize: 7.5, color: TEXT_MUTED, marginBottom: 1 },
   footerRight: { alignItems: "flex-end" },
-  footerRightText: { fontSize: 7.5, color: m, textAlign: "right", marginBottom: 1 },
+  footerRightText: { fontSize: 7.5, color: TEXT_MUTED, textAlign: "right", marginBottom: 1 },
   footerRef: {
     fontSize: 8,
-    color: c,
+    color: BLUE,
     fontFamily: "Helvetica-Bold",
     textAlign: "right",
     marginTop: 3,
   },
-  footerBottomBar: { backgroundColor: c, height: 4 },
+  footerBottomBar: { backgroundColor: BLUE, height: 4 },
   watermark: {
     position: "absolute",
     top: 280,
@@ -177,198 +176,198 @@ const y = StyleSheet.create({
     textAlign: "center",
   },
 });
-function l(e) {
+function formatAed(amount) {
   return new Intl.NumberFormat("en-AE", {
     style: "currency",
     currency: "AED",
     minimumFractionDigits: 2,
-  }).format(e);
+  }).format(amount);
 }
-function s(e) {
-  return e
-    ? new Date(e).toLocaleDateString("en-AE", { day: "2-digit", month: "long", year: "numeric" })
+function formatLongDate(date) {
+  return date
+    ? new Date(date).toLocaleDateString("en-AE", { day: "2-digit", month: "long", year: "numeric" })
     : "—";
 }
 export function ReceiptDocument({ payment }) {
-  var t;
-  const r = `${payment.lease.tenant.firstName} ${payment.lease.tenant.lastName}`;
-  const o = payment.lease.unit.property;
-  const n = payment.status === "PAID" || !!payment.paidDate;
-  const c = s(payment.receiptGeneratedAt ?? payment.paidDate ?? new Date());
-  const u = s(payment.dueDate);
-  const h = s(payment.paidDate);
-  const m = o.emirate ?? "Ajman";
-  const x = `${o.street}, ${m}, UAE`;
-  const f = payment.lease.vatRate ?? 0;
-  const g = Number(payment.amount);
-  const w = Math.round(g * f * 100) / 100;
-  const T = g + w;
-  const b = f > 0;
+  var method;
+  const tenantName = `${payment.lease.tenant.firstName} ${payment.lease.tenant.lastName}`;
+  const property = payment.lease.unit.property;
+  const isPaid = payment.status === "PAID" || !!payment.paidDate;
+  const receiptDate = formatLongDate(payment.receiptGeneratedAt ?? payment.paidDate ?? new Date());
+  const dueDate = formatLongDate(payment.dueDate);
+  const paidDate = formatLongDate(payment.paidDate);
+  const emirate = property.emirate ?? "Ajman";
+  const address = `${property.street}, ${emirate}, UAE`;
+  const vatRate = payment.lease.vatRate ?? 0;
+  const amount = Number(payment.amount);
+  const vatAmount = Math.round(amount * vatRate * 100) / 100;
+  const total = amount + vatAmount;
+  const hasVat = vatRate > 0;
   return (
     <Document
-      title={`Receipt ${payment.receiptNumber ?? ""} — ${r}`}
+      title={`Receipt ${payment.receiptNumber ?? ""} — ${tenantName}`}
       author="Swiss Properties"
       creator="Swiss Properties Management System"
     >
-      <Page size="A4" style={y.page}>
-        <View style={y.topBar} />
-        <View style={y.header}>
-          <Image src={d} style={y.logo} />
-          <View style={y.headerRight}>
-            <Text style={y.receiptLabel}>PAYMENT RECEIPT</Text>
-            <Text style={y.receiptSubLabel}>OFFICIAL DOCUMENT</Text>
-            <View style={y.receiptMetaBox}>
-              <View style={y.receiptMetaRow}>
-                <Text style={y.receiptMetaLabel}>Receipt No.</Text>
-                <Text style={y.receiptMetaValue}>{payment.receiptNumber ?? "PENDING"}</Text>
+      <Page size="A4" style={styles.page}>
+        <View style={styles.topBar} />
+        <View style={styles.header}>
+          <Image src={LOGO_PATH} style={styles.logo} />
+          <View style={styles.headerRight}>
+            <Text style={styles.receiptLabel}>PAYMENT RECEIPT</Text>
+            <Text style={styles.receiptSubLabel}>OFFICIAL DOCUMENT</Text>
+            <View style={styles.receiptMetaBox}>
+              <View style={styles.receiptMetaRow}>
+                <Text style={styles.receiptMetaLabel}>Receipt No.</Text>
+                <Text style={styles.receiptMetaValue}>{payment.receiptNumber ?? "PENDING"}</Text>
               </View>
-              <View style={y.receiptMetaRow}>
-                <Text style={y.receiptMetaLabel}>Date Issued</Text>
-                <Text style={y.receiptMetaValue}>{c}</Text>
+              <View style={styles.receiptMetaRow}>
+                <Text style={styles.receiptMetaLabel}>Date Issued</Text>
+                <Text style={styles.receiptMetaValue}>{receiptDate}</Text>
               </View>
             </View>
           </View>
         </View>
-        <View style={y.body}>
-          <View style={y.amountHero}>
+        <View style={styles.body}>
+          <View style={styles.amountHero}>
             <View>
-              <Text style={y.amountHeroLabel}>Total Amount Received</Text>
-              <Text style={y.amountHeroValue}>{l(b ? T : g)}</Text>
+              <Text style={styles.amountHeroLabel}>Total Amount Received</Text>
+              <Text style={styles.amountHeroValue}>{formatAed(hasVat ? total : amount)}</Text>
             </View>
-            {n && (
-              <View style={y.paidStampWrap}>
-                <View style={y.paidStamp}>
-                  <Text style={y.paidStampText}>✓ PAID</Text>
+            {isPaid && (
+              <View style={styles.paidStampWrap}>
+                <View style={styles.paidStamp}>
+                  <Text style={styles.paidStampText}>✓ PAID</Text>
                 </View>
               </View>
             )}
           </View>
-          <View style={y.grid}>
-            <View style={y.gridCol}>
-              <Text style={y.gridColTitle}>Tenant Information</Text>
-              <View style={y.gridRow}>
-                <Text style={y.gridLabel}>Name</Text>
-                <Text style={y.gridValue}>{r}</Text>
+          <View style={styles.grid}>
+            <View style={styles.gridCol}>
+              <Text style={styles.gridColTitle}>Tenant Information</Text>
+              <View style={styles.gridRow}>
+                <Text style={styles.gridLabel}>Name</Text>
+                <Text style={styles.gridValue}>{tenantName}</Text>
               </View>
-              <View style={y.gridRow}>
-                <Text style={y.gridLabel}>Unit</Text>
-                <Text style={y.gridValue}>
+              <View style={styles.gridRow}>
+                <Text style={styles.gridLabel}>Unit</Text>
+                <Text style={styles.gridValue}>
                   {"Unit "}
                   {payment.lease.unit.unitNumber}
                   {payment.lease.unit.floor != null ? `, Floor ${payment.lease.unit.floor}` : ""}
                 </Text>
               </View>
             </View>
-            <View style={y.gridCol}>
-              <Text style={y.gridColTitle}>Property Information</Text>
-              <View style={y.gridRow}>
-                <Text style={y.gridLabel}>Property</Text>
-                <Text style={y.gridValue}>{o.name}</Text>
+            <View style={styles.gridCol}>
+              <Text style={styles.gridColTitle}>Property Information</Text>
+              <View style={styles.gridRow}>
+                <Text style={styles.gridLabel}>Property</Text>
+                <Text style={styles.gridValue}>{property.name}</Text>
               </View>
-              <View style={y.gridRow}>
-                <Text style={y.gridLabel}>Address</Text>
-                <Text style={y.gridValue}>{x}</Text>
+              <View style={styles.gridRow}>
+                <Text style={styles.gridLabel}>Address</Text>
+                <Text style={styles.gridValue}>{address}</Text>
               </View>
             </View>
           </View>
-          <View style={y.detailSection}>
-            <Text style={y.detailSectionTitle}>Payment Details</Text>
-            <View style={y.detailRow}>
-              <Text style={y.detailLabel}>Due Date</Text>
-              <Text style={y.detailValue}>{u}</Text>
+          <View style={styles.detailSection}>
+            <Text style={styles.detailSectionTitle}>Payment Details</Text>
+            <View style={styles.detailRow}>
+              <Text style={styles.detailLabel}>Due Date</Text>
+              <Text style={styles.detailValue}>{dueDate}</Text>
             </View>
-            <View style={y.detailRow}>
-              <Text style={y.detailLabel}>Date Paid</Text>
-              <Text style={y.detailValue}>{n ? h : "—"}</Text>
+            <View style={styles.detailRow}>
+              <Text style={styles.detailLabel}>Date Paid</Text>
+              <Text style={styles.detailValue}>{isPaid ? paidDate : "—"}</Text>
             </View>
-            <View style={y.detailRow}>
-              <Text style={y.detailLabel}>Payment Method</Text>
-              <Text style={y.detailValue}>
-                {(t = payment.method)
+            <View style={styles.detailRow}>
+              <Text style={styles.detailLabel}>Payment Method</Text>
+              <Text style={styles.detailValue}>
+                {(method = payment.method)
                   ? ({
                       BANK_TRANSFER: "Bank Transfer",
                       CASH: "Cash",
                       CARD: "Card",
                       CHEQUE: "Cheque (PDC)",
-                    }[t] ?? t)
+                    }[method] ?? method)
                   : "—"}
               </Text>
             </View>
             {payment.lease.rentAmount != null && (
-              <View style={y.detailRow}>
-                <Text style={y.detailLabel}>Monthly Rent</Text>
-                <Text style={y.detailValue}>{l(Number(payment.lease.rentAmount))}</Text>
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>Monthly Rent</Text>
+                <Text style={styles.detailValue}>{formatAed(Number(payment.lease.rentAmount))}</Text>
               </View>
             )}
-            {b && (
+            {hasVat && (
               <>
                 <View
                   style={[
-                    y.detailRow,
+                    styles.detailRow,
                     { borderTopWidth: 1, borderTopColor: "#bfdbfe", paddingTop: 6, marginTop: 4 },
                   ]}
                 >
-                  <Text style={y.detailLabel}>Sub-Total</Text>
-                  <Text style={y.detailValue}>{l(g)}</Text>
+                  <Text style={styles.detailLabel}>Sub-Total</Text>
+                  <Text style={styles.detailValue}>{formatAed(amount)}</Text>
                 </View>
-                <View style={y.detailRow}>
-                  <Text style={y.detailLabel}>VAT ({Math.round(100 * f)}%)</Text>
-                  <Text style={y.detailValue}>{l(w)}</Text>
+                <View style={styles.detailRow}>
+                  <Text style={styles.detailLabel}>VAT ({Math.round(100 * vatRate)}%)</Text>
+                  <Text style={styles.detailValue}>{formatAed(vatAmount)}</Text>
                 </View>
                 <View
                   style={[
-                    y.detailRow,
+                    styles.detailRow,
                     { borderTopWidth: 1, borderTopColor: "#bfdbfe", paddingTop: 6, marginTop: 2 },
                   ]}
                 >
-                  <Text style={[y.detailLabel, { color: p }]}>Total (incl. VAT)</Text>
-                  <Text style={[y.detailValue, { fontFamily: "Helvetica-Bold", color: p }]}>
-                    {l(T)}
+                  <Text style={[styles.detailLabel, { color: BLUE_DARK }]}>Total (incl. VAT)</Text>
+                  <Text style={[styles.detailValue, { fontFamily: "Helvetica-Bold", color: BLUE_DARK }]}>
+                    {formatAed(total)}
                   </Text>
                 </View>
-                <View style={y.detailRow}>
-                  <Text style={[y.detailLabel, { fontSize: 7 }]}>TRN</Text>
-                  <Text style={[y.detailValue, { fontSize: 8 }]}>100-XXX-XXX-XXXXX-003</Text>
+                <View style={styles.detailRow}>
+                  <Text style={[styles.detailLabel, { fontSize: 7 }]}>TRN</Text>
+                  <Text style={[styles.detailValue, { fontSize: 8 }]}>100-XXX-XXX-XXXXX-003</Text>
                 </View>
               </>
             )}
           </View>
           {payment.notes ? (
-            <View style={y.notesBox}>
-              <Text style={y.notesTitle}>Notes</Text>
-              <Text style={y.notesText}>{payment.notes}</Text>
+            <View style={styles.notesBox}>
+              <Text style={styles.notesTitle}>Notes</Text>
+              <Text style={styles.notesText}>{payment.notes}</Text>
             </View>
           ) : null}
         </View>
-        {!n && (
-          <View style={y.watermark}>
-            <Text style={y.watermarkText}>UNPAID</Text>
+        {!isPaid && (
+          <View style={styles.watermark}>
+            <Text style={styles.watermarkText}>UNPAID</Text>
           </View>
         )}
-        <View style={y.footer} fixed={true}>
-          <View style={y.footerContent}>
-            <Image src={d} style={y.footerLogo} />
-            <View style={y.footerCompany}>
-              <Text style={y.footerCompanyName}>Swiss Properties Management LLC</Text>
-              <Text style={y.footerLine}>
+        <View style={styles.footer} fixed={true}>
+          <View style={styles.footerContent}>
+            <Image src={LOGO_PATH} style={styles.footerLogo} />
+            <View style={styles.footerCompany}>
+              <Text style={styles.footerCompanyName}>Swiss Properties Management LLC</Text>
+              <Text style={styles.footerLine}>
                 Al Ammar bin Yasir St, Al Rashidiya 1, Ajman, United Arab Emirates
               </Text>
-              <Text style={y.footerLine}>📞 +971 55 123 4567 · ✉ info@swissproperties.net</Text>
-              <Text style={y.footerLine}>🌐 www.swissproperties.net</Text>
+              <Text style={styles.footerLine}>📞 +971 55 123 4567 · ✉ info@swissproperties.net</Text>
+              <Text style={styles.footerLine}>🌐 www.swissproperties.net</Text>
             </View>
-            <View style={y.footerRight}>
-              <Text style={y.footerRightText}>This is an official payment receipt.</Text>
-              <Text style={y.footerRightText}>Please retain for your records.</Text>
-              <Text style={y.footerRightText}>Powered by Swiss Properties System</Text>
+            <View style={styles.footerRight}>
+              <Text style={styles.footerRightText}>This is an official payment receipt.</Text>
+              <Text style={styles.footerRightText}>Please retain for your records.</Text>
+              <Text style={styles.footerRightText}>Powered by Swiss Properties System</Text>
               {payment.receiptNumber && (
-                <Text style={y.footerRef}>
+                <Text style={styles.footerRef}>
                   {"Ref: "}
                   {payment.receiptNumber}
                 </Text>
               )}
             </View>
           </View>
-          <View style={y.footerBottomBar} />
+          <View style={styles.footerBottomBar} />
         </View>
       </Page>
     </Document>

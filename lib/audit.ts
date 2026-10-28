@@ -1,15 +1,23 @@
-// Reconstructed from the production build (module 510839).
 import { prisma } from "@/lib/prisma";
-export async function logAudit(e, t, r, n, s, i) {
+
+/** Records an audit-log entry. Never throws: a failed audit write must not break the action itself. */
+export async function logAudit(
+  action: string,
+  entity: string,
+  entityId: string,
+  userId?: string | null,
+  userName?: string | null,
+  details?: unknown,
+) {
   try {
     await prisma.auditLog.create({
       data: {
-        action: e,
-        entity: t,
-        entityId: r,
-        userId: n ?? null,
-        userName: s ?? null,
-        details: i ? JSON.parse(JSON.stringify(i)) : undefined,
+        action,
+        entity,
+        entityId,
+        userId: userId ?? null,
+        userName: userName ?? null,
+        details: details ? JSON.parse(JSON.stringify(details)) : undefined,
       },
     });
   } catch {}

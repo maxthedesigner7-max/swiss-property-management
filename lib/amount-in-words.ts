@@ -1,5 +1,4 @@
-// Reconstructed from the production build (module 400683).
-const t = [
+const ONES = [
   "",
   "One",
   "Two",
@@ -21,54 +20,59 @@ const t = [
   "Eighteen",
   "Nineteen",
 ];
-const n = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
-const i = [
+const TENS = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+const SCALES = [
   { value: 1e9, label: "Billion" },
   { value: 1e6, label: "Million" },
   { value: 1e3, label: "Thousand" },
 ];
-function r(e) {
-  const i = [];
-  if (e >= 100) {
-    i.push(`${t[Math.floor(e / 100)]} Hundred`);
-    e %= 100;
+
+/** Words for 1–999 ("Three Hundred Forty-Two"). */
+function belowThousandInWords(value: number) {
+  const parts: string[] = [];
+  if (value >= 100) {
+    parts.push(`${ONES[Math.floor(value / 100)]} Hundred`);
+    value %= 100;
   }
-  if (e >= 20) {
-    const r = n[Math.floor(e / 10)];
-    i.push(e % 10 > 0 ? `${r}-${t[e % 10]}` : r);
+  if (value >= 20) {
+    const tens = TENS[Math.floor(value / 10)];
+    parts.push(value % 10 > 0 ? `${tens}-${ONES[value % 10]}` : tens);
   } else {
-    if (e > 0) {
-      i.push(t[e]);
+    if (value > 0) {
+      parts.push(ONES[value]);
     }
   }
-  return i.join(" ");
+  return parts.join(" ");
 }
-function o(e) {
-  const t = Math.floor(Math.abs(e));
-  if (t === 0) {
+
+function wholeNumberInWords(amount: number) {
+  const whole = Math.floor(Math.abs(amount));
+  if (whole === 0) {
     return "Zero";
   }
-  let n = t;
-  const o = [];
-  for (let { value, label } of i) {
-    if (n >= value) {
-      const i = Math.floor(n / value);
-      o.push(`${r(i)} ${label}`);
-      n %= value;
+  let remaining = whole;
+  const parts: string[] = [];
+  for (const { value, label } of SCALES) {
+    if (remaining >= value) {
+      const count = Math.floor(remaining / value);
+      parts.push(`${belowThousandInWords(count)} ${label}`);
+      remaining %= value;
     }
   }
-  if (n > 0) {
-    o.push(r(n));
+  if (remaining > 0) {
+    parts.push(belowThousandInWords(remaining));
   }
-  return o.join(" ");
+  return parts.join(" ");
 }
-export function amountInWordsAED(e) {
-  const t = Math.round(100 * Math.abs(e));
-  const n = Math.floor(t / 100);
-  const i = t % 100;
-  let r = `${o(n)} Dirham${n === 1 ? "" : "s"}`;
-  if (i > 0) {
-    r += ` and ${o(i)} Fils`;
+
+/** Cheque/receipt wording, e.g. 1250.5 → "One Thousand Two Hundred Fifty Dirhams and Fifty Fils Only". */
+export function amountInWordsAED(amount: number) {
+  const totalFils = Math.round(100 * Math.abs(amount));
+  const dirhams = Math.floor(totalFils / 100);
+  const fils = totalFils % 100;
+  let words = `${wholeNumberInWords(dirhams)} Dirham${dirhams === 1 ? "" : "s"}`;
+  if (fils > 0) {
+    words += ` and ${wholeNumberInWords(fils)} Fils`;
   }
-  return `${r} Only`;
+  return `${words} Only`;
 }

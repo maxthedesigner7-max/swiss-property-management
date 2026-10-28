@@ -1,5 +1,5 @@
-// Reconstructed from the production build (module 33761).
-const t = [
+// Keyword lists for suggesting a maintenance request's priority from its text.
+const EMERGENCY_KEYWORDS = [
   "flood",
   "burst",
   "gas leak",
@@ -21,7 +21,7 @@ const t = [
   "hazard",
   "not safe",
 ];
-const a = [
+const SERVICE_AFFECTING_KEYWORDS = [
   "leak",
   "no hot water",
   "not cooling",
@@ -39,7 +39,7 @@ const a = [
   "clogged",
   "won't flush",
 ];
-const n = [
+const MINOR_KEYWORDS = [
   "cosmetic",
   "paint",
   "scratch",
@@ -51,7 +51,9 @@ const n = [
   "loose handle",
   "repaint",
 ];
-const r = {
+
+// Words in a vendor's trade that mark them as suited to each maintenance category.
+const TRADE_KEYWORDS: Record<string, string[]> = {
   PLUMBING: ["plumb", "pipe", "drain", "sanitary"],
   ELECTRICAL: ["electric", "wiring", "electrician"],
   HVAC: ["hvac", "air condition", "ac ", "cooling", "heating", "refrigeration"],
@@ -59,42 +61,62 @@ const r = {
   APPLIANCE: ["appliance", "white goods", "technician"],
   OTHER: ["handyman", "general", "maintenance", "facility"],
 };
-function i(e, t) {
-  return t.filter((t) => e.includes(t));
+
+function matchingKeywords(text: string, keywords: string[]) {
+  return keywords.filter((keyword) => text.includes(keyword));
 }
-export function rankVendors(e, t) {
-  const a = r[t];
-  return e
-    .filter((e) => {
-      var a;
-      let n;
-      a = e.trade;
-      n = a.toLowerCase();
-      return !!r[t].some((e) => n.includes(e)) || r.OTHER.some((e) => n.includes(e));
+
+export interface RankableVendor {
+  trade: string;
+  avgRating: number | null;
+  ratingCount: number;
+}
+
+/**
+ * Vendors who can take a request in this category: specialists for the category
+ * first, then general handymen; within each group by rating, then number of ratings.
+ */
+export function rankVendors<T extends RankableVendor>(vendors: T[], category: string) {
+  const specialistKeywords = TRADE_KEYWORDS[category];
+  return vendors
+    .filter((vendor) => {
+      const trade = vendor.trade.toLowerCase();
+      return specialistKeywords.some((keyword) => trade.includes(keyword)) || TRADE_KEYWORDS.OTHER.some((keyword) => trade.includes(keyword));
     })
-    .map((e) => ({ ...e, isSpecialist: a.some((t) => e.trade.toLowerCase().includes(t)) }))
-    .sort((e, t) =>
-      e.isSpecialist !== t.isSpecialist
-        ? e.isSpecialist
+    .map((vendor) => ({
+      ...vendor,
+      isSpecialist: specialistKeywords.some((keyword) => vendor.trade.toLowerCase().includes(keyword)),
+    }))
+    .sort((a, b) =>
+      a.isSpecialist !== b.isSpecialist
+        ? a.isSpecialist
           ? -1
           : 1
-        : (t.avgRating ?? -1) !== (e.avgRating ?? -1)
-          ? (t.avgRating ?? -1) - (e.avgRating ?? -1)
-          : t.ratingCount - e.ratingCount,
+        : (b.avgRating ?? -1) !== (a.avgRating ?? -1)
+          ? (b.avgRating ?? -1) - (a.avgRating ?? -1)
+          : b.ratingCount - a.ratingCount,
     );
 }
-export function suggestPriority(e) {
-  const r = `${e.title} ${e.description ?? ""}`.toLowerCase();
-  const o = i(r, t);
-  if (o.length > 0) {
-    return { priority: "URGENT", reason: "Emergency keywords detected", signals: o };
+
+export type SuggestedPriority = "URGENT" | "HIGH" | "MEDIUM" | "LOW";
+
+/** Suggests a priority from keywords in the request's title and description, with the words that triggered it. */
+export function suggestPriority(request: { title: string; description?: string | null }): {
+  priority: SuggestedPriority;
+  reason: string;
+  signals: string[];
+} {
+  const text = `${request.title} ${request.description ?? ""}`.toLowerCase();
+  const emergencySignals = matchingKeywords(text, EMERGENCY_KEYWORDS);
+  if (emergencySignals.length > 0) {
+    return { priority: "URGENT", reason: "Emergency keywords detected", signals: emergencySignals };
   }
-  const s = i(r, a);
-  if (s.length > 0) {
-    return { priority: "HIGH", reason: "Service-affecting issue", signals: s };
+  const serviceSignals = matchingKeywords(text, SERVICE_AFFECTING_KEYWORDS);
+  if (serviceSignals.length > 0) {
+    return { priority: "HIGH", reason: "Service-affecting issue", signals: serviceSignals };
   }
-  const l = i(r, n);
-  return l.length > 0
-    ? { priority: "LOW", reason: "Minor / cosmetic issue", signals: l }
+  const minorSignals = matchingKeywords(text, MINOR_KEYWORDS);
+  return minorSignals.length > 0
+    ? { priority: "LOW", reason: "Minor / cosmetic issue", signals: minorSignals }
     : { priority: "MEDIUM", reason: "No priority signals; default", signals: [] };
 }

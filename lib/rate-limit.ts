@@ -1,41 +1,57 @@
-// Reconstructed from the production build (module 38339).
-const t = new Map();
-let r = 0;
-function a(e) {
-  for (let [r, a] of t) {
-    if (e > a.resetAt) {
-      t.delete(r);
+interface Bucket {
+  count: number;
+  resetAt: number;
+}
+
+const MAX_BUCKETS = 10_000;
+const buckets = new Map<string, Bucket>();
+let lastSweepAt = 0;
+
+function sweepExpired(now: number) {
+  for (const [key, bucket] of buckets) {
+    if (now > bucket.resetAt) {
+      buckets.delete(key);
     }
   }
 }
-export function rateLimit(e) {
-  const { key, limit, windowMs } = e;
-  const o = Date.now();
-  if (o - r > 6e4) {
-    r = o;
-    a(o);
+
+function evictSoonestExpiring() {
+  const excess = buckets.size - MAX_BUCKETS;
+  if (excess <= 0) {
+    return;
   }
-  const l = t.get(key);
-  return !l || o > l.resetAt
-    ? (t.set(key, { count: 1, resetAt: o + windowMs }),
-      t.size > 1e4 &&
-        (a(o),
-        !(function () {
-          const e = t.size - 1e4;
-          if (e <= 0) {
-            return;
-          }
-          const r = [...t.entries()].sort((e, t) => e[1].resetAt - t[1].resetAt);
-          for (let a = 0; a < e; a++) {
-            t.delete(r[a][0]);
-          }
-        })()),
-      { allowed: true, retryAfterSeconds: 0, remaining: limit - 1 })
-    : l.count >= limit
-      ? {
-          allowed: false,
-          retryAfterSeconds: Math.max(1, Math.ceil((l.resetAt - o) / 1e3)),
-          remaining: 0,
-        }
-      : (l.count++, { allowed: true, retryAfterSeconds: 0, remaining: limit - l.count });
+  const byResetTime = [...buckets.entries()].sort((a, b) => a[1].resetAt - b[1].resetAt);
+  for (let index = 0; index < excess; index++) {
+    buckets.delete(byResetTime[index][0]);
+  }
+}
+
+/**
+ * Fixed-window rate limiter kept in this server process's memory: allows `limit`
+ * calls per `key` every `windowMs`.
+ */
+export function rateLimit({ key, limit, windowMs }: { key: string; limit: number; windowMs: number }) {
+  const now = Date.now();
+  if (now - lastSweepAt > 60_000) {
+    lastSweepAt = now;
+    sweepExpired(now);
+  }
+  const bucket = buckets.get(key);
+  if (!bucket || now > bucket.resetAt) {
+    buckets.set(key, { count: 1, resetAt: now + windowMs });
+    if (buckets.size > MAX_BUCKETS) {
+      sweepExpired(now);
+      evictSoonestExpiring();
+    }
+    return { allowed: true, retryAfterSeconds: 0, remaining: limit - 1 };
+  }
+  if (bucket.count >= limit) {
+    return {
+      allowed: false,
+      retryAfterSeconds: Math.max(1, Math.ceil((bucket.resetAt - now) / 1000)),
+      remaining: 0,
+    };
+  }
+  bucket.count++;
+  return { allowed: true, retryAfterSeconds: 0, remaining: limit - bucket.count };
 }

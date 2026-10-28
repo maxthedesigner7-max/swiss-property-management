@@ -1,10 +1,30 @@
-// Reconstructed from the production build (module 676889).
-const t = (e, t) => Math.floor((e.getTime() - t.getTime()) / 864e5);
-export function scoreTenantRisk(e, a = new Date()) {
-  const r = e
-    .filter((e) => e.dueDate.getTime() <= a.getTime())
-    .sort((e, t) => e.dueDate.getTime() - t.dueDate.getTime());
-  if (r.length === 0) {
+import type { PaymentStatus } from "@prisma/client";
+
+const daysBetween = (later: Date, earlier: Date) => Math.floor((later.getTime() - earlier.getTime()) / 864e5);
+
+export interface RiskPayment {
+  status: PaymentStatus | string;
+  dueDate: Date;
+  paidDate: Date | null;
+  amount: number;
+}
+
+export interface RiskFactor {
+  label: string;
+  points: number;
+}
+
+/**
+ * 0–100 payment-risk score from a tenant's payment history (payments due by `asOf`):
+ * up to 40 points for a low on-time rate, 35 for how long they're overdue,
+ * 15 for a late trend in the last three payments, and 10 for 3+ late/overdue payments.
+ * 60+ is HIGH, 30+ MEDIUM.
+ */
+export function scoreTenantRisk(payments: RiskPayment[], asOf = new Date()) {
+  const duePayments = payments
+    .filter((payment) => payment.dueDate.getTime() <= asOf.getTime())
+    .sort((a, b) => a.dueDate.getTime() - b.dueDate.getTime());
+  if (duePayments.length === 0) {
     return {
       score: 0,
       tier: "LOW",
@@ -16,72 +36,74 @@ export function scoreTenantRisk(e, a = new Date()) {
       maxDaysOverdue: 0,
     };
   }
-  let n = 0;
-  let i = 0;
-  let s = 0;
-  let o = 0;
-  let l = 0;
-  const u = [];
-  for (let e of r) {
-    const r = e.status === "PAID";
-    const d = !!r && !!e.paidDate && t(e.paidDate, e.dueDate) > 0;
-    const p =
-      e.status === "OVERDUE" || e.status === "PARTIAL" || (!r && e.dueDate.getTime() < a.getTime());
-    if (r) {
-      if (d) {
-        i++;
+  let onTimeCount = 0;
+  let paidLateCount = 0;
+  let overdueCount = 0;
+  let overdueFils = 0;
+  let maxDaysOverdue = 0;
+  const lateHistory: boolean[] = [];
+  for (const payment of duePayments) {
+    const isPaid = payment.status === "PAID";
+    const paidLate = !!isPaid && !!payment.paidDate && daysBetween(payment.paidDate, payment.dueDate) > 0;
+    const isOverdue =
+      payment.status === "OVERDUE" ||
+      payment.status === "PARTIAL" ||
+      (!isPaid && payment.dueDate.getTime() < asOf.getTime());
+    if (isPaid) {
+      if (paidLate) {
+        paidLateCount++;
       } else {
-        n++;
+        onTimeCount++;
       }
-      u.push(d);
+      lateHistory.push(paidLate);
     } else {
-      if (p) {
-        s++;
-        o += Math.round(100 * Math.abs(e.amount));
-        l = Math.max(l, t(a, e.dueDate));
-        u.push(true);
+      if (isOverdue) {
+        overdueCount++;
+        overdueFils += Math.round(100 * Math.abs(payment.amount));
+        maxDaysOverdue = Math.max(maxDaysOverdue, daysBetween(asOf, payment.dueDate));
+        lateHistory.push(true);
       } else {
-        u.push(false);
+        lateHistory.push(false);
       }
     }
   }
-  const d = n / r.length;
-  const p = [];
-  const c = Math.round((1 - d) * 40);
-  if (c > 0) {
-    p.push({ label: `On-time rate ${Math.round(100 * d)}%`, points: c });
+  const onTimeRate = onTimeCount / duePayments.length;
+  const factors: RiskFactor[] = [];
+  const onTimePoints = Math.round((1 - onTimeRate) * 40);
+  if (onTimePoints > 0) {
+    factors.push({ label: `On-time rate ${Math.round(100 * onTimeRate)}%`, points: onTimePoints });
   }
-  const h = l > 0 ? Math.round((Math.min(l, 90) / 90) * 35) : 0;
-  if (h > 0) {
-    p.push({ label: `Overdue up to ${l} days`, points: h });
+  const overduePoints = maxDaysOverdue > 0 ? Math.round((Math.min(maxDaysOverdue, 90) / 90) * 35) : 0;
+  if (overduePoints > 0) {
+    factors.push({ label: `Overdue up to ${maxDaysOverdue} days`, points: overduePoints });
   }
-  const m = u.slice(-3);
-  let R = 0;
-  if (m.length === 3 && m.every(Boolean)) {
-    R = 15;
+  const lastThree = lateHistory.slice(-3);
+  let trendPoints = 0;
+  if (lastThree.length === 3 && lastThree.every(Boolean)) {
+    trendPoints = 15;
   } else {
-    if (m.filter(Boolean).length >= 2) {
-      R = 8;
+    if (lastThree.filter(Boolean).length >= 2) {
+      trendPoints = 8;
     }
   }
-  if (R > 0) {
-    p.push({ label: "Recent payments trending late", points: R });
+  if (trendPoints > 0) {
+    factors.push({ label: "Recent payments trending late", points: trendPoints });
   }
-  if (i + s >= 3) {
-    p.push({ label: `${i + s} late/overdue payments`, points: 10 });
+  if (paidLateCount + overdueCount >= 3) {
+    factors.push({ label: `${paidLateCount + overdueCount} late/overdue payments`, points: 10 });
   }
-  const v = Math.min(
+  const score = Math.min(
     100,
-    p.reduce((e, t) => e + t.points, 0),
+    factors.reduce((sum, factor) => sum + factor.points, 0),
   );
   return {
-    score: v,
-    tier: v >= 60 ? "HIGH" : v >= 30 ? "MEDIUM" : "LOW",
-    factors: p,
-    onTimeRate: d,
-    duePaymentCount: r.length,
-    overdueCount: s,
-    overdueAmount: o / 100,
-    maxDaysOverdue: l,
+    score,
+    tier: score >= 60 ? "HIGH" : score >= 30 ? "MEDIUM" : "LOW",
+    factors,
+    onTimeRate,
+    duePaymentCount: duePayments.length,
+    overdueCount,
+    overdueAmount: overdueFils / 100,
+    maxDaysOverdue,
   };
 }

@@ -1,24 +1,23 @@
-// Reconstructed from the production build (module 359144).
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import path from "path";
-const d = path.join(process.cwd(), "public", "logo.png");
-const c = "#059669";
-const u = "#065f46";
-const p = "#ecfdf5";
-const h = "#d97706";
-const x = "#111827";
-const y = "#374151";
-const f = "#6b7280";
-const m = "#e5e7eb";
-const g = StyleSheet.create({
+const LOGO_PATH = path.join(process.cwd(), "public", "logo.png");
+const GREEN = "#059669";
+const GREEN_DARK = "#065f46";
+const GREEN_LIGHT = "#ecfdf5";
+const AMBER = "#d97706";
+const TEXT_DARK = "#111827";
+const TEXT = "#374151";
+const TEXT_MUTED = "#6b7280";
+const BORDER = "#e5e7eb";
+const styles = StyleSheet.create({
   page: {
     fontFamily: "Helvetica",
     fontSize: 9.5,
-    color: x,
+    color: TEXT_DARK,
     backgroundColor: "#ffffff",
     paddingBottom: 60,
   },
-  topBar: { backgroundColor: c, height: 5 },
+  topBar: { backgroundColor: GREEN, height: 5 },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -26,17 +25,17 @@ const g = StyleSheet.create({
     paddingHorizontal: 44,
     paddingVertical: 18,
     borderBottomWidth: 1,
-    borderBottomColor: m,
+    borderBottomColor: BORDER,
   },
   logo: { width: 160, height: 48, objectFit: "contain" },
   headerRight: { alignItems: "flex-end" },
-  docTitle: { fontSize: 17, fontFamily: "Helvetica-Bold", color: c, letterSpacing: 0.5 },
-  docSubTitle: { fontSize: 8.5, color: f, marginTop: 3, letterSpacing: 0.3 },
-  contractRef: { fontSize: 8, color: y, marginTop: 8, fontFamily: "Helvetica-Bold" },
+  docTitle: { fontSize: 17, fontFamily: "Helvetica-Bold", color: GREEN, letterSpacing: 0.5 },
+  docSubTitle: { fontSize: 8.5, color: TEXT_MUTED, marginTop: 3, letterSpacing: 0.3 },
+  contractRef: { fontSize: 8, color: TEXT, marginTop: 8, fontFamily: "Helvetica-Bold" },
   certBox: {
-    backgroundColor: p,
+    backgroundColor: GREEN_LIGHT,
     borderWidth: 1.5,
-    borderColor: c,
+    borderColor: GREEN,
     borderRadius: 5,
     padding: 14,
     marginHorizontal: 44,
@@ -45,22 +44,22 @@ const g = StyleSheet.create({
   },
   certLabel: {
     fontSize: 8,
-    color: u,
+    color: GREEN_DARK,
     textTransform: "uppercase",
     letterSpacing: 0.8,
     marginBottom: 5,
   },
-  certNumber: { fontSize: 22, fontFamily: "Helvetica-Bold", color: c, letterSpacing: 1.5 },
-  certSub: { fontSize: 8, color: f, marginTop: 5 },
+  certNumber: { fontSize: 22, fontFamily: "Helvetica-Bold", color: GREEN, letterSpacing: 1.5 },
+  certSub: { fontSize: 8, color: TEXT_MUTED, marginTop: 5 },
   body: { paddingHorizontal: 44, paddingTop: 14 },
   sectionTitle: {
     fontSize: 9.5,
     fontFamily: "Helvetica-Bold",
-    color: u,
+    color: GREEN_DARK,
     textTransform: "uppercase",
     letterSpacing: 0.6,
     borderBottomWidth: 1,
-    borderBottomColor: c,
+    borderBottomColor: GREEN,
     paddingBottom: 3,
     marginBottom: 8,
     marginTop: 14,
@@ -70,19 +69,19 @@ const g = StyleSheet.create({
   field: { marginBottom: 7 },
   fieldLabel: {
     fontSize: 7.5,
-    color: f,
+    color: TEXT_MUTED,
     marginBottom: 1.5,
     textTransform: "uppercase",
     letterSpacing: 0.4,
   },
-  fieldValue: { fontSize: 9.5, color: x, fontFamily: "Helvetica-Bold" },
+  fieldValue: { fontSize: 9.5, color: TEXT_DARK, fontFamily: "Helvetica-Bold" },
   statusRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 },
-  statusDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: c },
-  statusText: { fontSize: 9, fontFamily: "Helvetica-Bold", color: c },
+  statusDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: GREEN },
+  statusText: { fontSize: 9, fontFamily: "Helvetica-Bold", color: GREEN },
   validityBar: {
-    backgroundColor: p,
+    backgroundColor: GREEN_LIGHT,
     borderWidth: 1,
-    borderColor: c,
+    borderColor: GREEN,
     borderRadius: 4,
     padding: 10,
     marginTop: 12,
@@ -91,33 +90,33 @@ const g = StyleSheet.create({
   },
   validityLabel: {
     fontSize: 8,
-    color: u,
+    color: GREEN_DARK,
     textTransform: "uppercase",
     letterSpacing: 0.5,
     marginBottom: 3,
   },
-  validityDate: { fontSize: 11, fontFamily: "Helvetica-Bold", color: c },
-  validityDivider: { width: 1, backgroundColor: c, opacity: 0.3 },
+  validityDate: { fontSize: 11, fontFamily: "Helvetica-Bold", color: GREEN },
+  validityDivider: { width: 1, backgroundColor: GREEN, opacity: 0.3 },
   noteBox: {
     borderLeftWidth: 3,
-    borderLeftColor: h,
+    borderLeftColor: AMBER,
     paddingLeft: 10,
     paddingVertical: 6,
     backgroundColor: "#fffbeb",
     marginTop: 12,
   },
-  noteTitle: { fontSize: 8.5, fontFamily: "Helvetica-Bold", color: h, marginBottom: 3 },
-  noteText: { fontSize: 8, color: y, lineHeight: 1.5 },
+  noteTitle: { fontSize: 8.5, fontFamily: "Helvetica-Bold", color: AMBER, marginBottom: 3 },
+  noteText: { fontSize: 8, color: TEXT, lineHeight: 1.5 },
   sigRow: { flexDirection: "row", gap: 20, marginTop: 12 },
-  sigBox: { flex: 1, borderTopWidth: 1, borderTopColor: m, paddingTop: 6 },
-  sigLabel: { fontSize: 8, color: f, marginBottom: 4 },
-  sigName: { fontSize: 9, fontFamily: "Helvetica-Bold", color: x },
+  sigBox: { flex: 1, borderTopWidth: 1, borderTopColor: BORDER, paddingTop: 6 },
+  sigLabel: { fontSize: 8, color: TEXT_MUTED, marginBottom: 4 },
+  sigName: { fontSize: 9, fontFamily: "Helvetica-Bold", color: TEXT_DARK },
   sigDateLine: {
     fontSize: 8,
-    color: f,
+    color: TEXT_MUTED,
     marginTop: 10,
     borderTopWidth: 1,
-    borderTopColor: m,
+    borderTopColor: BORDER,
     paddingTop: 4,
   },
   footer: {
@@ -126,114 +125,114 @@ const g = StyleSheet.create({
     left: 44,
     right: 44,
     borderTopWidth: 1,
-    borderTopColor: m,
+    borderTopColor: BORDER,
     paddingTop: 6,
     flexDirection: "row",
     justifyContent: "space-between",
   },
-  footerText: { fontSize: 7, color: f },
+  footerText: { fontSize: 7, color: TEXT_MUTED },
   stampArea: {
     width: 70,
     height: 70,
     borderRadius: 35,
     borderWidth: 2,
-    borderColor: c,
+    borderColor: GREEN,
     opacity: 0.4,
     alignItems: "center",
     justifyContent: "center",
     margin: "auto",
     marginTop: 16,
   },
-  stampText: { fontSize: 7, color: c, textAlign: "center", fontFamily: "Helvetica-Bold" },
+  stampText: { fontSize: 7, color: GREEN, textAlign: "center", fontFamily: "Helvetica-Bold" },
 });
-function l(e) {
-  return e
-    ? new Date(e).toLocaleDateString("en-AE", { day: "2-digit", month: "long", year: "numeric" })
+function formatLongDate(date) {
+  return date
+    ? new Date(date).toLocaleDateString("en-AE", { day: "2-digit", month: "long", year: "numeric" })
     : "—";
 }
-function s(e) {
+function formatAed(amount) {
   return new Intl.NumberFormat("en-AE", {
     style: "currency",
     currency: "AED",
     maximumFractionDigits: 2,
-  }).format(e);
+  }).format(amount);
 }
 export function TasdeeqDocument({ data }) {
-  const t = data.ejariNumber ?? data.tawtheeqNumber ?? "PENDING";
-  const r = data.lease.rentAmount * (1 + data.lease.vatRate);
+  const registrationNumber = data.ejariNumber ?? data.tawtheeqNumber ?? "PENDING";
+  const monthlyTotal = data.lease.rentAmount * (1 + data.lease.vatRate);
   return (
     <Document
       title={`Tasdeeq Certificate — ${data.tenant.firstName} ${data.tenant.lastName}`}
       author="Swiss Property Management"
     >
-      <Page size="A4" style={g.page}>
-        <View style={g.topBar} />
-        <View style={g.header}>
-          <Image src={d} style={g.logo} />
-          <View style={g.headerRight}>
-            <Text style={g.docTitle}>TASDEEQ CERTIFICATE</Text>
-            <Text style={g.docSubTitle}>Annual Tenancy Registration</Text>
-            <Text style={g.contractRef}>
+      <Page size="A4" style={styles.page}>
+        <View style={styles.topBar} />
+        <View style={styles.header}>
+          <Image src={LOGO_PATH} style={styles.logo} />
+          <View style={styles.headerRight}>
+            <Text style={styles.docTitle}>TASDEEQ CERTIFICATE</Text>
+            <Text style={styles.docSubTitle}>Annual Tenancy Registration</Text>
+            <Text style={styles.contractRef}>
               {"Generated: "}
-              {l(data.generatedDate)}
+              {formatLongDate(data.generatedDate)}
             </Text>
           </View>
         </View>
-        <View style={g.certBox}>
-          <Text style={g.certLabel}>
+        <View style={styles.certBox}>
+          <Text style={styles.certLabel}>
             {data.ejariNumber
               ? "Ejari Registration Number"
               : data.tawtheeqNumber
                 ? "Tawtheeq Number"
                 : "Registration Reference"}
           </Text>
-          <Text style={g.certNumber}>{t}</Text>
+          <Text style={styles.certNumber}>{registrationNumber}</Text>
           {data.ejariNumber && data.tawtheeqNumber && (
-            <Text style={g.certSub}>
+            <Text style={styles.certSub}>
               {"Tawtheeq: "}
               {data.tawtheeqNumber}
             </Text>
           )}
-          <View style={g.statusRow}>
+          <View style={styles.statusRow}>
             <View
               style={[
-                g.statusDot,
+                styles.statusDot,
                 {
                   backgroundColor:
-                    data.status === "ACTIVE" || data.status === "REGISTERED" ? c : "#f59e0b",
+                    data.status === "ACTIVE" || data.status === "REGISTERED" ? GREEN : "#f59e0b",
                 },
               ]}
             />
             <Text
               style={[
-                g.statusText,
-                { color: data.status === "ACTIVE" || data.status === "REGISTERED" ? c : "#d97706" },
+                styles.statusText,
+                { color: data.status === "ACTIVE" || data.status === "REGISTERED" ? GREEN : "#d97706" },
               ]}
             >
               {data.status}
             </Text>
           </View>
         </View>
-        <View style={g.body}>
-          <Text style={g.sectionTitle}>Parties</Text>
-          <View style={g.row2}>
-            <View style={g.col2}>
-              <View style={g.field}>
-                <Text style={g.fieldLabel}>Landlord</Text>
-                <Text style={g.fieldValue}>{data.landlord.name}</Text>
-                <Text style={[g.fieldValue, { fontSize: 8, fontFamily: "Helvetica" }]}>
+        <View style={styles.body}>
+          <Text style={styles.sectionTitle}>Parties</Text>
+          <View style={styles.row2}>
+            <View style={styles.col2}>
+              <View style={styles.field}>
+                <Text style={styles.fieldLabel}>Landlord</Text>
+                <Text style={styles.fieldValue}>{data.landlord.name}</Text>
+                <Text style={[styles.fieldValue, { fontSize: 8, fontFamily: "Helvetica" }]}>
                   {data.landlord.address}
                 </Text>
               </View>
             </View>
-            <View style={g.col2}>
-              <View style={g.field}>
-                <Text style={g.fieldLabel}>Tenant</Text>
-                <Text style={g.fieldValue}>
+            <View style={styles.col2}>
+              <View style={styles.field}>
+                <Text style={styles.fieldLabel}>Tenant</Text>
+                <Text style={styles.fieldValue}>
                   {data.tenant.firstName} {data.tenant.lastName}
                 </Text>
                 {data.tenant.emiratesId && (
-                  <Text style={[g.fieldValue, { fontSize: 8, fontFamily: "Helvetica" }]}>
+                  <Text style={[styles.fieldValue, { fontSize: 8, fontFamily: "Helvetica" }]}>
                     {"Emirates ID: "}
                     {data.tenant.emiratesId}
                   </Text>
@@ -241,74 +240,74 @@ export function TasdeeqDocument({ data }) {
               </View>
             </View>
           </View>
-          <Text style={g.sectionTitle}>Registered Property</Text>
-          <View style={g.row2}>
-            <View style={g.col2}>
-              <View style={g.field}>
-                <Text style={g.fieldLabel}>Property</Text>
-                <Text style={g.fieldValue}>{data.unit.property.name}</Text>
+          <Text style={styles.sectionTitle}>Registered Property</Text>
+          <View style={styles.row2}>
+            <View style={styles.col2}>
+              <View style={styles.field}>
+                <Text style={styles.fieldLabel}>Property</Text>
+                <Text style={styles.fieldValue}>{data.unit.property.name}</Text>
               </View>
-              <View style={g.field}>
-                <Text style={g.fieldLabel}>Address</Text>
-                <Text style={g.fieldValue}>{data.unit.property.street}</Text>
-                <Text style={[g.fieldValue, { fontSize: 8.5 }]}>
+              <View style={styles.field}>
+                <Text style={styles.fieldLabel}>Address</Text>
+                <Text style={styles.fieldValue}>{data.unit.property.street}</Text>
+                <Text style={[styles.fieldValue, { fontSize: 8.5 }]}>
                   {data.unit.property.city}
                   {", "}
                   {data.unit.property.emirate}
                 </Text>
               </View>
             </View>
-            <View style={g.col2}>
-              <View style={g.field}>
-                <Text style={g.fieldLabel}>Unit</Text>
-                <Text style={g.fieldValue}>
+            <View style={styles.col2}>
+              <View style={styles.field}>
+                <Text style={styles.fieldLabel}>Unit</Text>
+                <Text style={styles.fieldValue}>
                   {data.unit.unitNumber}
                   {data.unit.floor !== null ? ` — Floor ${data.unit.floor}` : ""}
                 </Text>
               </View>
-              <View style={g.field}>
-                <Text style={g.fieldLabel}>Type</Text>
-                <Text style={g.fieldValue}>{data.type}</Text>
+              <View style={styles.field}>
+                <Text style={styles.fieldLabel}>Type</Text>
+                <Text style={styles.fieldValue}>{data.type}</Text>
               </View>
             </View>
           </View>
-          <Text style={g.sectionTitle}>Registration Validity</Text>
-          <View style={g.validityBar}>
+          <Text style={styles.sectionTitle}>Registration Validity</Text>
+          <View style={styles.validityBar}>
             <View>
-              <Text style={g.validityLabel}>Registered Date</Text>
-              <Text style={g.validityDate}>{l(data.registeredDate)}</Text>
+              <Text style={styles.validityLabel}>Registered Date</Text>
+              <Text style={styles.validityDate}>{formatLongDate(data.registeredDate)}</Text>
             </View>
-            <View style={g.validityDivider} />
+            <View style={styles.validityDivider} />
             <View>
-              <Text style={g.validityLabel}>Lease Start</Text>
-              <Text style={g.validityDate}>{l(data.lease.startDate)}</Text>
+              <Text style={styles.validityLabel}>Lease Start</Text>
+              <Text style={styles.validityDate}>{formatLongDate(data.lease.startDate)}</Text>
             </View>
-            <View style={g.validityDivider} />
+            <View style={styles.validityDivider} />
             <View>
-              <Text style={g.validityLabel}>Expiry Date</Text>
-              <Text style={[g.validityDate, { color: h }]}>
-                {l(data.expiryDate ?? data.lease.endDate)}
+              <Text style={styles.validityLabel}>Expiry Date</Text>
+              <Text style={[styles.validityDate, { color: AMBER }]}>
+                {formatLongDate(data.expiryDate ?? data.lease.endDate)}
               </Text>
             </View>
           </View>
-          <Text style={g.sectionTitle}>Rental Details</Text>
-          <View style={g.row2}>
-            <View style={g.col2}>
-              <View style={g.field}>
-                <Text style={g.fieldLabel}>Monthly Rent</Text>
-                <Text style={g.fieldValue}>{s(r)}</Text>
+          <Text style={styles.sectionTitle}>Rental Details</Text>
+          <View style={styles.row2}>
+            <View style={styles.col2}>
+              <View style={styles.field}>
+                <Text style={styles.fieldLabel}>Monthly Rent</Text>
+                <Text style={styles.fieldValue}>{formatAed(monthlyTotal)}</Text>
               </View>
             </View>
-            <View style={g.col2}>
-              <View style={g.field}>
-                <Text style={g.fieldLabel}>Annual Rent</Text>
-                <Text style={g.fieldValue}>{s(12 * r)}</Text>
+            <View style={styles.col2}>
+              <View style={styles.field}>
+                <Text style={styles.fieldLabel}>Annual Rent</Text>
+                <Text style={styles.fieldValue}>{formatAed(12 * monthlyTotal)}</Text>
               </View>
             </View>
           </View>
-          <View style={g.noteBox}>
-            <Text style={g.noteTitle}>Important Notice</Text>
-            <Text style={g.noteText}>
+          <View style={styles.noteBox}>
+            <Text style={styles.noteTitle}>Important Notice</Text>
+            <Text style={styles.noteText}>
               This certificate confirms the registration of the tenancy contract as required under
               UAE law. Ejari registration is mandatory in the Emirate of Dubai under Law No. 26 of
               2007. Tawtheeq registration applies to Abu Dhabi tenancies under Law No. 20 of 2006.
@@ -317,27 +316,27 @@ export function TasdeeqDocument({ data }) {
               60 days before expiry.
             </Text>
           </View>
-          <View style={g.stampArea}>
-            <Text style={g.stampText}>REGISTERED{"\n"}TENANCY</Text>
+          <View style={styles.stampArea}>
+            <Text style={styles.stampText}>REGISTERED{"\n"}TENANCY</Text>
           </View>
-          <Text style={[g.sectionTitle, { marginTop: 14 }]}>Acknowledgement</Text>
-          <View style={g.sigRow}>
-            <View style={g.sigBox}>
-              <Text style={g.sigLabel}>Property Management</Text>
-              <Text style={g.sigName}>{data.landlord.name}</Text>
-              <Text style={g.sigDateLine}>Authorised Signature & Stamp: ___________</Text>
+          <Text style={[styles.sectionTitle, { marginTop: 14 }]}>Acknowledgement</Text>
+          <View style={styles.sigRow}>
+            <View style={styles.sigBox}>
+              <Text style={styles.sigLabel}>Property Management</Text>
+              <Text style={styles.sigName}>{data.landlord.name}</Text>
+              <Text style={styles.sigDateLine}>Authorised Signature & Stamp: ___________</Text>
             </View>
-            <View style={g.sigBox}>
-              <Text style={g.sigLabel}>Tenant</Text>
-              <Text style={g.sigName}>
+            <View style={styles.sigBox}>
+              <Text style={styles.sigLabel}>Tenant</Text>
+              <Text style={styles.sigName}>
                 {data.tenant.firstName} {data.tenant.lastName}
               </Text>
-              <Text style={g.sigDateLine}>Signature: ___________________________</Text>
+              <Text style={styles.sigDateLine}>Signature: ___________________________</Text>
             </View>
           </View>
         </View>
-        <View style={g.footer} fixed={true}>
-          <Text style={g.footerText}>
+        <View style={styles.footer} fixed={true}>
+          <Text style={styles.footerText}>
             {data.unit.property.name}
             {" · Unit "}
             {data.unit.unitNumber}
@@ -345,7 +344,7 @@ export function TasdeeqDocument({ data }) {
             {data.ejariNumber ?? data.tawtheeqNumber ?? "—"}
           </Text>
           <Text
-            style={g.footerText}
+            style={styles.footerText}
             render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`}
           />
         </View>

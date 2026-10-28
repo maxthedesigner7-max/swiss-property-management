@@ -1,17 +1,16 @@
-// Reconstructed from the production build (module 175603).
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import path from "path";
-const s = path.join(process.cwd(), "public", "logo.png");
-const d = "#2563eb";
-const c = "#1e40af";
-const u = "#111827";
-const p = "#374151";
-const h = "#6b7280";
-const m = "#e5e7eb";
-const x = "#ffffff";
-const f = StyleSheet.create({
-  page: { fontFamily: "Helvetica", fontSize: 10, color: u, backgroundColor: x },
-  topBar: { backgroundColor: d, height: 6 },
+const LOGO_PATH = path.join(process.cwd(), "public", "logo.png");
+const BLUE = "#2563eb";
+const BLUE_DARK = "#1e40af";
+const TEXT_DARK = "#111827";
+const TEXT = "#374151";
+const TEXT_MUTED = "#6b7280";
+const BORDER = "#e5e7eb";
+const WHITE = "#ffffff";
+const styles = StyleSheet.create({
+  page: { fontFamily: "Helvetica", fontSize: 10, color: TEXT_DARK, backgroundColor: WHITE },
+  topBar: { backgroundColor: BLUE, height: 6 },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -20,17 +19,17 @@ const f = StyleSheet.create({
     paddingTop: 20,
     paddingBottom: 20,
     borderBottomWidth: 1,
-    borderBottomColor: m,
+    borderBottomColor: BORDER,
   },
   logo: { width: 160, height: 128, objectFit: "contain" },
   headerRight: { alignItems: "flex-end" },
-  docLabel: { fontSize: 20, fontFamily: "Helvetica-Bold", color: d, letterSpacing: 1 },
-  docSubLabel: { fontSize: 9, color: h, marginTop: 2, letterSpacing: 0.5 },
+  docLabel: { fontSize: 20, fontFamily: "Helvetica-Bold", color: BLUE, letterSpacing: 1 },
+  docSubLabel: { fontSize: 9, color: TEXT_MUTED, marginTop: 2, letterSpacing: 0.5 },
   metaBox: { marginTop: 10, alignItems: "flex-end" },
   metaRow: { flexDirection: "row", gap: 8, marginTop: 3 },
   metaLabel: {
     fontSize: 8,
-    color: h,
+    color: TEXT_MUTED,
     fontFamily: "Helvetica-Bold",
     textTransform: "uppercase",
     width: 90,
@@ -38,7 +37,7 @@ const f = StyleSheet.create({
   },
   metaValue: {
     fontSize: 9,
-    color: u,
+    color: TEXT_DARK,
     fontFamily: "Helvetica-Bold",
     minWidth: 110,
     textAlign: "right",
@@ -60,7 +59,7 @@ const f = StyleSheet.create({
     textTransform: "uppercase",
     letterSpacing: 0.8,
   },
-  amountHeroValue: { color: x, fontSize: 26, fontFamily: "Helvetica-Bold" },
+  amountHeroValue: { color: WHITE, fontSize: 26, fontFamily: "Helvetica-Bold" },
   typeStampWrap: { alignItems: "flex-end" },
   typeStamp: {
     borderRadius: 4,
@@ -68,7 +67,7 @@ const f = StyleSheet.create({
     paddingVertical: 4,
     backgroundColor: "rgba(255,255,255,0.25)",
   },
-  typeStampText: { color: x, fontSize: 11, fontFamily: "Helvetica-Bold", letterSpacing: 2 },
+  typeStampText: { color: WHITE, fontSize: 11, fontFamily: "Helvetica-Bold", letterSpacing: 2 },
   section: {
     backgroundColor: "#eff6ff",
     borderRadius: 6,
@@ -80,7 +79,7 @@ const f = StyleSheet.create({
   sectionTitle: {
     fontSize: 8,
     fontFamily: "Helvetica-Bold",
-    color: c,
+    color: BLUE_DARK,
     textTransform: "uppercase",
     letterSpacing: 0.8,
     marginBottom: 10,
@@ -92,26 +91,26 @@ const f = StyleSheet.create({
   label: {
     width: 130,
     fontSize: 8,
-    color: c,
+    color: BLUE_DARK,
     fontFamily: "Helvetica-Bold",
     textTransform: "uppercase",
   },
-  value: { flex: 1, fontSize: 9, color: p },
-  notesBox: { borderWidth: 1, borderColor: m, borderRadius: 6, padding: 12, marginBottom: 20 },
+  value: { flex: 1, fontSize: 9, color: TEXT },
+  notesBox: { borderWidth: 1, borderColor: BORDER, borderRadius: 6, padding: 12, marginBottom: 20 },
   notesTitle: {
     fontSize: 8,
     fontFamily: "Helvetica-Bold",
-    color: h,
+    color: TEXT_MUTED,
     textTransform: "uppercase",
     letterSpacing: 0.8,
     marginBottom: 6,
   },
-  notesText: { fontSize: 9, color: p, lineHeight: 1.5 },
+  notesText: { fontSize: 9, color: TEXT, lineHeight: 1.5 },
   footer: { position: "absolute", bottom: 0, left: 0, right: 0 },
   footerContent: {
     marginHorizontal: 44,
     borderTopWidth: 1,
-    borderTopColor: m,
+    borderTopColor: BORDER,
     paddingVertical: 12,
     flexDirection: "row",
     justifyContent: "space-between",
@@ -120,60 +119,60 @@ const f = StyleSheet.create({
   },
   footerLogo: { width: 90, height: 36, objectFit: "contain" },
   footerCompany: { flex: 1 },
-  footerCompanyName: { fontSize: 8, fontFamily: "Helvetica-Bold", color: d, marginBottom: 2 },
-  footerLine: { fontSize: 7.5, color: h, marginBottom: 1 },
+  footerCompanyName: { fontSize: 8, fontFamily: "Helvetica-Bold", color: BLUE, marginBottom: 2 },
+  footerLine: { fontSize: 7.5, color: TEXT_MUTED, marginBottom: 1 },
   footerRight: { alignItems: "flex-end" },
-  footerRightText: { fontSize: 7.5, color: h, textAlign: "right", marginBottom: 1 },
+  footerRightText: { fontSize: 7.5, color: TEXT_MUTED, textAlign: "right", marginBottom: 1 },
   footerRef: {
     fontSize: 8,
-    color: d,
+    color: BLUE,
     fontFamily: "Helvetica-Bold",
     textAlign: "right",
     marginTop: 3,
   },
-  footerBottomBar: { backgroundColor: d, height: 4 },
+  footerBottomBar: { backgroundColor: BLUE, height: 4 },
 });
-function l(e) {
+function formatAed(amount) {
   return new Intl.NumberFormat("en-AE", {
     style: "currency",
     currency: "AED",
     minimumFractionDigits: 2,
-  }).format(e);
+  }).format(amount);
 }
-const y = { INCOME: "INVOICE", EXPENSE: "BILL", ADJUSTMENT: "ADJUSTMENT NOTE" };
-const g = { INCOME: "#059669", EXPENSE: "#dc2626", ADJUSTMENT: "#d97706" };
+const DOCUMENT_TITLES = { INCOME: "INVOICE", EXPENSE: "BILL", ADJUSTMENT: "ADJUSTMENT NOTE" };
+const TYPE_COLORS = { INCOME: "#059669", EXPENSE: "#dc2626", ADJUSTMENT: "#d97706" };
 export function InvoiceDocument({ entry }) {
-  var t;
-  const o = Number(entry.amount);
-  const i = entry.vatAmount != null ? Number(entry.vatAmount) : 0;
-  const a = o + i;
-  const d = i > 0;
-  const u = g[entry.type];
-  const p = entry.type === "EXPENSE" ? entry.vendor : entry.billedToName;
-  const h = entry.type === "EXPENSE" ? "Vendor" : "Billed To";
+  var date;
+  const netAmount = Number(entry.amount);
+  const vatAmount = entry.vatAmount != null ? Number(entry.vatAmount) : 0;
+  const total = netAmount + vatAmount;
+  const hasVat = vatAmount > 0;
+  const accentColor = TYPE_COLORS[entry.type];
+  const counterparty = entry.type === "EXPENSE" ? entry.vendor : entry.billedToName;
+  const counterpartyLabel = entry.type === "EXPENSE" ? "Vendor" : "Billed To";
   return (
     <Document
-      title={`${y[entry.type]} ${entry.invoiceNumber ?? ""} — ${entry.description}`}
+      title={`${DOCUMENT_TITLES[entry.type]} ${entry.invoiceNumber ?? ""} — ${entry.description}`}
       author="Swiss Properties"
       creator="Swiss Properties Management System"
     >
-      <Page size="A4" style={f.page}>
-        <View style={f.topBar} />
-        <View style={f.header}>
-          <Image src={s} style={f.logo} />
-          <View style={f.headerRight}>
-            <Text style={f.docLabel}>{y[entry.type]}</Text>
-            <Text style={f.docSubLabel}>OFFICIAL DOCUMENT</Text>
-            <View style={f.metaBox}>
-              <View style={f.metaRow}>
-                <Text style={f.metaLabel}>Number</Text>
-                <Text style={f.metaValue}>{entry.invoiceNumber ?? "PENDING"}</Text>
+      <Page size="A4" style={styles.page}>
+        <View style={styles.topBar} />
+        <View style={styles.header}>
+          <Image src={LOGO_PATH} style={styles.logo} />
+          <View style={styles.headerRight}>
+            <Text style={styles.docLabel}>{DOCUMENT_TITLES[entry.type]}</Text>
+            <Text style={styles.docSubLabel}>OFFICIAL DOCUMENT</Text>
+            <View style={styles.metaBox}>
+              <View style={styles.metaRow}>
+                <Text style={styles.metaLabel}>Number</Text>
+                <Text style={styles.metaValue}>{entry.invoiceNumber ?? "PENDING"}</Text>
               </View>
-              <View style={f.metaRow}>
-                <Text style={f.metaLabel}>Date</Text>
-                <Text style={f.metaValue}>
-                  {(t = entry.date)
-                    ? new Date(t).toLocaleDateString("en-AE", {
+              <View style={styles.metaRow}>
+                <Text style={styles.metaLabel}>Date</Text>
+                <Text style={styles.metaValue}>
+                  {(date = entry.date)
+                    ? new Date(date).toLocaleDateString("en-AE", {
                         day: "2-digit",
                         month: "long",
                         year: "numeric",
@@ -184,109 +183,109 @@ export function InvoiceDocument({ entry }) {
             </View>
           </View>
         </View>
-        <View style={f.body}>
-          <View style={[f.amountHero, { backgroundColor: u }]}>
+        <View style={styles.body}>
+          <View style={[styles.amountHero, { backgroundColor: accentColor }]}>
             <View>
-              <Text style={f.amountHeroLabel}>
-                {d ? "Total Amount (incl. VAT)" : "Total Amount"}
+              <Text style={styles.amountHeroLabel}>
+                {hasVat ? "Total Amount (incl. VAT)" : "Total Amount"}
               </Text>
-              <Text style={f.amountHeroValue}>{l(d ? a : o)}</Text>
+              <Text style={styles.amountHeroValue}>{formatAed(hasVat ? total : netAmount)}</Text>
             </View>
-            <View style={f.typeStampWrap}>
-              <View style={f.typeStamp}>
-                <Text style={f.typeStampText}>{entry.category.toUpperCase()}</Text>
+            <View style={styles.typeStampWrap}>
+              <View style={styles.typeStamp}>
+                <Text style={styles.typeStampText}>{entry.category.toUpperCase()}</Text>
               </View>
             </View>
           </View>
-          <View style={f.section}>
-            <Text style={f.sectionTitle}>Details</Text>
-            {p && (
-              <View style={f.row}>
-                <Text style={f.label}>{h}</Text>
-                <Text style={f.value}>{p}</Text>
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Details</Text>
+            {counterparty && (
+              <View style={styles.row}>
+                <Text style={styles.label}>{counterpartyLabel}</Text>
+                <Text style={styles.value}>{counterparty}</Text>
               </View>
             )}
-            <View style={f.row}>
-              <Text style={f.label}>Description</Text>
-              <Text style={f.value}>{entry.description}</Text>
+            <View style={styles.row}>
+              <Text style={styles.label}>Description</Text>
+              <Text style={styles.value}>{entry.description}</Text>
             </View>
             {entry.property && (
-              <View style={f.row}>
-                <Text style={f.label}>Property</Text>
-                <Text style={f.value}>{entry.property.name}</Text>
+              <View style={styles.row}>
+                <Text style={styles.label}>Property</Text>
+                <Text style={styles.value}>{entry.property.name}</Text>
               </View>
             )}
             {entry.reference && (
-              <View style={f.row}>
-                <Text style={f.label}>Reference</Text>
-                <Text style={f.value}>{entry.reference}</Text>
+              <View style={styles.row}>
+                <Text style={styles.label}>Reference</Text>
+                <Text style={styles.value}>{entry.reference}</Text>
               </View>
             )}
             <View
               style={[
-                f.row,
+                styles.row,
                 { borderTopWidth: 1, borderTopColor: "#bfdbfe", paddingTop: 6, marginTop: 4 },
               ]}
             >
-              <Text style={f.label}>Amount</Text>
-              <Text style={f.value}>{l(o)}</Text>
+              <Text style={styles.label}>Amount</Text>
+              <Text style={styles.value}>{formatAed(netAmount)}</Text>
             </View>
-            {d && (
+            {hasVat && (
               <>
-                <View style={f.row}>
-                  <Text style={f.label}>VAT</Text>
-                  <Text style={f.value}>{l(i)}</Text>
+                <View style={styles.row}>
+                  <Text style={styles.label}>VAT</Text>
+                  <Text style={styles.value}>{formatAed(vatAmount)}</Text>
                 </View>
                 <View
                   style={[
-                    f.row,
+                    styles.row,
                     { borderTopWidth: 1, borderTopColor: "#bfdbfe", paddingTop: 6, marginTop: 2 },
                   ]}
                 >
-                  <Text style={[f.label, { color: c }]}>Total</Text>
-                  <Text style={[f.value, { fontFamily: "Helvetica-Bold", color: c }]}>{l(a)}</Text>
+                  <Text style={[styles.label, { color: BLUE_DARK }]}>Total</Text>
+                  <Text style={[styles.value, { fontFamily: "Helvetica-Bold", color: BLUE_DARK }]}>{formatAed(total)}</Text>
                 </View>
-                <View style={f.row}>
-                  <Text style={[f.label, { fontSize: 7 }]}>TRN</Text>
-                  <Text style={[f.value, { fontSize: 8 }]}>100-XXX-XXX-XXXXX-003</Text>
+                <View style={styles.row}>
+                  <Text style={[styles.label, { fontSize: 7 }]}>TRN</Text>
+                  <Text style={[styles.value, { fontSize: 8 }]}>100-XXX-XXX-XXXXX-003</Text>
                 </View>
               </>
             )}
           </View>
           {entry.notes ? (
-            <View style={f.notesBox}>
-              <Text style={f.notesTitle}>Notes</Text>
-              <Text style={f.notesText}>{entry.notes}</Text>
+            <View style={styles.notesBox}>
+              <Text style={styles.notesTitle}>Notes</Text>
+              <Text style={styles.notesText}>{entry.notes}</Text>
             </View>
           ) : null}
         </View>
-        <View style={f.footer} fixed={true}>
-          <View style={f.footerContent}>
-            <Image src={s} style={f.footerLogo} />
-            <View style={f.footerCompany}>
-              <Text style={f.footerCompanyName}>Swiss Properties Management LLC</Text>
-              <Text style={f.footerLine}>
+        <View style={styles.footer} fixed={true}>
+          <View style={styles.footerContent}>
+            <Image src={LOGO_PATH} style={styles.footerLogo} />
+            <View style={styles.footerCompany}>
+              <Text style={styles.footerCompanyName}>Swiss Properties Management LLC</Text>
+              <Text style={styles.footerLine}>
                 Al Ammar bin Yasir St, Al Rashidiya 1, Ajman, United Arab Emirates
               </Text>
-              <Text style={f.footerLine}>+971 55 123 4567 · info@swissproperties.net</Text>
-              <Text style={f.footerLine}>www.swissproperties.net</Text>
+              <Text style={styles.footerLine}>+971 55 123 4567 · info@swissproperties.net</Text>
+              <Text style={styles.footerLine}>www.swissproperties.net</Text>
             </View>
-            <View style={f.footerRight}>
-              <Text style={f.footerRightText}>
+            <View style={styles.footerRight}>
+              <Text style={styles.footerRightText}>
                 {"This is an official "}
-                {y[entry.type].toLowerCase()}.
+                {DOCUMENT_TITLES[entry.type].toLowerCase()}.
               </Text>
-              <Text style={f.footerRightText}>Please retain for your records.</Text>
-              <Text style={f.footerRightText}>Powered by Swiss Properties System</Text>
+              <Text style={styles.footerRightText}>Please retain for your records.</Text>
+              <Text style={styles.footerRightText}>Powered by Swiss Properties System</Text>
               {entry.invoiceNumber && (
-                <Text style={f.footerRef}>
+                <Text style={styles.footerRef}>
                   {"Ref: "}
                   {entry.invoiceNumber}
                 </Text>
               )}
             </View>
           </View>
-          <View style={f.footerBottomBar} />
+          <View style={styles.footerBottomBar} />
         </View>
       </Page>
     </Document>

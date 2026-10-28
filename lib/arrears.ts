@@ -1,87 +1,111 @@
-// Reconstructed from the production build (module 478130).
-const t = ["current", "d1_30", "d31_60", "d61_90", "d90_plus"];
-export const BUCKET_LABELS = {
+export type ArrearsBucket = "current" | "d1_30" | "d31_60" | "d61_90" | "d90_plus";
+
+const BUCKET_ORDER: ArrearsBucket[] = ["current", "d1_30", "d31_60", "d61_90", "d90_plus"];
+
+export const BUCKET_LABELS: Record<ArrearsBucket, string> = {
   current: "Current",
   d1_30: "1–30 days",
   d31_60: "31–60 days",
   d61_90: "61–90 days",
   d90_plus: "90+ days",
 };
-export function daysOverdue(e, t) {
-  return Math.floor((t.getTime() - e.getTime()) / 864e5);
+
+/** Whole days from `dueDate` to `asOf` (negative if not yet due). */
+export function daysOverdue(dueDate: Date, asOf: Date) {
+  return Math.floor((asOf.getTime() - dueDate.getTime()) / 864e5);
 }
-function a() {
+
+function emptyBuckets(): Record<ArrearsBucket, number> {
   return { current: 0, d1_30: 0, d31_60: 0, d61_90: 0, d90_plus: 0 };
 }
-export function bucketArrears(e, s = new Date()) {
-  let u = 0;
-  const o = a();
-  const i = { current: 0, d1_30: 0, d31_60: 0, d61_90: 0, d90_plus: 0 };
-  const c = new Map();
-  const l = new Map();
-  const d = [];
-  for (let t of e) {
-    const e = Math.round(100 * t.outstanding);
-    const n = daysOverdue(t.dueDate, s);
-    const m =
-      n <= 0 ? "current" : n <= 30 ? "d1_30" : n <= 60 ? "d31_60" : n <= 90 ? "d61_90" : "d90_plus";
-    u += e;
-    o[m] += e;
-    i[m] += 1;
-    const p = c.get(t.propertyId) ?? {
-      propertyName: t.propertyName,
+
+export interface ArrearsItem {
+  outstanding: number;
+  dueDate: Date;
+  propertyId: string;
+  propertyName: string;
+  tenantId: string;
+  tenantName: string;
+}
+
+/**
+ * Ages unpaid amounts into 0/30/60/90-day buckets, with totals per bucket, per
+ * property and per tenant (largest first). Sums in fils to avoid float drift.
+ */
+export function bucketArrears<T extends ArrearsItem>(items: T[], asOf = new Date()) {
+  let totalFils = 0;
+  const filsByBucket = emptyBuckets();
+  const countByBucket = { current: 0, d1_30: 0, d31_60: 0, d61_90: 0, d90_plus: 0 };
+  const propertyTotals = new Map<string, { propertyName: string; cents: number; count: number; buckets: Record<ArrearsBucket, number> }>();
+  const tenantTotals = new Map<string, { tenantName: string; cents: number; count: number; oldestDaysOverdue: number }>();
+  const rows: (T & { daysOverdue: number; bucket: ArrearsBucket })[] = [];
+  for (const item of items) {
+    const fils = Math.round(100 * item.outstanding);
+    const days = daysOverdue(item.dueDate, asOf);
+    const bucket: ArrearsBucket =
+      days <= 0 ? "current" : days <= 30 ? "d1_30" : days <= 60 ? "d31_60" : days <= 90 ? "d61_90" : "d90_plus";
+    totalFils += fils;
+    filsByBucket[bucket] += fils;
+    countByBucket[bucket] += 1;
+    const propertyTotal = propertyTotals.get(item.propertyId) ?? {
+      propertyName: item.propertyName,
       cents: 0,
       count: 0,
-      buckets: a(),
+      buckets: emptyBuckets(),
     };
-    p.cents += e;
-    p.count += 1;
-    p.buckets[m] += e;
-    c.set(t.propertyId, p);
-    const f = l.get(t.tenantId) ?? {
-      tenantName: t.tenantName,
+    propertyTotal.cents += fils;
+    propertyTotal.count += 1;
+    propertyTotal.buckets[bucket] += fils;
+    propertyTotals.set(item.propertyId, propertyTotal);
+    const tenantTotal = tenantTotals.get(item.tenantId) ?? {
+      tenantName: item.tenantName,
       cents: 0,
       count: 0,
       oldestDaysOverdue: 0,
     };
-    f.cents += e;
-    f.count += 1;
-    f.oldestDaysOverdue = Math.max(f.oldestDaysOverdue, n);
-    l.set(t.tenantId, f);
-    d.push({ ...t, daysOverdue: n, bucket: m });
+    tenantTotal.cents += fils;
+    tenantTotal.count += 1;
+    tenantTotal.oldestDaysOverdue = Math.max(tenantTotal.oldestDaysOverdue, days);
+    tenantTotals.set(item.tenantId, tenantTotal);
+    rows.push({ ...item, daysOverdue: days, bucket });
   }
-  const m = t.map((e) => ({ key: e, label: BUCKET_LABELS[e], amount: o[e] / 100, count: i[e] }));
-  const p = [...c.entries()]
-    .map(([e, t]) => ({
-      propertyId: e,
-      propertyName: t.propertyName,
-      amount: t.cents / 100,
-      count: t.count,
+  const buckets = BUCKET_ORDER.map((key) => ({
+    key,
+    label: BUCKET_LABELS[key],
+    amount: filsByBucket[key] / 100,
+    count: countByBucket[key],
+  }));
+  const byProperty = [...propertyTotals.entries()]
+    .map(([propertyId, total]) => ({
+      propertyId,
+      propertyName: total.propertyName,
+      amount: total.cents / 100,
+      count: total.count,
       buckets: {
-        current: t.buckets.current / 100,
-        d1_30: t.buckets.d1_30 / 100,
-        d31_60: t.buckets.d31_60 / 100,
-        d61_90: t.buckets.d61_90 / 100,
-        d90_plus: t.buckets.d90_plus / 100,
+        current: total.buckets.current / 100,
+        d1_30: total.buckets.d1_30 / 100,
+        d31_60: total.buckets.d31_60 / 100,
+        d61_90: total.buckets.d61_90 / 100,
+        d90_plus: total.buckets.d90_plus / 100,
       },
     }))
-    .sort((e, t) => t.amount - e.amount);
-  const f = [...l.entries()]
-    .map(([e, t]) => ({
-      tenantId: e,
-      tenantName: t.tenantName,
-      amount: t.cents / 100,
-      count: t.count,
-      oldestDaysOverdue: t.oldestDaysOverdue,
+    .sort((a, b) => b.amount - a.amount);
+  const byTenant = [...tenantTotals.entries()]
+    .map(([tenantId, total]) => ({
+      tenantId,
+      tenantName: total.tenantName,
+      amount: total.cents / 100,
+      count: total.count,
+      oldestDaysOverdue: total.oldestDaysOverdue,
     }))
-    .sort((e, t) => t.amount - e.amount);
+    .sort((a, b) => b.amount - a.amount);
   return {
-    asOf: s.toISOString(),
-    totalOutstanding: u / 100,
-    totalCount: e.length,
-    buckets: m,
-    byProperty: p,
-    byTenant: f,
-    rows: d,
+    asOf: asOf.toISOString(),
+    totalOutstanding: totalFils / 100,
+    totalCount: items.length,
+    buckets,
+    byProperty,
+    byTenant,
+    rows,
   };
 }

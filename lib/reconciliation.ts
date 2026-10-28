@@ -1,137 +1,190 @@
-// Reconstructed from the production build (module 161138).
-function t(e) {
-  const t = [];
-  let a = "";
-  let n = false;
-  for (let r = 0; r < e.length; r++) {
-    const i = e[r];
-    if (n) {
-      if (i === '"') {
-        if (e[r + 1] === '"') {
-          a += '"';
-          r++;
+/** Splits one CSV line into trimmed cells, honouring "quoted, fields" and "" escapes. */
+function parseCsvLine(line: string) {
+  const cells: string[] = [];
+  let cell = "";
+  let inQuotes = false;
+  for (let index = 0; index < line.length; index++) {
+    const char = line[index];
+    if (inQuotes) {
+      if (char === '"') {
+        if (line[index + 1] === '"') {
+          cell += '"';
+          index++;
         } else {
-          n = false;
+          inQuotes = false;
         }
       } else {
-        a += i;
+        cell += char;
       }
     } else {
-      if (i === '"') {
-        n = true;
+      if (char === '"') {
+        inQuotes = true;
       } else {
-        if (i === ",") {
-          t.push(a);
-          a = "";
+        if (char === ",") {
+          cells.push(cell);
+          cell = "";
         } else {
-          a += i;
+          cell += char;
         }
       }
     }
   }
-  t.push(a);
-  return t.map((e) => e.trim());
+  cells.push(cell);
+  return cells.map((value) => value.trim());
 }
-const a = (e) => Math.round(100 * Math.abs(e));
-const n = (e) => (e ?? "").trim().toLowerCase();
-const r = { high: 0, medium: 1, low: 2 };
-export function matchTransactions(e, t, i = {}) {
-  const o = i.windowDays ?? 10;
-  const s = [];
-  for (let r of e) {
-    for (let e of t) {
-      let t;
-      let i;
-      if (a(r.amount) !== a(e.amount)) {
+
+const toFils = (amount: number) => Math.round(100 * Math.abs(amount));
+const normalize = (text: string | null | undefined) => (text ?? "").trim().toLowerCase();
+
+export type MatchConfidence = "high" | "medium" | "low";
+
+const CONFIDENCE_RANK: Record<MatchConfidence, number> = { high: 0, medium: 1, low: 2 };
+
+export interface BankTransactionLike {
+  id: string;
+  amount: number;
+  date: Date;
+  reference?: string | null;
+}
+
+export interface PaymentLike {
+  id: string;
+  amount: number;
+  dueDate: Date;
+  note?: string | null;
+}
+
+export interface TransactionMatch {
+  transactionId: string;
+  paymentId: string;
+  confidence: MatchConfidence;
+  reason: string;
+  daysApart: number;
+}
+
+/**
+ * Suggests which bank transaction pays which payment. Amounts must match exactly;
+ * confidence comes from a matching reference, or from how close the transaction
+ * is to the due date. Each transaction and payment is used at most once, best
+ * matches first.
+ */
+export function matchTransactions(
+  transactions: BankTransactionLike[],
+  payments: PaymentLike[],
+  options: { windowDays?: number } = {},
+) {
+  const windowDays = options.windowDays ?? 10;
+  const candidates: TransactionMatch[] = [];
+  for (const transaction of transactions) {
+    for (const payment of payments) {
+      let confidence: MatchConfidence;
+      let reason: string;
+      if (toFils(transaction.amount) !== toFils(payment.amount)) {
         continue;
       }
-      const l = Math.round(Math.abs(r.date.getTime() - e.dueDate.getTime()) / 864e5);
-      if (r.reference && n(r.reference) !== "" && n(e.note).includes(n(r.reference))) {
-        t = "high";
-        i = "amount and reference match";
+      const daysApart = Math.round(Math.abs(transaction.date.getTime() - payment.dueDate.getTime()) / 864e5);
+      if (
+        transaction.reference &&
+        normalize(transaction.reference) !== "" &&
+        normalize(payment.note).includes(normalize(transaction.reference))
+      ) {
+        confidence = "high";
+        reason = "amount and reference match";
       } else {
-        if (l <= 3) {
-          t = "high";
-          i = `amount matches, within ${l}d of due date`;
+        if (daysApart <= 3) {
+          confidence = "high";
+          reason = `amount matches, within ${daysApart}d of due date`;
         } else {
-          if (l <= o) {
-            t = "medium";
-            i = `amount matches, within ${l}d of due date`;
+          if (daysApart <= windowDays) {
+            confidence = "medium";
+            reason = `amount matches, within ${daysApart}d of due date`;
           } else {
-            t = "low";
-            i = `amount matches but ${l}d from due date`;
+            confidence = "low";
+            reason = `amount matches but ${daysApart}d from due date`;
           }
         }
       }
-      s.push({ transactionId: r.id, paymentId: e.id, confidence: t, reason: i, daysApart: l });
+      candidates.push({ transactionId: transaction.id, paymentId: payment.id, confidence, reason, daysApart });
     }
   }
-  s.sort((e, t) => r[e.confidence] - r[t.confidence] || e.daysApart - t.daysApart);
-  const l = new Set();
-  const u = new Set();
-  const d = [];
-  for (let e of s) {
-    if (!(l.has(e.transactionId) || u.has(e.paymentId))) {
-      d.push(e);
-      l.add(e.transactionId);
-      u.add(e.paymentId);
+  candidates.sort((a, b) => CONFIDENCE_RANK[a.confidence] - CONFIDENCE_RANK[b.confidence] || a.daysApart - b.daysApart);
+  const usedTransactions = new Set<string>();
+  const usedPayments = new Set<string>();
+  const matches: TransactionMatch[] = [];
+  for (const candidate of candidates) {
+    if (!(usedTransactions.has(candidate.transactionId) || usedPayments.has(candidate.paymentId))) {
+      matches.push(candidate);
+      usedTransactions.add(candidate.transactionId);
+      usedPayments.add(candidate.paymentId);
     }
   }
   return {
-    matches: d,
-    unmatchedTransactionIds: e.filter((e) => !l.has(e.id)).map((e) => e.id),
-    unmatchedPaymentIds: t.filter((e) => !u.has(e.id)).map((e) => e.id),
+    matches,
+    unmatchedTransactionIds: transactions.filter((t) => !usedTransactions.has(t.id)).map((t) => t.id),
+    unmatchedPaymentIds: payments.filter((p) => !usedPayments.has(p.id)).map((p) => p.id),
   };
 }
-export function parseBankCsv(e) {
-  const a = e.split(/\r?\n/).filter((e) => e.trim() !== "");
-  if (a.length < 2) {
+
+/** Parses YYYY-MM-DD…, DD/MM/YY(YY) or DD-MM-YY(YY), or anything Date understands; null if invalid. */
+function parseBankDate(value: string) {
+  const text = value.trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(text)) {
+    const date = new Date(text);
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+  const dayMonthYear = text.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})$/);
+  if (dayMonthYear) {
+    const [, day, month, year] = dayMonthYear;
+    const date = new Date(year.length === 2 ? 2e3 + Number(year) : Number(year), Number(month) - 1, Number(day));
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+  const date = new Date(text);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+/** Parses an amount, ignoring currency symbols and separators; "(123.45)" is negative. NaN if unreadable. */
+function parseBankAmount(value: string) {
+  const isParenthesized = /^\(.*\)$/.test(value.trim());
+  const numeric = value.replace(/[^0-9.\-]/g, "");
+  if (numeric === "" || numeric === "-" || numeric === ".") {
+    return NaN;
+  }
+  const amount = parseFloat(numeric);
+  return isParenthesized ? -Math.abs(amount) : amount;
+}
+
+/**
+ * Reads a bank-statement CSV export. Columns are found by header name (date,
+ * description/narrative, amount/credit, reference/cheque); rows without a
+ * readable date and amount are skipped.
+ */
+export function parseBankCsv(csv: string) {
+  const lines = csv.split(/\r?\n/).filter((line) => line.trim() !== "");
+  if (lines.length < 2) {
     return [];
   }
-  const n = t(a[0]).map((e) => e.toLowerCase());
-  const r = (...e) => n.findIndex((t) => e.some((e) => t.includes(e)));
-  const i = r("date");
-  const o = r("description", "narrative", "details", "particular");
-  const s = r("amount", "credit", "value");
-  const l = r("reference", "ref", "cheque", "transaction id");
-  if (i < 0 || s < 0) {
+  const headers = parseCsvLine(lines[0]).map((header) => header.toLowerCase());
+  const findColumn = (...names: string[]) => headers.findIndex((header) => names.some((name) => header.includes(name)));
+  const dateColumn = findColumn("date");
+  const descriptionColumn = findColumn("description", "narrative", "details", "particular");
+  const amountColumn = findColumn("amount", "credit", "value");
+  const referenceColumn = findColumn("reference", "ref", "cheque", "transaction id");
+  if (dateColumn < 0 || amountColumn < 0) {
     throw Error("CSV must have a recognisable date and amount column");
   }
-  const u = [];
-  for (let e = 1; e < a.length; e++) {
-    const n = t(a[e]);
-    const r = (function (e) {
-      const t = e.trim();
-      if (/^\d{4}-\d{2}-\d{2}/.test(t)) {
-        const e = new Date(t);
-        return Number.isNaN(e.getTime()) ? null : e;
-      }
-      const a = t.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})$/);
-      if (a) {
-        const [, e, t, n] = a;
-        const r = new Date(n.length === 2 ? 2e3 + Number(n) : Number(n), Number(t) - 1, Number(e));
-        return Number.isNaN(r.getTime()) ? null : r;
-      }
-      const n = new Date(t);
-      return Number.isNaN(n.getTime()) ? null : n;
-    })(n[i] ?? "");
-    const d = (function (e) {
-      const t = /^\(.*\)$/.test(e.trim());
-      const a = e.replace(/[^0-9.\-]/g, "");
-      if (a === "" || a === "-" || a === ".") {
-        return NaN;
-      }
-      const n = parseFloat(a);
-      return t ? -Math.abs(n) : n;
-    })(n[s] ?? "");
-    if (!(!r || Number.isNaN(d))) {
-      u.push({
-        date: r,
-        description: o >= 0 ? (n[o] ?? "") : "",
-        amount: d,
-        reference: (l >= 0 && n[l]?.trim()) || undefined,
+  const rows: { date: Date; description: string; amount: number; reference: string | undefined }[] = [];
+  for (let lineIndex = 1; lineIndex < lines.length; lineIndex++) {
+    const cells = parseCsvLine(lines[lineIndex]);
+    const date = parseBankDate(cells[dateColumn] ?? "");
+    const amount = parseBankAmount(cells[amountColumn] ?? "");
+    if (!(!date || Number.isNaN(amount))) {
+      rows.push({
+        date,
+        description: descriptionColumn >= 0 ? (cells[descriptionColumn] ?? "") : "",
+        amount,
+        reference: (referenceColumn >= 0 && cells[referenceColumn]?.trim()) || undefined,
       });
     }
   }
-  return u;
+  return rows;
 }
