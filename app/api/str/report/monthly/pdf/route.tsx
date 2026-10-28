@@ -306,7 +306,7 @@ export async function GET(e) {
   );
   const m = n.toLocaleDateString("en-GB", { day: "2-digit", month: "long", year: "numeric" });
   const R = await renderToBuffer(
-    <u data={{ month: c, year: d, accounts: g, totals: y, generatedOn: m }} />,
+    <CU data={{ month: c, year: d, accounts: g, totals: y, generatedOn: m }} />,
   );
   const v = `str-report-${d}-${String(c).padStart(2, "0")}.pdf`;
   return new NextResponse(new Uint8Array(R), {

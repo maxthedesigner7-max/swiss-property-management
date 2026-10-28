@@ -149,7 +149,7 @@ function CH({ onClose }) {
               {b.tenants.length > 0 && (
                 <CM label="Tenants">
                   {b.tenants.map((e) => (
-                    <u
+                    <CU
                       key={e.id}
                       icon={Users}
                       primary={`${e.firstName} ${e.lastName}`}
@@ -162,7 +162,7 @@ function CH({ onClose }) {
               {b.properties.length > 0 && (
                 <CM label="Properties">
                   {b.properties.map((e) => (
-                    <u
+                    <CU
                       key={e.id}
                       icon={Buildings}
                       primary={e.name}
@@ -175,7 +175,7 @@ function CH({ onClose }) {
               {b.leases.length > 0 && (
                 <CM label="Leases">
                   {b.leases.map((e) => (
-                    <u
+                    <CU
                       key={e.id}
                       icon={FileText}
                       primary={`${e.tenant.firstName} ${e.tenant.lastName}`}
@@ -188,7 +188,7 @@ function CH({ onClose }) {
               {b.payments.length > 0 && (
                 <CM label="Payments">
                   {b.payments.map((e) => (
-                    <u
+                    <CU
                       key={e.id}
                       icon={CreditCard}
                       primary={`${e.lease.tenant.firstName} ${e.lease.tenant.lastName}`}
@@ -201,7 +201,7 @@ function CH({ onClose }) {
               {b.maintenance.length > 0 && (
                 <CM label="Maintenance">
                   {b.maintenance.map((e) => (
-                    <u
+                    <CU
                       key={e.id}
                       icon={Wrench}
                       primary={e.title}

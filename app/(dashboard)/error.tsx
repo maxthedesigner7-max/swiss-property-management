@@ -1,6 +1,9 @@
 "use client";
 // Reconstructed from the production build (module 580166).
-import { Warning } from "@phosphor-icons/react";
+import {
+  ArrowsCounterClockwise,
+  Warning,
+} from "@phosphor-icons/react";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
 export default function RootError({ error, reset }) {
@@ -17,7 +20,7 @@ export default function RootError({ error, reset }) {
         We encountered an error loading this section of the dashboard. Please try again.
       </p>
       <Button onClick={() => reset()} className="mt-4 gap-2">
-        <i className="w-4 h-4" />
+        <ArrowsCounterClockwise className="w-4 h-4" />
         Try again
       </Button>
     </div>

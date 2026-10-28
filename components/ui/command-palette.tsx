@@ -1072,7 +1072,7 @@ export function CommandPalette() {
                         onSelect={() => h(e.href)}
                         className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-zinc-700 aria-selected:bg-blue-50 aria-selected:text-blue-900 dark:text-zinc-300 dark:aria-selected:bg-blue-950/30"
                       >
-                        <a className="w-4 h-4 flex-shrink-0 text-zinc-400" />
+                        <CA className="w-4 h-4 flex-shrink-0 text-zinc-400" />
                         <span className="flex-1">{e.label}</span>
                       </V.Item>
                     );

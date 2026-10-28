@@ -91,15 +91,15 @@ export function CollectionsDashboard({ initialArrears, initialRisk } = {}) {
       {!u && !g && x && b && (
         <>
           <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <a label="Total outstanding" value={formatCurrency(x.totalOutstanding)} tone="danger" />
-            <a label="Overdue payments" value={String(x.totalCount)} sub="across all tenants" />
-            <a
+            <CA label="Total outstanding" value={formatCurrency(x.totalOutstanding)} tone="danger" />
+            <CA label="Overdue payments" value={String(x.totalCount)} sub="across all tenants" />
+            <CA
               label="High-risk tenants"
               value={String(b.summary.HIGH)}
               tone="danger"
               sub={`of ${b.total} active leases`}
             />
-            <a label="Medium risk" value={String(b.summary.MEDIUM)} tone="accent" />
+            <CA label="Medium risk" value={String(b.summary.MEDIUM)} tone="accent" />
           </div>
           <div className="mb-4 inline-flex rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 p-1">
             {["arrears", "risk"].map((e) => (

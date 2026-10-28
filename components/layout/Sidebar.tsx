@@ -164,7 +164,7 @@ export function Sidebar() {
                   n && "text-zinc-600 dark:text-zinc-300",
                 )}
               >
-                <u className="w-3.5 h-3.5 flex-shrink-0" weight="duotone" />
+                <CU className="w-3.5 h-3.5 flex-shrink-0" weight="duotone" />
                 {!d && (
                   <>
                     <span className="flex-1 text-left">{r.label}</span>

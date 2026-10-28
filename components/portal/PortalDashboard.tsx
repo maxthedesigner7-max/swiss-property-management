@@ -27,6 +27,7 @@ import {
   Star,
   Sun,
   Timer,
+  Translate,
   User,
   Warning,
   Wrench,
@@ -678,7 +679,7 @@ function CEh({ tenant, lease, onSwitchTab }) {
   return (
     <div className="space-y-4">
       <CEg tenant={tenant} lease={lease} />
-      {l.length === 0 && <em lease={lease} />}
+      {l.length === 0 && <CEm lease={lease} />}
       <CEu lease={lease} />
       <CEx onSwitchTab={onSwitchTab} hasOverdue={l.length > 0} hasPending={d.length > 0} />
       <div className="rounded-2xl border border-stone-100 dark:border-gray-800 bg-white dark:bg-gray-900 overflow-hidden">
@@ -2108,7 +2109,7 @@ function CES() {
                 className="flex items-center gap-1.5 text-xs font-medium text-gray-500 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors border border-gray-200 dark:border-gray-700 rounded-full px-2.5 py-1"
                 aria-label="Toggle language"
               >
-                <p className="w-3.5 h-3.5" />
+                <Translate className="w-3.5 h-3.5" />
                 {locale === "en" ? "العربية" : "English"}
               </button>
               <span className="text-sm font-medium text-gray-700 dark:text-gray-200 hidden sm:block">
@@ -2136,7 +2137,7 @@ function CES() {
                   onClick={() => N(e.id)}
                   className={`relative flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-all ${j === e.id ? "border-amber-500 text-amber-700 dark:text-amber-400" : "border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"}`}
                 >
-                  <a className="w-4 h-4" />
+                  <CA className="w-4 h-4" />
                   {e.label}
                   {r > 0 && (
                     <span className="inline-flex items-center justify-center min-w-4 h-4 px-1 bg-red-500 text-white text-[9px] font-bold rounded-full ml-1">
@@ -2183,7 +2184,7 @@ function CES() {
                   className={`flex-1 relative flex flex-col items-center justify-center gap-0.5 py-3 transition-colors ${r ? "text-amber-600 dark:text-amber-400" : "text-gray-400 dark:text-gray-500 hover:text-gray-600"}`}
                 >
                   <div className="relative">
-                    <a className={`w-5 h-5 ${r ? "stroke-[2.5]" : ""}`} />
+                    <CA className={`w-5 h-5 ${r ? "stroke-[2.5]" : ""}`} />
                     {s > 0 && (
                       <span className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 bg-red-500 text-white text-[8px] font-bold rounded-full flex items-center justify-center">
                         {s > 9 ? "9+" : s}

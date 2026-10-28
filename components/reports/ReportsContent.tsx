@@ -388,7 +388,7 @@ export function ReportsContent() {
         ))}
       </div>
       {e === "builder" ? (
-        <p />
+        <CP />
       ) : (
         <>
           <div>

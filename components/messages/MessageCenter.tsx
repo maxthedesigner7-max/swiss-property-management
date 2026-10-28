@@ -222,7 +222,7 @@ function L() {
                 onClick={() => n(t)}
                 className={`flex flex-col items-start p-3 rounded-xl border-2 text-left transition-all ${c ? "border-blue-500 bg-blue-50 dark:bg-blue-950/40" : l.color}`}
               >
-                <s
+                <CS
                   className={`w-4 h-4 mb-1.5 ${c ? "text-blue-600 dark:text-blue-400" : "text-zinc-500"}`}
                   weight="duotone"
                 />

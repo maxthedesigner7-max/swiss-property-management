@@ -2,6 +2,7 @@
 // Reconstructed from the production build (module 454752).
 import {
   ArrowDownLeft,
+  ArrowDownRight,
   ArrowUpRight,
   ArrowsClockwise,
   Buildings,
@@ -13,6 +14,7 @@ import {
   House,
   Receipt,
   TrendUp,
+  UserPlus,
   Warning,
   X,
 } from "@phosphor-icons/react";
@@ -874,7 +876,7 @@ function CE9({ title, value, subLabel, icon, accent, trend, valueSlot, belowValu
                   : "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-400",
               )}
             >
-              {trend.direction === "up" ? <ArrowUpRight className="w-3 h-3" /> : <b className="w-3 h-3" />}
+              {trend.direction === "up" ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
               {trend.label}
             </span>
           )}
@@ -1254,7 +1256,7 @@ export function DashboardContent({
           {
             label: "New Tenant",
             href: "/tenants/new",
-            icon: <u className="w-5 h-5 text-zinc-500 dark:text-zinc-400" weight="duotone" />,
+            icon: <UserPlus className="w-5 h-5 text-zinc-500 dark:text-zinc-400" weight="duotone" />,
           },
           {
             label: "New Lease",

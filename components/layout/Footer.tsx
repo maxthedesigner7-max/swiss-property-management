@@ -1,6 +1,10 @@
 "use client";
 // Reconstructed from the production build (module 587392).
-import { Envelope, ShieldCheck } from "@phosphor-icons/react";
+import {
+  Envelope,
+  Pulse,
+  ShieldCheck,
+} from "@phosphor-icons/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 export function Footer() {
@@ -44,7 +48,7 @@ export function Footer() {
             href="/reports"
             className="flex items-center gap-1.5 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
           >
-            <i className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500" weight="duotone" />
+            <Pulse className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500" weight="duotone" />
             {l !== null && (
               <span
                 className={`w-1.5 h-1.5 rounded-full shrink-0 ${l ? "bg-emerald-500 animate-pulse" : "bg-red-500"}`}

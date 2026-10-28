@@ -330,7 +330,7 @@ export function UserManagement() {
           })}
         </div>
       )}
-      {j && <p onClose={() => N(false)} onSuccess={E} />}
+      {j && <CP onClose={() => N(false)} onSuccess={E} />}
       <ConfirmDialog
         open={y.open}
         description={y.message}

@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   ArrowsClockwise,
+  CalendarPlus,
   CheckCircle,
   CircleNotch,
   Clock,
@@ -11,6 +12,7 @@ import {
   Handshake,
   PaperPlaneTilt,
   PencilSimple,
+  Percent,
   Plus,
   Signature,
   Trash,
@@ -818,7 +820,7 @@ export function LeaseDetail({ id }) {
               </div>
               <div>
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
-                  <p className="w-3 h-3" />
+                  <Percent className="w-3 h-3" />
                   {" VAT Rate"}
                 </p>
                 <p className="text-sm font-medium">{(x.vatRate ?? 0) * 100}%</p>
@@ -967,7 +969,7 @@ export function LeaseDetail({ id }) {
           <div className="flex items-center gap-2">
             {!x.endDate && x.status === "ACTIVE" && (
               <Button size="sm" variant="outline" onClick={ae} disabled={A}>
-                {A ? <CircleNotch className="w-4 h-4 animate-spin" /> : <u className="w-4 h-4" />}
+                {A ? <CircleNotch className="w-4 h-4 animate-spin" /> : <CalendarPlus className="w-4 h-4" />}
                 Generate Next Month
               </Button>
             )}

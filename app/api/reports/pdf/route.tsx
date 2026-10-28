@@ -274,7 +274,7 @@ export async function GET(e) {
   const N = `${new Date(2e3, c - 1, 1).toLocaleString("en-AE", { month: "long" })} ${u}`;
   const P = C.toLocaleDateString("en-AE", { day: "2-digit", month: "long", year: "numeric" });
   const D = await renderToBuffer(
-    <p
+    <CP
       data={{
         properties: y,
         revenue: { expected: b, collected: v, outstanding: b - v },

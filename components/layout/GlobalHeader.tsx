@@ -3,6 +3,7 @@
 import {
   Bell,
   Buildings,
+  CaretUpDown,
   CheckCircle,
   Clock,
   FileText,
@@ -40,7 +41,7 @@ function Z({ activeBrand }) {
     >
       {n.icon}
       <span className="hidden md:inline">{n.label}</span>
-      <g className="w-3 h-3 text-zinc-400" />
+      <CaretUpDown className="w-3 h-3 text-zinc-400" />
     </button>
   );
 }
