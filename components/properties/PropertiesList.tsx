@@ -148,7 +148,7 @@ function M({ context, fields, values, onChange, onApply }) {
                 type="text"
                 value={o}
                 onChange={(e) => u(e.target.value)}
-                placeholder="Name this search\u2026"
+                placeholder="Name this search…"
                 className="flex-1 rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 py-1.5 text-sm bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 onKeyDown={(e) => e.key === "Enter" && b()}
                 autoFocus={true}
@@ -450,7 +450,7 @@ export function PropertiesList({ initialProperties }) {
         <div className="relative flex-1">
           <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 pointer-events-none" />
           <Input
-            placeholder="Search by name or address\u2026"
+            placeholder="Search by name or address…"
             value={s}
             onChange={(e) => d(e.target.value)}
             className="pl-9"

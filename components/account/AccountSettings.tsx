@@ -173,7 +173,7 @@ function Z() {
                 type={j ? "text" : "password"}
                 value={u}
                 onChange={(e) => m(e.target.value)}
-                placeholder="\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"
+                placeholder="••••••••"
               />
               <button
                 type="button"

@@ -1337,7 +1337,7 @@ function K() {
                   <span className="text-zinc-400 dark:text-zinc-500 font-normal">optional</span>
                 </Label>
                 <Input
-                  placeholder="Invoice #, cheque #\u2026"
+                  placeholder="Invoice #, cheque #…"
                   value={E.reference}
                   onChange={(e) => V((t) => ({ ...t, reference: e.target.value }))}
                 />
@@ -1349,7 +1349,7 @@ function K() {
                 <span className="text-zinc-400 dark:text-zinc-500 font-normal">optional</span>
               </Label>
               <Input
-                placeholder="Internal notes\u2026"
+                placeholder="Internal notes…"
                 value={E.notes}
                 onChange={(e) => V((t) => ({ ...t, notes: e.target.value }))}
               />

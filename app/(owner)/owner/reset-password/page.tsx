@@ -89,7 +89,7 @@ function CC() {
                     <Input
                       id="password"
                       type="password"
-                      placeholder="\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"
+                      placeholder="••••••••"
                       value={d}
                       onChange={(e) => f(e.target.value)}
                       required={true}
@@ -100,7 +100,7 @@ function CC() {
                     <Input
                       id="confirm"
                       type="password"
-                      placeholder="\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"
+                      placeholder="••••••••"
                       value={CP}
                       onChange={(e) => m(e.target.value)}
                       required={true}

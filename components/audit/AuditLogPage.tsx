@@ -170,7 +170,7 @@ export function AuditLogPage() {
                   j(e.target.value);
                   b(1);
                 }}
-                placeholder="Search by user\u2026"
+                placeholder="Search by user…"
                 className="pl-8 pr-3 py-1.5 w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>

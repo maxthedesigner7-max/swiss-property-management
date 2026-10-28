@@ -251,7 +251,7 @@ export function LeasesList() {
           <MagnifyingGlass className="w-4 h-4 text-zinc-400 flex-shrink-0" weight="duotone" />
           <input
             type="text"
-            placeholder="Search tenant, unit, or property\u2026"
+            placeholder="Search tenant, unit, or property…"
             value={T}
             onChange={(e) => P(e.target.value)}
             className="flex-1 bg-transparent outline-none text-sm placeholder:text-zinc-400 text-zinc-900 dark:text-zinc-100"

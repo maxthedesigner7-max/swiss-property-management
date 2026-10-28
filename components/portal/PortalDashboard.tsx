@@ -1738,7 +1738,7 @@ function CEE() {
           <div className="space-y-1.5">
             <Label className="text-xs">Reason (optional)</Label>
             <Textarea
-              placeholder="e.g. relocating for work, lease not renewed\u2026"
+              placeholder="e.g. relocating for work, lease not renewed…"
               value={s}
               onChange={(e) => l(e.target.value)}
               rows={2}
@@ -1946,7 +1946,7 @@ function CEH({ onUnreadCleared }) {
           <textarea
             value={o}
             onChange={(e) => c(e.target.value)}
-            placeholder="Type a reply\u2026"
+            placeholder="Type a reply…"
             rows={2}
             className="flex-1 text-sm border dark:border-gray-700 rounded-xl px-3 py-2 resize-none focus:outline-none focus:ring-2 focus:ring-amber-500 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400"
           />

@@ -114,7 +114,7 @@ function M({ onSubmit, onCancel, saving }) {
           </Label>
           <Select value={s} onValueChange={(e) => c(e)}>
             <SelectTrigger id="doc-type" className="text-sm">
-              <SelectValue placeholder="Select type\u2026" />
+              <SelectValue placeholder="Select type…" />
             </SelectTrigger>
             <SelectContent>
               {Object.keys(Z).map((e) => (

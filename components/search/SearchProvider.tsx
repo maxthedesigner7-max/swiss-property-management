@@ -123,7 +123,7 @@ function CH({ onClose }) {
             ref={x}
             value={f}
             onChange={(e) => g(e.target.value)}
-            placeholder="Search tenants, properties, leases\u2026"
+            placeholder="Search tenants, properties, leases…"
             className="flex-1 text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 outline-none bg-transparent"
           />
           {k && <CircleNotch className="w-4 h-4 text-zinc-400 animate-spin shrink-0" />}

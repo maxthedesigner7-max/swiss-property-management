@@ -298,7 +298,7 @@ function L() {
           </div>
           <Textarea
             rows={12}
-            placeholder="Type your message here\u2026 Use {firstName} to personalise each email."
+            placeholder="Type your message here… Use {firstName} to personalise each email."
             value={d}
             onChange={(e) => o(e.target.value)}
             className="font-mono text-sm"
@@ -424,7 +424,7 @@ export function MessageCenter() {
               <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
               <Input
                 className="pl-9"
-                placeholder="Search conversations\u2026"
+                placeholder="Search conversations…"
                 value={g}
                 onChange={(e) => b(e.target.value)}
               />
@@ -465,7 +465,7 @@ export function MessageCenter() {
                   <Label>Message *</Label>
                   <Textarea
                     rows={4}
-                    placeholder="Type your message here\u2026"
+                    placeholder="Type your message here…"
                     value={A.body}
                     onChange={(e) => Z((a) => ({ ...a, body: e.target.value }))}
                   />

@@ -927,7 +927,7 @@ export function CommandPalette() {
               autoFocus={true}
               value={i}
               onValueChange={s}
-              placeholder="Search pages or data\u2026"
+              placeholder="Search pages or data…"
               className="h-12 flex-1 bg-transparent text-sm text-zinc-900 placeholder:text-zinc-400 outline-none dark:text-zinc-100"
             />
             {i && (

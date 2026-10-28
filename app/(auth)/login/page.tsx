@@ -204,7 +204,7 @@ export default function LoginPage() {
                       <Input
                         id="password"
                         type={S ? "text" : "password"}
-                        placeholder="\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022"
+                        placeholder="••••••••"
                         className="pr-10"
                         {...register("password")}
                       />

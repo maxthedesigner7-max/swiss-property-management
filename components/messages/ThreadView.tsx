@@ -78,7 +78,7 @@ export function ThreadView({ threadId }) {
       <div className="flex gap-3">
         <Textarea
           rows={3}
-          placeholder="Type your reply\u2026"
+          placeholder="Type your reply…"
           value={CP}
           onChange={(e) => x(e.target.value)}
           className="flex-1"
