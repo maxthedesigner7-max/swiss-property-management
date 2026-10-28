@@ -87,7 +87,7 @@ function CC({ className }) {
     </nav>
   );
 }
-export function TopBar({ title, subtitle, actions }) {
+export function TopBar({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: React.ReactNode }) {
   return (
     <header className="bg-white dark:bg-zinc-950 border-b border-zinc-100 dark:border-zinc-800 px-6 py-3 shrink-0">
       <CC className="mb-1.5" />

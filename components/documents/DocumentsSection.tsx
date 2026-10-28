@@ -183,7 +183,20 @@ function M({ onSubmit, onCancel, saving }) {
     </form>
   );
 }
-export function DocumentsSection({ tenantId, leaseId, propertyId, paymentId, maintenanceId }) {
+/** Lists, uploads and deletes the documents attached to one record (pass exactly one id). */
+export function DocumentsSection({
+  tenantId,
+  leaseId,
+  propertyId,
+  paymentId,
+  maintenanceId,
+}: {
+  tenantId?: string;
+  leaseId?: string;
+  propertyId?: string;
+  paymentId?: string;
+  maintenanceId?: string;
+}) {
   const [m, o] = useState([]);
   const [u, CP] = useState(true);
   const [g, E] = useState(false);

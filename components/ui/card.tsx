@@ -1,33 +1,32 @@
-// Reconstructed from the production build (module 970065).
-import { forwardRef } from "react";
+import { forwardRef, type HTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
-export const Card = forwardRef(({ className, ...t }, r) => (
+export const Card = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(({ className, ...props }, ref) => (
   <div
-    ref={r}
+    ref={ref}
     className={cn("rounded-lg border bg-card text-card-foreground shadow-sm hover-card", className)}
-    {...t}
+    {...props}
   />
 ));
 Card.displayName = "Card";
-export const CardHeader = forwardRef(({ className, ...t }, r) => (
-  <div ref={r} className={cn("flex flex-col space-y-1.5 p-6", className)} {...t} />
+export const CardHeader = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(({ className, ...props }, ref) => (
+  <div ref={ref} className={cn("flex flex-col space-y-1.5 p-6", className)} {...props} />
 ));
 CardHeader.displayName = "CardHeader";
-export const CardTitle = forwardRef(({ className, ...t }, r) => (
+export const CardTitle = forwardRef<HTMLHeadingElement, HTMLAttributes<HTMLHeadingElement>>(({ className, ...props }, ref) => (
   <h3
-    ref={r}
+    ref={ref}
     className={cn("text-2xl font-semibold leading-none tracking-tight", className)}
-    {...t}
+    {...props}
   />
 ));
 CardTitle.displayName = "CardTitle";
-forwardRef(({ className, ...t }, r) => (
-  <p ref={r} className={cn("text-sm text-muted-foreground", className)} {...t} />
+forwardRef<HTMLParagraphElement, HTMLAttributes<HTMLParagraphElement>>(({ className, ...props }, ref) => (
+  <p ref={ref} className={cn("text-sm text-muted-foreground", className)} {...props} />
 )).displayName = "CardDescription";
-export const CardContent = forwardRef(({ className, ...t }, r) => (
-  <div ref={r} className={cn("p-6 pt-0", className)} {...t} />
+export const CardContent = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(({ className, ...props }, ref) => (
+  <div ref={ref} className={cn("p-6 pt-0", className)} {...props} />
 ));
 CardContent.displayName = "CardContent";
-forwardRef(({ className, ...t }, r) => (
-  <div ref={r} className={cn("flex items-center p-6 pt-0", className)} {...t} />
+forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(({ className, ...props }, ref) => (
+  <div ref={ref} className={cn("flex items-center p-6 pt-0", className)} {...props} />
 )).displayName = "CardFooter";

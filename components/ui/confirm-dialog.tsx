@@ -17,6 +17,15 @@ export function ConfirmDialog({
   variant = "destructive",
   onConfirm,
   onCancel,
+}: {
+  open: boolean;
+  title?: string;
+  description?: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  variant?: "destructive" | "default";
+  onConfirm: () => void;
+  onCancel: () => void;
 }) {
   return (
     <Dialog

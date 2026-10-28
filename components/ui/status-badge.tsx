@@ -1,6 +1,7 @@
-// Reconstructed from the production build (module 121829).
-import { Badge } from "@/components/ui/badge";
-const l = {
+import { Badge, type BadgeProps } from "@/components/ui/badge";
+
+// Label and colour for every status/priority value shown in the app.
+const STATUS_STYLES: Record<string, { label: string; variant: BadgeProps["variant"] }> = {
   VACANT: { label: "Vacant", variant: "warning" },
   OCCUPIED: { label: "Occupied", variant: "success" },
   MAINTENANCE: { label: "Maintenance", variant: "destructive" },
@@ -29,7 +30,7 @@ const l = {
   NO_SHOW: { label: "No Show", variant: "destructive" },
   RECEIVED: { label: "Received", variant: "success" },
 };
-export function StatusBadge({ status }) {
-  const r = l[status] ?? { label: status, variant: "default" };
-  return <Badge variant={r.variant}>{r.label}</Badge>;
+export function StatusBadge({ status }: { status: string }) {
+  const style = STATUS_STYLES[status] ?? { label: status, variant: "default" };
+  return <Badge variant={style.variant}>{style.label}</Badge>;
 }
