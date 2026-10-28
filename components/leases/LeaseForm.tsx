@@ -1,0 +1,294 @@
+"use client";
+// Reconstructed from the production build (module 29054).
+import { zodResolver } from "@hookform/resolvers/zod";
+import { CircleNotch } from "@phosphor-icons/react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { z } from "zod";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+const CP = z.object({
+  tenantId: z.string().min(1, "Tenant required"),
+  unitId: z.string().min(1, "Unit required"),
+  startDate: z.string().min(1, "Start date required"),
+  endDate: z.string().optional(),
+  rentAmount: z.string().min(1, "Rent required"),
+  depositAmount: z.string().optional(),
+  depositPaid: z.boolean(),
+  vatRate: z.string(),
+  installmentsPerYear: z.string(),
+});
+const h = [
+  { value: "12", label: "12 payments/year — Monthly" },
+  { value: "6", label: "6 payments/year — Every 2 months" },
+  { value: "4", label: "4 payments/year — Quarterly" },
+  { value: "2", label: "2 payments/year — Every 6 months" },
+  { value: "1", label: "1 payment/year — Annual" },
+];
+export function LeaseForm() {
+  let e;
+  let s;
+  let x;
+  const g = useRouter();
+  const f = useSearchParams();
+  const v = f.get("tenantId") ?? "";
+  const b = f.get("unitId") ?? "";
+  const [j, y] = useState([]);
+  const [N, E] = useState([]);
+  const [A, w] = useState(null);
+  const [S, C] = useState("monthly");
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    control,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    resolver: zodResolver(CP),
+    defaultValues: {
+      tenantId: v,
+      unitId: b,
+      depositPaid: false,
+      vatRate: "0",
+      installmentsPerYear: "12",
+    },
+  });
+  const D = useWatch({ control: control, name: "startDate" });
+  const R = useWatch({ control: control, name: "rentAmount" });
+  const V = useWatch({ control: control, name: "installmentsPerYear" });
+  useEffect(() => {
+    if (S === "yearly" && D) {
+      const e = new Date(D);
+      e.setFullYear(e.getFullYear() + 1);
+      e.setDate(e.getDate() - 1);
+      setValue("endDate", e.toISOString().slice(0, 10));
+    } else {
+      if (S === "monthly") {
+        setValue("endDate", "");
+        setValue("installmentsPerYear", "12");
+      }
+    }
+  }, [S, D, setValue]);
+  useEffect(() => {
+    Promise.all([
+      fetch("/api/tenants").then((e) => e.json()),
+      fetch("/api/units").then((e) => e.json()),
+    ]).then(([e, t]) => {
+      y(Array.isArray(e) ? e : (e?.data ?? []));
+      E(t.filter((e) => e.status === "VACANT" || e.id === b));
+    });
+  }, [b]);
+  const P = async (e) => {
+    w(null);
+    const t = await fetch("/api/leases", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        tenantId: e.tenantId,
+        unitId: e.unitId,
+        startDate: e.startDate,
+        endDate: e.endDate || null,
+        rentAmount: parseFloat(e.rentAmount),
+        depositAmount: e.depositAmount ? parseFloat(e.depositAmount) : null,
+        depositPaid: e.depositPaid,
+        vatRate: parseFloat(e.vatRate),
+        installmentsPerYear: parseInt(e.installmentsPerYear, 10),
+      }),
+    });
+    if (t.ok) {
+      const e = await t.json();
+      g.push(`/leases/${e.id}`);
+    } else {
+      w((await t.json()).error || "Failed to create lease");
+    }
+  };
+  return (
+    <div className="flex-1 p-6 max-w-2xl">
+      <Card>
+        <CardHeader>
+          <CardTitle>New Lease Agreement</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit(P)} className="space-y-4">
+            <div className="space-y-2">
+              <Label>Tenant *</Label>
+              <Select defaultValue={v} onValueChange={(e) => setValue("tenantId", e)}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select tenant" />
+                </SelectTrigger>
+                <SelectContent>
+                  {j.map((e) => (
+                    <SelectItem key={e.id} value={e.id}>
+                      {e.firstName} {e.lastName}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {errors.tenantId && <p className="text-xs text-red-500">{errors.tenantId.message}</p>}
+            </div>
+            <div className="space-y-2">
+              <Label>Unit *</Label>
+              <Select defaultValue={b} onValueChange={(e) => setValue("unitId", e)}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select vacant unit" />
+                </SelectTrigger>
+                <SelectContent>
+                  {N.map((e) => (
+                    <SelectItem key={e.id} value={e.id}>
+                      {e.property.name}
+                      {" · Unit "}
+                      {e.unitNumber}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {errors.unitId && <p className="text-xs text-red-500">{errors.unitId.message}</p>}
+            </div>
+            <div className="space-y-2">
+              <Label>Lease Basis *</Label>
+              <Select value={S} onValueChange={(e) => C(e)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="monthly">Monthly — Month-to-month (open-ended)</SelectItem>
+                  <SelectItem value="yearly">Yearly — Fixed-term (1 year)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            {S === "yearly" && (
+              <div className="space-y-2">
+                <Label>Payment Frequency</Label>
+                <Select value={V} onValueChange={(e) => setValue("installmentsPerYear", e)}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {h.map((e) => (
+                      <SelectItem key={e.value} value={e.value}>
+                        {e.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {R && !isNaN(parseFloat(R)) && V && (
+                  <p className="text-xs text-zinc-400">
+                    {
+                      ((e = parseInt(V, 10)),
+                      (s = parseFloat(R) * (12 / e)),
+                      (x = 12 / e),
+                      `AED ${s.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} due ${e === 1 ? "once, at lease start" : `every ${x} month${x > 1 ? "s" : ""}`}`)
+                    }
+                  </p>
+                )}
+              </div>
+            )}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Start Date *</Label>
+                <Input type="date" {...register("startDate")} />
+                {errors.startDate && (
+                  <p className="text-xs text-red-500">{errors.startDate.message}</p>
+                )}
+              </div>
+              <div className="space-y-2">
+                <Label>
+                  {S === "yearly"
+                    ? "End Date (auto-filled)"
+                    : "End Date (leave blank for open-ended)"}
+                </Label>
+                <Input
+                  type="date"
+                  {...register("endDate")}
+                  readOnly={S === "yearly"}
+                  className={
+                    S === "yearly"
+                      ? "bg-zinc-50 dark:bg-zinc-900 text-zinc-500 cursor-not-allowed"
+                      : ""
+                  }
+                />
+                {S === "yearly" && (
+                  <p className="text-xs text-zinc-400">Auto-set to 1 year from start date</p>
+                )}
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Monthly Rent (AED) *</Label>
+                <Input type="number" step="0.01" placeholder="1800" {...register("rentAmount")} />
+                {errors.rentAmount && (
+                  <p className="text-xs text-red-500">{errors.rentAmount.message}</p>
+                )}
+              </div>
+              <div className="space-y-2">
+                <Label>Deposit (AED)</Label>
+                <Input
+                  type="number"
+                  step="0.01"
+                  placeholder="3600"
+                  {...register("depositAmount")}
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>VAT Rate</Label>
+                <Select defaultValue="0" onValueChange={(e) => setValue("vatRate", e)}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select VAT rate" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="0">0% — Exempt / Residential</SelectItem>
+                    <SelectItem value="0.05">5% — Standard (Commercial)</SelectItem>
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-zinc-400">UAE VAT applies to commercial leases at 5%</p>
+              </div>
+              <div className="flex items-end pb-6">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    id="depositPaid"
+                    {...register("depositPaid")}
+                    className="rounded"
+                  />
+                  <Label htmlFor="depositPaid">Deposit received</Label>
+                </div>
+              </div>
+            </div>
+            {A && (
+              <div className="p-3 rounded-md bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900">
+                <p className="text-sm text-red-600 dark:text-red-400">{A}</p>
+              </div>
+            )}
+            <div className="flex gap-3 pt-2">
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? (
+                  <>
+                    <CircleNotch className="w-4 h-4 animate-spin" />
+                    Creating...
+                  </>
+                ) : (
+                  "Create Lease"
+                )}
+              </Button>
+              <Button type="button" variant="outline" onClick={() => g.back()}>
+                Cancel
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

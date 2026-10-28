@@ -1,0 +1,39 @@
+{
+  "name": "My Home · Swiss Properties",
+  "short_name": "My Home",
+  "description": "Manage your rent, maintenance, and lease details — anytime, anywhere.",
+  "start_url": "/portal/dashboard",
+  "scope": "/portal/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#f59e0b",
+  "orientation": "portrait-primary",
+  "categories": ["utilities", "lifestyle"],
+  "screenshots": [],
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "My Payments",
+      "url": "/portal/dashboard?tab=payments",
+      "description": "View payment history"
+    },
+    {
+      "name": "Maintenance",
+      "url": "/portal/dashboard?tab=maintenance",
+      "description": "Submit a maintenance request"
+    }
+  ]
+}
