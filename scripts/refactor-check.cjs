@@ -250,6 +250,7 @@ function compareFile(file) {
       const ba = bindingProp(a);
       const bb = bindingProp(b);
       if (ba.rest !== bb.rest) return fail(a, b, "rest element changed");
+      if (ba.rest) return walk(a.name, b.name);
       return compareKeyed(ba, bb, a, b);
     }
     if (ts.isImportSpecifier(a) && ts.isImportSpecifier(b)) {

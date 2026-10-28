@@ -1,4 +1,3 @@
-// Reconstructed from the production build (module 254801).
 import { readFile } from "fs/promises";
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
@@ -8,7 +7,7 @@ import { getActiveBrand } from "@/lib/brand";
 import { getOwnerSession } from "@/lib/owner-auth";
 import { getPortalSession } from "@/lib/portal-auth";
 import { prisma } from "@/lib/prisma";
-const f = {
+const MIME_TYPES = {
   pdf: "application/pdf",
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
@@ -19,23 +18,23 @@ const f = {
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   txt: "text/plain",
 };
-export async function GET(e, { params }) {
-  const n = await getServerSession(authOptions);
-  const p = n ? null : await getPortalSession();
-  const w = n || p ? null : await getOwnerSession();
-  if (!n && !p && !w) {
+export async function GET(request, { params }) {
+  const staffSession = await getServerSession(authOptions);
+  const tenantSession = staffSession ? null : await getPortalSession();
+  const ownerSession = staffSession || tenantSession ? null : await getOwnerSession();
+  if (!staffSession && !tenantSession && !ownerSession) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { filename } = await params;
-  const y = path.basename(filename);
-  if (y !== filename || filename.includes("..")) {
+  const safeName = path.basename(filename);
+  if (safeName !== filename || filename.includes("..")) {
     return NextResponse.json({ error: "Invalid filename" }, { status: 400 });
   }
-  if (n) {
-    const e = await getActiveBrand();
-    if (e) {
-      const t = await prisma.document.findFirst({
-        where: { fileKey: y },
+  if (staffSession) {
+    const activeBrand = await getActiveBrand();
+    if (activeBrand) {
+      const document = await prisma.document.findFirst({
+        where: { fileKey: safeName },
         select: {
           property: { select: { brand: true } },
           tenant: { select: { brand: true } },
@@ -49,23 +48,23 @@ export async function GET(e, { params }) {
         },
       });
       if (
-        !t ||
-        (t.property?.brand ??
-          t.tenant?.brand ??
-          t.lease?.unit.property.brand ??
-          t.payment?.lease.unit.property.brand ??
-          t.maintenance?.unit.property.brand ??
-          null) !== e
+        !document ||
+        (document.property?.brand ??
+          document.tenant?.brand ??
+          document.lease?.unit.property.brand ??
+          document.payment?.lease.unit.property.brand ??
+          document.maintenance?.unit.property.brand ??
+          null) !== activeBrand
       ) {
         return NextResponse.json({ error: "File not found" }, { status: 404 });
       }
     }
   }
-  if (p || w) {
-    var v;
-    var R;
-    const e = await prisma.document.findFirst({
-      where: { fileKey: y },
+  if (tenantSession || ownerSession) {
+    var tenantId;
+    var ownedPropertyIds;
+    const document = await prisma.document.findFirst({
+      where: { fileKey: safeName },
       select: {
         propertyId: true,
         tenantId: true,
@@ -80,43 +79,43 @@ export async function GET(e, { params }) {
         },
       },
     });
-    if (!e) {
+    if (!document) {
       return NextResponse.json({ error: "File not found" }, { status: 404 });
     }
     if (
-      !(p
-        ? ((v = p.tenantId),
+      !(tenantSession
+        ? ((tenantId = tenantSession.tenantId),
           !!(
-            e.tenantId === v ||
-            e.lease?.tenantId === v ||
-            e.payment?.lease.tenantId === v ||
-            e.maintenance?.unit.leases.some((e) => e.tenantId === v)
+            document.tenantId === tenantId ||
+            document.lease?.tenantId === tenantId ||
+            document.payment?.lease.tenantId === tenantId ||
+            document.maintenance?.unit.leases.some((lease) => lease.tenantId === tenantId)
           ))
-        : ((R = (
+        : ((ownedPropertyIds = (
             await prisma.ownerProperty.findMany({
-              where: { ownerId: w.ownerId },
+              where: { ownerId: ownerSession.ownerId },
               select: { propertyId: true },
             })
-          ).map((e) => e.propertyId)),
+          ).map((ownerProperty) => ownerProperty.propertyId)),
           !!(
-            (e.propertyId && R.includes(e.propertyId)) ||
-            (e.lease && R.includes(e.lease.unit.propertyId)) ||
-            (e.payment && R.includes(e.payment.lease.unit.propertyId)) ||
-            (e.maintenance && R.includes(e.maintenance.unit.propertyId))
+            (document.propertyId && ownedPropertyIds.includes(document.propertyId)) ||
+            (document.lease && ownedPropertyIds.includes(document.lease.unit.propertyId)) ||
+            (document.payment && ownedPropertyIds.includes(document.payment.lease.unit.propertyId)) ||
+            (document.maintenance && ownedPropertyIds.includes(document.maintenance.unit.propertyId))
           )))
     ) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
   }
-  const g = path.join(process.cwd(), "private", "uploads", y);
+  const filePath = path.join(process.cwd(), "private", "uploads", safeName);
   try {
-    const e = await readFile(g);
-    const t = f[y.split(".").pop()?.toLowerCase() ?? ""] ?? "application/octet-stream";
-    return new NextResponse(e, {
+    const file = await readFile(filePath);
+    const contentType = MIME_TYPES[safeName.split(".").pop()?.toLowerCase() ?? ""] ?? "application/octet-stream";
+    return new NextResponse(file, {
       status: 200,
       headers: {
-        "Content-Type": t,
-        "Content-Disposition": `inline; filename="${y}"`,
+        "Content-Type": contentType,
+        "Content-Disposition": `inline; filename="${safeName}"`,
         "Cache-Control": "private, max-age=3600",
       },
     });

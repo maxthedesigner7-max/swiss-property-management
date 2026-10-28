@@ -1,20 +1,19 @@
-// Reconstructed from the production build (module 591291).
 import { NextResponse } from "next/server";
 import { getPortalSession } from "@/lib/portal-auth";
 import { prisma } from "@/lib/prisma";
-function o(e) {
-  const t = String(e.getDate()).padStart(2, "0");
-  const r = String(e.getMonth() + 1).padStart(2, "0");
-  const a = e.getFullYear();
-  return `${t}/${r}/${a}`;
+function formatDate(date) {
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const year = date.getFullYear();
+  return `${day}/${month}/${year}`;
 }
 export async function GET() {
-  const e = await getPortalSession();
-  if (!e) {
+  const session = await getPortalSession();
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const t = await prisma.lease.findFirst({
-    where: { tenantId: e.tenantId, status: "ACTIVE" },
+  const lease = await prisma.lease.findFirst({
+    where: { tenantId: session.tenantId, status: "ACTIVE" },
     include: {
       payments: {
         where: { status: "PAID" },
@@ -23,37 +22,37 @@ export async function GET() {
       },
     },
   });
-  if (!t || t.payments.length === 0) {
+  if (!lease || lease.payments.length === 0) {
     return NextResponse.json({ error: "No paid receipts found" }, { status: 404 });
   }
-  const r = new Date().getFullYear();
-  const s = t.payments
-    .map((e) => {
-      const { lease } = e;
-      const r = `${lease.tenant.firstName} ${lease.tenant.lastName}`;
-      const a = lease.unit.property.name;
-      const n = lease.unit.unitNumber;
-      const i = o(new Date(e.dueDate));
-      const s = e.paidDate ? o(new Date(e.paidDate)) : "N/A";
-      const l = Number(e.amount).toLocaleString("en-AE", { minimumFractionDigits: 2 });
+  const year = new Date().getFullYear();
+  const receipts = lease.payments
+    .map((payment) => {
+      const { lease } = payment;
+      const tenantName = `${lease.tenant.firstName} ${lease.tenant.lastName}`;
+      const propertyName = lease.unit.property.name;
+      const unitNumber = lease.unit.unitNumber;
+      const dueDate = formatDate(new Date(payment.dueDate));
+      const paidDate = payment.paidDate ? formatDate(new Date(payment.paidDate)) : "N/A";
+      const amount = Number(payment.amount).toLocaleString("en-AE", { minimumFractionDigits: 2 });
       return `SWISS PROPERTIES
 Payment Receipt
 
-Receipt No: ${e.receiptNumber ?? e.id}
-Tenant: ${r}
-Property: ${a}
-Unit: ${n}
-Due Date: ${i}
-Paid Date: ${s}
-Amount: AED ${l}
+Receipt No: ${payment.receiptNumber ?? payment.id}
+Tenant: ${tenantName}
+Property: ${propertyName}
+Unit: ${unitNumber}
+Due Date: ${dueDate}
+Paid Date: ${paidDate}
+Amount: AED ${amount}
 Status: PAID`;
     })
     .join("\n\n---\n\n");
-  return new NextResponse(s, {
+  return new NextResponse(receipts, {
     status: 200,
     headers: {
       "Content-Type": "text/plain",
-      "Content-Disposition": `attachment; filename="receipts-${r}.txt"`,
+      "Content-Disposition": `attachment; filename="receipts-${year}.txt"`,
     },
   });
 }

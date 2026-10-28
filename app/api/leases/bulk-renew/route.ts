@@ -1,4 +1,3 @@
-// Reconstructed from the production build (module 783248).
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -8,61 +7,61 @@ import { getActiveBrand } from "@/lib/brand";
 import { addMonthsUTC } from "@/lib/dates";
 import { reconcileLeaseSchedule } from "@/lib/payment-schedule";
 import { prisma } from "@/lib/prisma";
-const w = z.object({
+const bodySchema = z.object({
   leaseIds: z.array(z.string()).min(1).max(50),
   extensionMonths: z.number().int().min(1).max(24).default(12),
   keepRent: z.boolean().default(true),
   rentAdjustmentPct: z.number().min(-50).max(100).default(0),
 });
-export async function POST(e) {
-  const t = await getServerSession(authOptions);
-  if (!t) {
+export async function POST(request) {
+  const session = await getServerSession(authOptions);
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const a = await e.json();
-  const l = w.safeParse(a);
-  if (!l.success) {
-    return NextResponse.json({ error: l.error.flatten() }, { status: 400 });
+  const body = await request.json();
+  const parsed = bodySchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
-  const { leaseIds, extensionMonths, keepRent, rentAdjustmentPct } = l.data;
-  const R = await getActiveBrand();
-  const f = await prisma.lease.findMany({
+  const { leaseIds, extensionMonths, keepRent, rentAdjustmentPct } = parsed.data;
+  const activeBrand = await getActiveBrand();
+  const leases = await prisma.lease.findMany({
     where: {
       id: { in: leaseIds },
       status: { in: ["ACTIVE", "EXPIRED"] },
-      ...(R ? { unit: { property: { brand: R } } } : {}),
+      ...(activeBrand ? { unit: { property: { brand: activeBrand } } } : {}),
     },
     include: { unit: true },
   });
-  const C = [];
-  for (let e of f) {
+  const results = [];
+  for (let lease of leases) {
     try {
-      const t = e.endDate ? new Date(e.endDate) : new Date();
-      const a = addMonthsUTC(t, extensionMonths);
-      const n = keepRent
-        ? Number(e.rentAmount)
-        : Math.round(Number(e.rentAmount) * (1 + rentAdjustmentPct / 100) * 100) / 100;
-      await prisma.$transaction(async (t) => {
-        const r = await t.lease.update({
-          where: { id: e.id },
-          data: { endDate: a, status: "ACTIVE", rentAmount: n },
+      const currentEnd = lease.endDate ? new Date(lease.endDate) : new Date();
+      const newEndDate = addMonthsUTC(currentEnd, extensionMonths);
+      const newRent = keepRent
+        ? Number(lease.rentAmount)
+        : Math.round(Number(lease.rentAmount) * (1 + rentAdjustmentPct / 100) * 100) / 100;
+      await prisma.$transaction(async (tx) => {
+        const renewed = await tx.lease.update({
+          where: { id: lease.id },
+          data: { endDate: newEndDate, status: "ACTIVE", rentAmount: newRent },
         });
         if (
-          !(await t.lease.findFirst({
-            where: { unitId: r.unitId, status: "ACTIVE", id: { not: r.id } },
+          !(await tx.lease.findFirst({
+            where: { unitId: renewed.unitId, status: "ACTIVE", id: { not: renewed.id } },
             select: { id: true },
           }))
         ) {
-          await t.unit.update({
-            where: { id: r.unitId },
+          await tx.unit.update({
+            where: { id: renewed.unitId },
             data: { status: "OCCUPIED", vacantSince: null },
           });
         }
-        await reconcileLeaseSchedule(t, r, { restampRent: !keepRent });
+        await reconcileLeaseSchedule(tx, renewed, { restampRent: !keepRent });
       });
-      C.push({ leaseId: e.id, newEndDate: a.toISOString() });
-    } catch (t) {
-      C.push({ leaseId: e.id, newEndDate: "", error: String(t) });
+      results.push({ leaseId: lease.id, newEndDate: newEndDate.toISOString() });
+    } catch (error) {
+      results.push({ leaseId: lease.id, newEndDate: "", error: String(error) });
     }
   }
   try {
@@ -70,12 +69,12 @@ export async function POST(e) {
       "BULK_RENEW",
       "Lease",
       leaseIds.join(","),
-      t.user?.id,
-      t.user?.name ?? undefined,
-      { count: C.length, extensionMonths: extensionMonths, rentAdjustmentPct: rentAdjustmentPct },
+      session.user?.id,
+      session.user?.name ?? undefined,
+      { count: results.length, extensionMonths: extensionMonths, rentAdjustmentPct: rentAdjustmentPct },
     );
-  } catch (e) {
-    console.error("[audit] Failed to log Lease BULK_RENEW:", e);
+  } catch (error) {
+    console.error("[audit] Failed to log Lease BULK_RENEW:", error);
   }
-  return NextResponse.json({ results: C, renewed: C.filter((e) => !e.error).length });
+  return NextResponse.json({ results: results, renewed: results.filter((result) => !result.error).length });
 }
