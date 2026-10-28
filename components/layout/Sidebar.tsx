@@ -18,7 +18,6 @@ import {
   SquaresFour,
   UserGear,
   Users,
-  Wrench,
 } from "@phosphor-icons/react";
 import { signOut } from "next-auth/react";
 import Link from "next/link";
@@ -63,10 +62,7 @@ const N = [
     id: "properties",
     label: "Properties",
     icon: Buildings,
-    items: [
-      { label: "Properties", href: "/properties", icon: Buildings },
-      { label: "Maintenance", href: "/maintenance", icon: Wrench },
-    ],
+    items: [{ label: "Properties", href: "/properties", icon: Buildings }],
   },
   {
     id: "comms",
