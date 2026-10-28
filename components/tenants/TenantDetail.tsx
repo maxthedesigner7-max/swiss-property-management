@@ -33,7 +33,10 @@ export function TenantDetail({ id }) {
   const [I, S] = useState(null);
   const [R, D] = useState(false);
   const [T, P] = useState(null);
-  const O = `${window.location.origin}/portal/login`;
+  // window only exists in the browser: render a relative link on the server, then the full URL once mounted.
+  const [portalOrigin, setPortalOrigin] = useState("");
+  useEffect(() => setPortalOrigin(window.location.origin), []);
+  const O = `${portalOrigin}/portal/login`;
   const U = async (e, a) => {
     try {
       await navigator.clipboard.writeText(e);

@@ -237,7 +237,7 @@ export function ReceiptDocument({ payment }) {
             {isPaid && (
               <View style={styles.paidStampWrap}>
                 <View style={styles.paidStamp}>
-                  <Text style={styles.paidStampText}>✓ PAID</Text>
+                  <Text style={styles.paidStampText}>PAID</Text>
                 </View>
               </View>
             )}
@@ -352,8 +352,9 @@ export function ReceiptDocument({ payment }) {
               <Text style={styles.footerLine}>
                 Al Ammar bin Yasir St, Al Rashidiya 1, Ajman, United Arab Emirates
               </Text>
-              <Text style={styles.footerLine}>📞 +971 55 123 4567 · ✉ info@swissproperties.net</Text>
-              <Text style={styles.footerLine}>🌐 www.swissproperties.net</Text>
+              {/* Plain labels: the built-in PDF font (Helvetica) has no emoji or symbol glyphs. */}
+              <Text style={styles.footerLine}>Tel +971 55 123 4567 · info@swissproperties.net</Text>
+              <Text style={styles.footerLine}>www.swissproperties.net</Text>
             </View>
             <View style={styles.footerRight}>
               <Text style={styles.footerRightText}>This is an official payment receipt.</Text>
