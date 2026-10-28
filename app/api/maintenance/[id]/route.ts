@@ -87,7 +87,22 @@ export const GET = withErrorHandler(async (e, { params }) => {
   const { id } = await params;
   const o = await prisma.maintenanceRequest.findUnique({
     where: { id: id },
-    include: { unit: { include: { property: true } }, documents: true },
+    include: {
+      unit: {
+        include: {
+          property: true,
+          // The tenant currently living in the unit, shown on the request page.
+          leases: {
+            where: { status: "ACTIVE" },
+            select: { id: true, tenant: { select: { id: true, firstName: true, lastName: true, phone: true, email: true } } },
+            take: 1,
+          },
+        },
+      },
+      documents: true,
+      vendor: { select: { id: true, name: true, trade: true, phone: true, email: true } },
+      survey: true,
+    },
   });
   if (!o) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
