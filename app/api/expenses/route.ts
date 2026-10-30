@@ -5,7 +5,7 @@ import { withErrorHandler } from "@/lib/api-handler";
 import { authOptions } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { getActiveBrand } from "@/lib/brand";
-import { EXPENSE_CATEGORIES, parseDateRange } from "@/lib/expenses";
+import { EXPENSE_CATEGORIES, firstIssueMessage, isExpenseCategory, parseDateRange } from "@/lib/expenses";
 import { prisma } from "@/lib/prisma";
 
 const createSchema = z.object({
@@ -29,18 +29,21 @@ export const GET = withErrorHandler(async (request) => {
   if (!range) {
     return NextResponse.json({ error: "Invalid date range" }, { status: 400 });
   }
+  const propertyId = searchParams.get("propertyId");
+  const category = searchParams.get("category");
+  if (category && category !== "ALL" && !isExpenseCategory(category)) {
+    return NextResponse.json({ error: "Unknown category" }, { status: 400 });
+  }
   const brand = await getActiveBrand();
   if (!brand) {
     return NextResponse.json([]);
   }
-  const propertyId = searchParams.get("propertyId");
-  const category = searchParams.get("category");
   const expenses = await prisma.expense.findMany({
     where: {
       date: { gte: range.from, lt: range.to },
       property: { brand },
       ...(propertyId && propertyId !== "ALL" ? { propertyId } : {}),
-      ...(category && category !== "ALL" ? { category: category as (typeof EXPENSE_CATEGORIES)[number] } : {}),
+      ...(category && isExpenseCategory(category) ? { category } : {}),
     },
     include: { property: { select: { name: true } } },
     orderBy: [{ date: "desc" }, { createdAt: "desc" }],
@@ -53,9 +56,13 @@ export const POST = withErrorHandler(async (request) => {
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  const brand = await getActiveBrand();
+  if (!brand) {
+    return NextResponse.json({ error: "No workspace selected" }, { status: 400 });
+  }
   const parsed = createSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+    return NextResponse.json({ error: firstIssueMessage(parsed.error) }, { status: 400 });
   }
   const { date, vatAmount, vendor, notes, ...fields } = parsed.data;
   const day = new Date(date);
@@ -65,12 +72,11 @@ export const POST = withErrorHandler(async (request) => {
   if (vatAmount != null && vatAmount > fields.amount) {
     return NextResponse.json({ error: "VAT cannot be more than the amount" }, { status: 400 });
   }
-  const brand = await getActiveBrand();
   const property = await prisma.property.findUnique({
     where: { id: fields.propertyId },
     select: { brand: true },
   });
-  if (!property || (brand && property.brand !== brand)) {
+  if (!property || property.brand !== brand) {
     return NextResponse.json({ error: "Property not found" }, { status: 404 });
   }
   const expense = await prisma.expense.create({

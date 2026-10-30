@@ -1,6 +1,6 @@
 "use client";
 import { CircleNotch, Pencil, Plus, Receipt, Trash, X } from "@phosphor-icons/react";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
@@ -20,6 +20,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { localDateInput } from "@/lib/dates";
 import { EXPENSE_CATEGORIES, EXPENSE_CATEGORY_LABELS, type ExpenseCategory } from "@/lib/expenses";
 import { cn, formatCurrency, formatDate } from "@/lib/utils";
 
@@ -81,7 +82,7 @@ const APPROVAL_LABELS: Record<string, string> = {
 function emptyForm(propertyId = ""): FormState {
   return {
     propertyId,
-    date: new Date().toISOString().split("T")[0],
+    date: localDateInput(),
     category: "",
     description: "",
     amount: "",
@@ -120,6 +121,8 @@ export function ExpensesTab() {
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<Expense | null>(null);
+  const [listError, setListError] = useState<string | null>(null);
+  const latestLoad = useRef(0);
 
   useEffect(() => {
     fetch("/api/properties")
@@ -129,7 +132,10 @@ export function ExpensesTab() {
   }, []);
 
   const load = useCallback(async () => {
+    // Filters can change faster than responses arrive; only the newest request may update the list.
+    const requestId = ++latestLoad.current;
     setLoading(true);
+    setListError(null);
     const params = new URLSearchParams({ year: String(year) });
     if (month !== "ALL") params.set("month", month);
     if (propertyFilter !== "ALL") params.set("propertyId", propertyFilter);
@@ -137,11 +143,15 @@ export function ExpensesTab() {
     try {
       const response = await fetch(`/api/expenses?${params}`);
       const data = await response.json();
-      setExpenses(Array.isArray(data) ? data : []);
+      if (requestId !== latestLoad.current) return;
+      if (!response.ok || !Array.isArray(data)) throw Error();
+      setExpenses(data);
     } catch {
+      if (requestId !== latestLoad.current) return;
       setExpenses([]);
+      setListError("Couldn't load expenses. Please try again.");
     } finally {
-      setLoading(false);
+      if (requestId === latestLoad.current) setLoading(false);
     }
   }, [year, month, propertyFilter, categoryFilter]);
 
@@ -211,9 +221,17 @@ export function ExpensesTab() {
   };
 
   const remove = async (expense: Expense) => {
-    const response = await fetch(`/api/expenses/${expense.id}`, { method: "DELETE" });
-    if (response.ok) {
+    setListError(null);
+    try {
+      const response = await fetch(`/api/expenses/${expense.id}`, { method: "DELETE" });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw Error(typeof body?.error === "string" ? body.error : "");
+      }
       setExpenses((current) => current.filter((item) => item.id !== expense.id));
+    } catch (error) {
+      const reason = error instanceof Error && error.message ? ` (${error.message})` : "";
+      setListError(`Couldn't delete "${expense.description}"${reason}. Please try again.`);
     }
   };
 
@@ -337,6 +355,15 @@ export function ExpensesTab() {
             <p className="text-xs text-amber-600/70 dark:text-amber-400/70 mt-0.5">Not yet approved in the owner portal</p>
           </div>
         </div>
+      )}
+
+      {listError && (
+        <p
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900/40 dark:bg-red-950/20 dark:text-red-400"
+        >
+          {listError}
+        </p>
       )}
 
       {loading ? (
@@ -541,7 +568,7 @@ export function ExpensesTab() {
             </div>
             {editing && editing.approvalStatus !== "PENDING" && (
               <p className="text-xs text-amber-700 dark:text-amber-400">
-                Changing the property, category or amount sends this expense back to the owner for approval.
+                Changing the property, date, category, amount or VAT sends this expense back to the owner for approval.
               </p>
             )}
             {formError && <p className="text-sm text-red-600 dark:text-red-400">{formError}</p>}

@@ -17,7 +17,7 @@ export async function getDashboardStats(brand: Brand) {
   const monthStart = startOfMonth(now);
   const monthEnd = endOfMonth(now);
   const moneyFields = { amount: true, amountPaid: true, status: true, dueDate: true } as const;
-  const [propertyCount, unitsByStatus, activeLeases, receivedThisMonth, overdueCandidates, openMaintenanceCount, recentPayments, maintenanceByCategory, monthlyRevenueRows, occupancyRows, unpaidPayments] = await Promise.all([
+  const [propertyCount, unitsByStatus, activeLeases, receivedThisMonth, overdueCandidates, openMaintenanceCount, maintenanceByCategory, monthlyRevenueRows, occupancyRows, unpaidPayments] = await Promise.all([
     prisma.property.count({ where: { brand: brand } }),
     prisma.unit.groupBy({ by: ["status"], _count: true, where: { property: { brand: brand } } }),
     prisma.lease.findMany({
@@ -37,15 +37,6 @@ export async function getDashboardStats(brand: Brand) {
     }),
     prisma.maintenanceRequest.count({
       where: { status: { in: ["OPEN", "IN_PROGRESS"] }, unit: { property: { brand: brand } } },
-    }),
-    prisma.payment.findMany({
-      where: {
-        status: { in: ["PAID", "PARTIAL", "OVERDUE", "PENDING"] },
-        lease: { unit: { property: { brand: brand } } },
-      },
-      include: { lease: { include: { tenant: true, unit: { include: { property: true } } } } },
-      orderBy: { dueDate: "desc" },
-      take: 5,
     }),
     prisma.maintenanceRequest.groupBy({
       by: ["category"],
@@ -134,7 +125,6 @@ export async function getDashboardStats(brand: Brand) {
     overdueAmount: sumMoney(overduePayments.map(balanceOf)),
     overduePaymentsCount: overduePayments.length,
     openMaintenanceRequests: openMaintenanceCount,
-    recentPayments: recentPayments,
     maintenanceByCategory: maintenanceByCategory,
     occupancyTrend: occupancyRows.map((month) => ({
       month: month.month,

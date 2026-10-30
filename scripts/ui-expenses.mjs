@@ -73,10 +73,13 @@ await dialog.getByRole("button", { name: "Add Expense" }).click();
 await dialog.waitFor({ state: "detached", timeout: 10000 }).catch(() => {});
 await settle();
 const [stored] = (
-  await db.query(`select id, amount::float as amount, "vatAmount"::float as vat, category, vendor from "Expense" where "propertyId" = $1`, [property.id])
+  await db.query(`select id, amount::float as amount, "vatAmount"::float as vat, category, vendor, to_char(date, 'YYYY-MM-DD') as day from "Expense" where "propertyId" = $1`, [property.id])
 ).rows;
 record("dialog saves the expense", stored?.amount === 420 && stored?.vat === 20 && stored?.category === "REPAIRS" && stored?.vendor === "UI Plumbing LLC", JSON.stringify(stored));
 const row = page.locator("tr", { hasText: `UI-TEST pump repair ${stamp}` });
+const now = new Date();
+const localToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+record("new expense defaults to today's local date", stored?.day === localToday, `${stored?.day} vs ${localToday}`);
 record("expense shows in the list", (await row.count()) === 1);
 record("list shows the owner status", (await row.getByText("Awaiting owner").count()) === 1);
 

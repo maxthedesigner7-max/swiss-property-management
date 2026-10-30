@@ -25,6 +25,7 @@ import { AnimateIn } from "@/components/ui/animate-in";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { categoriesForType } from "@/lib/maintenance-categories";
 import { cn, formatCurrency, formatCurrencyCompact } from "@/lib/utils";
+import { localDateInput } from "@/lib/dates";
 // The charts (Recharts, the largest library on this page) load after the page shows.
 const chartPlaceholder = () => <div className="h-[280px] w-full animate-pulse rounded-lg bg-zinc-100 dark:bg-zinc-900" />;
 const RevenueChart = dynamic(() => import("@/components/dashboard/DashboardCharts").then((module) => module.RevenueChart), {
@@ -35,7 +36,7 @@ const OccupancyTrendChart = dynamic(
   () => import("@/components/dashboard/DashboardCharts").then((module) => module.OccupancyTrendChart),
   { ssr: false, loading: chartPlaceholder },
 );
-const eJ = () => new Date().toISOString().slice(0, 10);
+const eJ = () => localDateInput();
 const eQ = () => {
   const e = new Date();
   return `${e.getFullYear()}-${String(e.getMonth() + 1).padStart(2, "0")}-01`;
@@ -392,7 +393,7 @@ function CEq({ open, onClose, onSuccess }) {
     </div>
   );
 }
-const e2 = () => new Date().toISOString().slice(0, 10);
+const e2 = () => localDateInput();
 function CE4({ open, onClose, onSuccess }) {
   const [i, l] = useState([]);
   const [s, c] = useState("EXPENSE");
@@ -969,8 +970,7 @@ export function DashboardContent({ initialData }) {
   if (!CP) {
     return <div className="p-6 text-red-500">Failed to load dashboard data.</div>;
   }
-  const K =
-    CP.overduePaymentsCount ?? CP.recentPayments.filter((e) => e.status === "OVERDUE").length;
+  const K = CP.overduePaymentsCount;
   const _X = Math.floor((new Date().getTime() - D.getTime()) / 1e3);
   const _ = _X < 10 ? "Just now" : `${_X}s ago`;
   return (

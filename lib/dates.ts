@@ -19,3 +19,11 @@ export function addMonthsUTC(date: Date, months: number): Date {
     Date.UTC(targetMonth.getUTCFullYear(), targetMonth.getUTCMonth(), clampedDay, hours, minutes, seconds, milliseconds),
   );
 }
+
+/**
+ * The date as YYYY-MM-DD in the viewer's own time zone, for date inputs.
+ * (`toISOString()` gives the UTC date, which in the UAE is still yesterday until 04:00.)
+ */
+export function localDateInput(date: Date = new Date()): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}

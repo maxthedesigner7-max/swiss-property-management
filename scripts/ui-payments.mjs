@@ -29,6 +29,11 @@ const record = (name, ok, info = "") => {
   results.push({ name, ok });
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${info ? "  — " + info : ""}`);
 };
+// The date the browser shows as "today" (its own time zone; the dialogs default to it).
+const localToday = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+};
 const day = (offset = 0) => {
   const now = new Date();
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + offset)).toISOString().slice(0, 10);
@@ -96,7 +101,7 @@ await page.getByRole("option", { name: "Cash" }).click();
 await partialDialog.getByRole("button", { name: "Save" }).click();
 await page.getByText("Received:").waitFor({ timeout: 10000 }).catch(() => {});
 let stored = await bill(detailBill.id);
-record("part payment saved with amount, date and method", stored.status === "PARTIAL" && stored.amountPaid === 400 && stored.paid === day(0) && stored.method === "CASH", JSON.stringify(stored));
+record("part payment saved with amount, date and method", stored.status === "PARTIAL" && stored.amountPaid === 400 && stored.paid === localToday() && stored.method === "CASH", JSON.stringify(stored));
 record("payment page shows received and balance", await page.getByText("Balance:").isVisible());
 
 // Setting it back to Pending asks first, then clears the money

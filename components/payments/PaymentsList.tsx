@@ -39,6 +39,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { fetchAllPayments } from "@/lib/fetch-all-payments";
 import { balanceOf, isOverdue, receivedOf, sumMoney } from "@/lib/payments";
 import { formatCurrency, formatDate, getInitials } from "@/lib/utils";
+import { localDateInput } from "@/lib/dates";
 const j = ["current", "d1_30", "d31_60", "d61_90", "d90_plus"];
 const y = {
   current: "Current",
@@ -101,7 +102,7 @@ export function PaymentsList() {
   const [ee, et] = useState(null);
   const [ea, er] = useState("dueDate");
   const [el, en] = useState("desc");
-  const [paidOn, setPaidOn] = useState(() => new Date().toISOString().split("T")[0]);
+  const [paidOn, setPaidOn] = useState(() => localDateInput());
   const [bulkConfirm, setBulkConfirm] = useState(null);
   const [bulkError, setBulkError] = useState(null);
   const [es, ei] = useState("");
@@ -279,7 +280,7 @@ export function PaymentsList() {
   function eC(e) {
     J("");
     et(null);
-    setPaidOn(new Date().toISOString().split("T")[0]);
+    setPaidOn(localDateInput());
     W({ mode: "single", id: e });
   }
   async function eM() {
@@ -394,7 +395,7 @@ export function PaymentsList() {
                 if (B.size !== 0) {
                   J("");
                   et(null);
-                  setPaidOn(new Date().toISOString().split("T")[0]);
+                  setPaidOn(localDateInput());
                   W({ mode: "bulk" });
                 }
               }}

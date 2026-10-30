@@ -285,6 +285,19 @@ section("D. accounting");
     await admin.call("POST", "/api/expenses", { propertyId: property.id, date: day(0), category: "REPAIRS", description: "x", amount: 10, vatAmount: 20 }, { expect: 400, name: "expense VAT above the amount is rejected" });
     await admin.call("POST", "/api/expenses", { propertyId: property.id, date: day(0), category: "FOOD", description: "x", amount: 10 }, { expect: 400, name: "unknown expense category is rejected" });
     await admin.call("POST", "/api/expenses", { propertyId: "nope", date: day(0), category: "OTHER", description: "x", amount: 10 }, { expect: 404, name: "expense on unknown property is rejected" });
+    const blank = await admin.call("POST", "/api/expenses", { propertyId: property.id, date: day(0), category: "OTHER", description: "   ", amount: 10 }, { expect: 400, name: "expense with a blank description is rejected" });
+    record("expense validation errors are readable text", typeof blank.json?.error === "string" && blank.json.error.startsWith("description"), JSON.stringify(blank.json));
+    for (const [query, label] of [
+      ["year=2026&category=FOOD", "unknown category filter"],
+      ["from=2026-10-01", "a start date without an end date"],
+      ["year=26", "a two-digit year"],
+      ["year=2026&month=13", "month 13"],
+    ]) {
+      await admin.call("GET", `/api/expenses?${query}`, undefined, { expect: 400, name: `expense list rejects ${label}` });
+    }
+    const noWorkspace = new Session("no-workspace");
+    await noWorkspace.login(ADMIN_EMAIL, ADMIN_PASSWORD);
+    await noWorkspace.call("POST", "/api/expenses", { propertyId: property.id, date: day(0), category: "OTHER", description: "API-TEST no workspace", amount: 10 }, { expect: 400, name: "expense can't be created without a workspace" });
     const listed = (await admin.call("GET", `/api/expenses?year=${year}&propertyId=${property.id}`)).json;
     record("expense appears in the list", Array.isArray(listed) && listed.some((e) => e.id === expenseId && e.property?.name), JSON.stringify(listed).slice(0, 160));
     const byOther = (await admin.call("GET", `/api/expenses?year=${year}&propertyId=${property.id}&category=UTILITIES`)).json;
@@ -295,6 +308,8 @@ section("D. accounting");
       const edited = (await admin.call("PATCH", `/api/expenses/${expenseId}`, { amount: 600, notes: "edited by API test" })).json;
       record("expense edit saved", Number(edited?.amount) === 600 && edited?.notes === "edited by API test", JSON.stringify(edited).slice(0, 160));
       await admin.call("PATCH", `/api/expenses/${expenseId}`, { vatAmount: 900 }, { expect: 400, name: "expense edit with VAT above the amount is rejected" });
+      await noWorkspace.call("PATCH", `/api/expenses/${expenseId}`, { notes: "x" }, { expect: 400, name: "expense can't be edited without a workspace" });
+      await noWorkspace.call("DELETE", `/api/expenses/${expenseId}`, undefined, { expect: 400, name: "expense can't be deleted without a workspace" });
       await admin.call("DELETE", `/api/expenses/${expenseId}`);
       await admin.call("DELETE", `/api/expenses/${expenseId}`, undefined, { expect: 404, name: "deleted expense is gone" });
     }
@@ -535,6 +550,12 @@ section("J. owner portal");
     await admin.call("PATCH", `/api/expenses/${expense.id}`, { amount: 950 });
     const [reopened] = await sql(`select "approvalStatus", "approvedAt" from "Expense" where id = $1`, [expense.id]);
     record("changing an approved amount sends it back to the owner", reopened?.approvalStatus === "PENDING" && reopened?.approvedAt === null, JSON.stringify(reopened));
+    for (const [change, label] of [[{ date: day(-40) }, "date"], [{ vatAmount: 45 }, "VAT"]]) {
+      await investor.call("POST", `/api/owner/expenses/${expense.id}/approve`, { decision: "APPROVED" });
+      await admin.call("PATCH", `/api/expenses/${expense.id}`, change);
+      const [after] = await sql(`select "approvalStatus" from "Expense" where id = $1`, [expense.id]);
+      record(`changing an approved ${label} sends it back to the owner`, after?.approvalStatus === "PENDING", after?.approvalStatus);
+    }
     await admin.call("DELETE", `/api/expenses/${expense.id}`);
   }
   await investor.call("POST", "/api/owner/logout");

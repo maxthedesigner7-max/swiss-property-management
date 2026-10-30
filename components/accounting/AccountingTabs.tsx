@@ -41,6 +41,7 @@ import {
 } from "@/components/ui/select";
 import { categoriesForType } from "@/lib/maintenance-categories";
 import { cn, formatCurrency, formatDate } from "@/lib/utils";
+import { localDateInput } from "@/lib/dates";
 // The chart (Recharts) loads after the page shows.
 const ProfitChart = dynamic(() => import("@/components/accounting/ProfitChart").then((module) => module.ProfitChart), {
   ssr: false,
@@ -726,7 +727,7 @@ const Y = [
 ];
 function G() {
   return {
-    date: new Date().toISOString().split("T")[0],
+    date: localDateInput(),
     type: "INCOME",
     category: "",
     description: "",

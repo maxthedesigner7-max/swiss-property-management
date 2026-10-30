@@ -1,3 +1,4 @@
+import type { Brand } from "@prisma/client";
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -5,7 +6,7 @@ import { withErrorHandler } from "@/lib/api-handler";
 import { authOptions } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { getActiveBrand } from "@/lib/brand";
-import { EXPENSE_CATEGORIES } from "@/lib/expenses";
+import { EXPENSE_CATEGORIES, firstIssueMessage } from "@/lib/expenses";
 import { prisma } from "@/lib/prisma";
 
 const updateSchema = z.object({
@@ -19,17 +20,13 @@ const updateSchema = z.object({
   notes: z.string().trim().nullable().optional(),
 });
 
-/** Loads an expense only if it belongs to the active workspace. */
-async function findOwnExpense(id: string) {
+/** Loads an expense only if it belongs to a property in the given workspace. */
+async function findOwnExpense(id: string, brand: Brand) {
   const expense = await prisma.expense.findUnique({
     where: { id },
     include: { property: { select: { brand: true } } },
   });
-  if (!expense) {
-    return null;
-  }
-  const brand = await getActiveBrand();
-  return brand && expense.property.brand !== brand ? null : expense;
+  return expense && expense.property.brand === brand ? expense : null;
 }
 
 export const PATCH = withErrorHandler(async (request, { params }) => {
@@ -37,12 +34,16 @@ export const PATCH = withErrorHandler(async (request, { params }) => {
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  const brand = await getActiveBrand();
+  if (!brand) {
+    return NextResponse.json({ error: "No workspace selected" }, { status: 400 });
+  }
   const { id } = await params;
   const parsed = updateSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+    return NextResponse.json({ error: firstIssueMessage(parsed.error) }, { status: 400 });
   }
-  const existing = await findOwnExpense(id);
+  const existing = await findOwnExpense(id, brand);
   if (!existing) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
@@ -52,8 +53,9 @@ export const PATCH = withErrorHandler(async (request, { params }) => {
     return NextResponse.json({ error: "Invalid date" }, { status: 400 });
   }
   const amount = fields.amount ?? Number(existing.amount);
-  const vatAmount = fields.vatAmount !== undefined ? fields.vatAmount : existing.vatAmount;
-  if (vatAmount != null && Number(vatAmount) > amount) {
+  const existingVat = existing.vatAmount == null ? null : Number(existing.vatAmount);
+  const vatAmount = fields.vatAmount !== undefined ? fields.vatAmount : existingVat;
+  if (vatAmount != null && vatAmount > amount) {
     return NextResponse.json({ error: "VAT cannot be more than the amount" }, { status: 400 });
   }
   if (fields.propertyId && fields.propertyId !== existing.propertyId) {
@@ -61,15 +63,18 @@ export const PATCH = withErrorHandler(async (request, { params }) => {
       where: { id: fields.propertyId },
       select: { brand: true },
     });
-    if (!property || property.brand !== existing.property.brand) {
+    if (!property || property.brand !== brand) {
       return NextResponse.json({ error: "Property not found" }, { status: 404 });
     }
   }
-  // An owner's decision covers the expense as it was; changing what is charged sends it back for approval.
+  // An owner's decision covers the expense as it was; changing what is charged, or the period
+  // it falls in, sends it back for approval.
   const chargeChanged =
     (fields.amount !== undefined && fields.amount !== Number(existing.amount)) ||
+    (fields.vatAmount !== undefined && fields.vatAmount !== existingVat) ||
     (fields.propertyId !== undefined && fields.propertyId !== existing.propertyId) ||
-    (fields.category !== undefined && fields.category !== existing.category);
+    (fields.category !== undefined && fields.category !== existing.category) ||
+    (day !== undefined && day.getTime() !== existing.date.getTime());
   const expense = await prisma.expense.update({
     where: { id },
     data: {
@@ -92,8 +97,12 @@ export const DELETE = withErrorHandler(async (_request, { params }) => {
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  const brand = await getActiveBrand();
+  if (!brand) {
+    return NextResponse.json({ error: "No workspace selected" }, { status: 400 });
+  }
   const { id } = await params;
-  const existing = await findOwnExpense(id);
+  const existing = await findOwnExpense(id, brand);
   if (!existing) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }

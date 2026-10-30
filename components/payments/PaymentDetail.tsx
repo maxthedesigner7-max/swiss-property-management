@@ -36,13 +36,14 @@ import {
 import { StatusBadge } from "@/components/ui/status-badge";
 import { balanceOf, receivedOf } from "@/lib/payments";
 import { formatCurrency, formatDate } from "@/lib/utils";
+import { localDateInput } from "@/lib/dates";
 export function PaymentDetail({ id }) {
   const E = useRouter();
   const [C, A] = useState(null);
   const [w, H] = useState(true);
   const [Z, V] = useState(false);
   const [M, D] = useState("");
-  const [L, S] = useState(new Date().toISOString().split("T")[0]);
+  const [L, S] = useState(localDateInput());
   const [k, F] = useState(false);
   const [R, I] = useState(null);
   const [T, P] = useState([]);
@@ -102,7 +103,7 @@ export function PaymentDetail({ id }) {
   }, [id]);
   const eg = () => {
     D(C?.method ?? "");
-    S(C?.paidDate ? C.paidDate.split("T")[0] : new Date().toISOString().split("T")[0]);
+    S(C?.paidDate ? C.paidDate.split("T")[0] : localDateInput());
     I(null);
     V(true);
   };
@@ -150,7 +151,7 @@ export function PaymentDetail({ id }) {
   };
   const openPartial = () => {
     setPartialAmount(C?.status === "PARTIAL" ? String(Number(C.amountPaid)) : "");
-    setPartialDate(new Date().toISOString().split("T")[0]);
+    setPartialDate(localDateInput());
     setPartialMethod(C?.method ?? "");
     setPartialError(null);
     setPartialOpen(true);
