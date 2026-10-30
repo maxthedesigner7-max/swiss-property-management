@@ -270,6 +270,35 @@ section("D. accounting");
     await admin.call("PATCH", `/api/accounting/journal/${entryId}`, { notes: "edited by API test", amount: 1100 });
     await admin.call("DELETE", `/api/accounting/journal/${entryId}`);
   }
+  // Expenses: create, validate, list, totals in P&L and VAT, edit, delete.
+  {
+    const year = new Date().getFullYear();
+    const plBefore = (await admin.call("GET", `/api/accounting/pl?year=${year}&propertyId=${property.id}`)).json;
+    const created = await admin.call(
+      "POST",
+      "/api/expenses",
+      { propertyId: property.id, date: day(0), category: "REPAIRS", description: `API-TEST AC repair ${stamp}`, amount: 525, vatAmount: 25, vendor: "Api Cooling LLC" },
+      { expect: 201, name: "[admin] expense created" },
+    );
+    const expenseId = created.json?.id;
+    record("new expense waits for owner approval", created.json?.approvalStatus === "PENDING", created.json?.approvalStatus);
+    await admin.call("POST", "/api/expenses", { propertyId: property.id, date: day(0), category: "REPAIRS", description: "x", amount: 10, vatAmount: 20 }, { expect: 400, name: "expense VAT above the amount is rejected" });
+    await admin.call("POST", "/api/expenses", { propertyId: property.id, date: day(0), category: "FOOD", description: "x", amount: 10 }, { expect: 400, name: "unknown expense category is rejected" });
+    await admin.call("POST", "/api/expenses", { propertyId: "nope", date: day(0), category: "OTHER", description: "x", amount: 10 }, { expect: 404, name: "expense on unknown property is rejected" });
+    const listed = (await admin.call("GET", `/api/expenses?year=${year}&propertyId=${property.id}`)).json;
+    record("expense appears in the list", Array.isArray(listed) && listed.some((e) => e.id === expenseId && e.property?.name), JSON.stringify(listed).slice(0, 160));
+    const byOther = (await admin.call("GET", `/api/expenses?year=${year}&propertyId=${property.id}&category=UTILITIES`)).json;
+    record("expense category filter", Array.isArray(byOther) && !byOther.some((e) => e.id === expenseId));
+    const plAfter = (await admin.call("GET", `/api/accounting/pl?year=${year}&propertyId=${property.id}`)).json;
+    record("expense counted in the P&L", Math.round((plAfter?.totals?.expenses - plBefore?.totals?.expenses) * 100) === 52500, `${plBefore?.totals?.expenses} -> ${plAfter?.totals?.expenses}`);
+    if (expenseId) {
+      const edited = (await admin.call("PATCH", `/api/expenses/${expenseId}`, { amount: 600, notes: "edited by API test" })).json;
+      record("expense edit saved", Number(edited?.amount) === 600 && edited?.notes === "edited by API test", JSON.stringify(edited).slice(0, 160));
+      await admin.call("PATCH", `/api/expenses/${expenseId}`, { vatAmount: 900 }, { expect: 400, name: "expense edit with VAT above the amount is rejected" });
+      await admin.call("DELETE", `/api/expenses/${expenseId}`);
+      await admin.call("DELETE", `/api/expenses/${expenseId}`, undefined, { expect: 404, name: "deleted expense is gone" });
+    }
+  }
   const year = new Date().getFullYear();
   const month = new Date().getMonth() + 1;
   for (const path of [
@@ -486,11 +515,9 @@ section("J. owner portal");
     [`apiowner${stamp}`, ownerEmail, await bcrypt.hash("OwnerPass123", 10)],
   );
   await sql(`insert into "OwnerProperty" (id, "ownerId", "propertyId", "sharePercent") values ($1, $2, $3, 100)`, [`apiop${stamp}`, owner.id, property.id]);
-  const [expense] = await sql(
-    `insert into "Expense" (id, "propertyId", category, description, amount, date, "approvalStatus", "createdAt", "updatedAt")
-     values ($1, $2, 'MAINTENANCE', 'API-TEST boiler', 800, now(), 'PENDING', now(), now()) returning id`,
-    [`apiexp${stamp}`, property.id],
-  ).catch((e) => (record("insert test expense", false, e.message), []));
+  const expense = (
+    await admin.call("POST", "/api/expenses", { propertyId: property.id, date: day(0), category: "MAINTENANCE", description: "API-TEST boiler", amount: 800 })
+  ).json;
   const investor = new Session("owner");
   await investor.call("POST", "/api/owner/login", { email: ownerEmail, password: "nope" }, { expect: 401, name: "owner login rejects wrong password" });
   await investor.call("POST", "/api/owner/login", { email: ownerEmail, password: "OwnerPass123" });
@@ -502,7 +529,13 @@ section("J. owner portal");
     await investor.call("POST", `/api/owner/expenses/${expense.id}/approve`, { decision: "APPROVED", notes: "ok" });
     const [after] = await sql(`select "approvalStatus" from "Expense" where id = $1`, [expense.id]);
     record("owner approval stored", after?.approvalStatus === "APPROVED", after?.approvalStatus);
-    await sql(`delete from "Expense" where id = $1`, [expense.id]);
+    await admin.call("PATCH", `/api/expenses/${expense.id}`, { notes: "receipt attached" });
+    const [notesOnly] = await sql(`select "approvalStatus" from "Expense" where id = $1`, [expense.id]);
+    record("editing only notes keeps the owner's approval", notesOnly?.approvalStatus === "APPROVED", notesOnly?.approvalStatus);
+    await admin.call("PATCH", `/api/expenses/${expense.id}`, { amount: 950 });
+    const [reopened] = await sql(`select "approvalStatus", "approvedAt" from "Expense" where id = $1`, [expense.id]);
+    record("changing an approved amount sends it back to the owner", reopened?.approvalStatus === "PENDING" && reopened?.approvedAt === null, JSON.stringify(reopened));
+    await admin.call("DELETE", `/api/expenses/${expense.id}`);
   }
   await investor.call("POST", "/api/owner/logout");
   await sql(`delete from "PropertyOwner" where id = $1`, [owner.id]);

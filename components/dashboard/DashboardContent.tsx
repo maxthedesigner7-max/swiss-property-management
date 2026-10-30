@@ -23,9 +23,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimateIn } from "@/components/ui/animate-in";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { StatusBadge } from "@/components/ui/status-badge";
 import { categoriesForType } from "@/lib/maintenance-categories";
-import { cn, formatCurrency, formatCurrencyCompact, formatDate } from "@/lib/utils";
+import { cn, formatCurrency, formatCurrencyCompact } from "@/lib/utils";
 // The charts (Recharts, the largest library on this page) load after the page shows.
 const chartPlaceholder = () => <div className="h-[280px] w-full animate-pulse rounded-lg bg-zinc-100 dark:bg-zinc-900" />;
 const RevenueChart = dynamic(() => import("@/components/dashboard/DashboardCharts").then((module) => module.RevenueChart), {
@@ -902,74 +901,8 @@ function CTa({ buckets }) {
     </div>
   );
 }
-function ti(e) {
-  if (!(e.kind === "payment")) {
-    e.kind;
-  }
-  return e.data.status;
-}
-function CTl({ items }) {
-  return items.length === 0 ? (
-    <p className="text-sm text-muted-foreground text-center py-8">No recent activity</p>
-  ) : (
-    <div className="relative pl-2">
-      <div className="absolute left-[17px] top-5 bottom-5 w-px bg-zinc-100 dark:bg-zinc-800" />
-      <div className="space-y-4">
-        {items.map((e, a) => {
-          var r;
-          var n;
-          return (
-            <div key={`${e.kind}-${a}`} className="flex gap-4 relative group">
-              <div className="shrink-0 mt-1">
-                <div
-                  className={`w-4 h-4 rounded-full ${((r = e.kind), (n = ti(e)), r === "payment" ? (n === "PAID" ? "bg-emerald-500" : n === "OVERDUE" ? "bg-red-500" : "bg-amber-400") : r === "lease" ? "bg-blue-500" : "bg-zinc-400 dark:bg-zinc-500")} ring-4 ring-white dark:ring-zinc-900 shadow-sm z-10 relative group-hover:scale-110 transition-transform`}
-                />
-              </div>
-              <div className="flex-1 min-w-0 flex items-start justify-between gap-3 bg-white dark:bg-zinc-900 p-3 rounded-lg border border-transparent group-hover:border-zinc-100 dark:group-hover:border-zinc-800 group-hover:shadow-sm transition-all -mt-2">
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate">
-                    {(function (e) {
-                      if (e.kind === "payment") {
-                        const t =
-                          e.data.status === "PAID"
-                            ? "Payment received"
-                            : e.data.status === "OVERDUE"
-                              ? "Overdue payment"
-                              : "Pending payment";
-                        return `${t} — ${formatCurrency(Number(e.data.amount))}`;
-                      }
-                      return e.kind === "lease"
-                        ? `New lease — ${e.data.tenant.firstName} ${e.data.tenant.lastName}, Unit ${e.data.unit.unitNumber}`
-                        : `Maintenance: ${e.data.title} (${e.data.priority.charAt(0) + e.data.priority.slice(1).toLowerCase()})`;
-                    })(e)}
-                  </p>
-                  <p className="text-xs text-zinc-400 mt-1">
-                    {e.kind === "payment"
-                      ? `${e.data.lease.unit.property.name} \xb7 Unit ${e.data.lease.unit.unitNumber} \xb7 ${formatDate(e.data.dueDate)}`
-                      : e.kind === "lease"
-                        ? `${e.data.unit.property.name} \xb7 Unit ${e.data.unit.unitNumber} \xb7 from ${formatDate(e.data.startDate)}`
-                        : `${e.data.unit.property.name} \xb7 Unit ${e.data.unit.unitNumber} \xb7 ${formatDate(e.data.createdAt)}`}
-                  </p>
-                </div>
-                <div className="shrink-0">
-                  <StatusBadge status={ti(e)} />
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-export function DashboardContent({
-  initialData,
-  initialPayments,
-  initialLeases,
-  initialMaintenance,
-}) {
+export function DashboardContent({ initialData }) {
   const [CP, b] = useState(initialData);
-  const [P, L] = useState([]);
   const [D, M] = useState(new Date());
   const [, O] = useState(0);
   const [R, T] = useState(false);
@@ -981,29 +914,6 @@ export function DashboardContent({
     const e = setInterval(() => O((e) => e + 1), 1e3);
     return () => clearInterval(e);
   }, []);
-  const U = useCallback(
-    (e, t, a) =>
-      [
-        ...(Array.isArray(e) ? e.slice(0, 5) : []).map((e) => ({
-          kind: "payment",
-          date: e.dueDate,
-          data: e,
-        })),
-        ...(Array.isArray(t) ? t.slice(0, 3) : []).map((e) => ({
-          kind: "lease",
-          date: e.startDate,
-          data: e,
-        })),
-        ...(Array.isArray(a) ? a.slice(0, 3) : []).map((e) => ({
-          kind: "maintenance",
-          date: e.createdAt,
-          data: e,
-        })),
-      ]
-        .sort((e, t) => new Date(t.date).getTime() - new Date(e.date).getTime())
-        .slice(0, 8),
-    [],
-  );
   const G = useCallback(async () => {
     try {
       T(true);
@@ -1015,13 +925,12 @@ export function DashboardContent({
       if (t.stats) {
         b(t.stats);
       }
-      L(U(t.recentPayments ?? [], t.recentLeases ?? [], t.recentMaintenance ?? []));
       M(new Date());
     } catch {
     } finally {
       setTimeout(() => T(false), 400);
     }
-  }, [U]);
+  }, []);
   useEffect(
     () => (
       fetch("/api/notifications/generate", { method: "POST" }).catch((e) => {
@@ -1047,7 +956,6 @@ export function DashboardContent({
           );
         })
         .catch(() => {}),
-      L(U(initialPayments, initialLeases, initialMaintenance)),
       G(),
       (W.current = setInterval(G, 3e4)),
       () => {
@@ -1056,7 +964,7 @@ export function DashboardContent({
         }
       }
     ),
-    [initialPayments, initialLeases, initialMaintenance, U, G],
+    [G],
   );
   if (!CP) {
     return <div className="p-6 text-red-500">Failed to load dashboard data.</div>;
@@ -1334,18 +1242,6 @@ export function DashboardContent({
                 </div>
               </div>
             )}
-          </CardContent>
-        </Card>
-      </AnimateIn>
-      <AnimateIn>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base text-zinc-700 dark:text-zinc-300">
-              Recent Activity
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <CTl items={P} />
           </CardContent>
         </Card>
       </AnimateIn>

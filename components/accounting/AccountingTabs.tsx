@@ -21,6 +21,7 @@ import {
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ExpensesTab } from "@/components/accounting/ExpensesTab";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   Dialog,
@@ -1652,6 +1653,7 @@ function CEt() {
 }
 const ea = [
   { id: "pl", label: "P&L Report", icon: ChartBar },
+  { id: "expenses", label: "Expenses", icon: Receipt },
   { id: "journal", label: "Journal Entries", icon: Notebook },
   { id: "ledger", label: "General Ledger", icon: Books },
 ];
@@ -1686,6 +1688,7 @@ export function AccountingTabs() {
         </div>
       </div>
       {e === "pl" && <CZ />}
+      {e === "expenses" && <ExpensesTab />}
       {e === "journal" && <K />}
       {e === "ledger" && <H />}
     </div>
