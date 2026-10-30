@@ -18,18 +18,8 @@ import {
   Trash,
   X,
 } from "@phosphor-icons/react";
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  Bar,
-  CartesianGrid,
-  ComposedChart,
-  Legend,
-  Line,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
@@ -50,6 +40,11 @@ import {
 } from "@/components/ui/select";
 import { categoriesForType } from "@/lib/maintenance-categories";
 import { cn, formatCurrency, formatDate } from "@/lib/utils";
+// The chart (Recharts) loads after the page shows.
+const ProfitChart = dynamic(() => import("@/components/accounting/ProfitChart").then((module) => module.ProfitChart), {
+  ssr: false,
+  loading: () => <div className="h-[300px] w-full animate-pulse rounded-lg bg-zinc-100 dark:bg-zinc-800" />,
+});
 const k = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 function CZ() {
   const e = new Date().getFullYear();
@@ -364,29 +359,7 @@ function CZ() {
               {"Income vs Expenses vs Net Profit — "}
               {r}
             </h3>
-            <ResponsiveContainer width="100%" height={300}>
-              <ComposedChart data={L} margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f4f4f5" />
-                <XAxis dataKey="name" tick={{ fontSize: 12, fill: "#71717a" }} />
-                <YAxis
-                  tick={{ fontSize: 12, fill: "#71717a" }}
-                  tickFormatter={(e) => `AED ${(e / 1e3).toFixed(0)}k`}
-                />
-                <Tooltip formatter={(e) => (e != null ? formatCurrency(Number(e)) : "—")} />
-                <Legend />
-                <Bar dataKey="Rent Income" fill="#10b981" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="STR Income" fill="#8b5cf6" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="Expenses" fill="#ef4444" radius={[3, 3, 0, 0]} />
-                <Line
-                  type="monotone"
-                  dataKey="Net Profit"
-                  stroke="#2563eb"
-                  strokeWidth={2}
-                  dot={{ r: 3 }}
-                  activeDot={{ r: 5 }}
-                />
-              </ComposedChart>
-            </ResponsiveContainer>
+            <ProfitChart data={L} />
           </div>
         </>
       ) : (

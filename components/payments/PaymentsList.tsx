@@ -333,7 +333,7 @@ export function PaymentsList() {
           <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center mb-2.5">
             <CreditCard className="w-4 h-4 text-zinc-500 dark:text-zinc-400" weight="duotone" />
           </div>
-          <p className="text-xl font-bold text-zinc-900 dark:text-zinc-100">{formatCurrency(eu)}</p>
+          <p className="text-lg sm:text-xl font-bold text-zinc-900 dark:text-zinc-100">{formatCurrency(eu)}</p>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Total This Month</p>
         </div>
         <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl p-4">
@@ -350,7 +350,7 @@ export function PaymentsList() {
               </span>
             )}
           </div>
-          <p className="text-xl font-bold text-emerald-700 dark:text-emerald-400">
+          <p className="text-lg sm:text-xl font-bold text-emerald-700 dark:text-emerald-400">
             {formatCurrency(ex)}
           </p>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Collected</p>
@@ -359,8 +359,8 @@ export function PaymentsList() {
           <div className="w-8 h-8 rounded-lg bg-red-50 dark:bg-red-950/40 flex items-center justify-center mb-2.5">
             <Warning className="w-4 h-4 text-red-600 dark:text-red-400" weight="duotone" />
           </div>
-          <div className="flex items-center gap-2">
-            <p className="text-xl font-bold text-red-600 dark:text-red-400">{formatCurrency(eh)}</p>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <p className="text-lg sm:text-xl font-bold text-red-600 dark:text-red-400">{formatCurrency(eh)}</p>
             {ep > 0 && (
               <Badge variant="destructive" className="text-xs">
                 {ep}
@@ -373,7 +373,7 @@ export function PaymentsList() {
           <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/40 flex items-center justify-center mb-2.5">
             <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400" weight="duotone" />
           </div>
-          <p className="text-xl font-bold text-amber-600 dark:text-amber-400">
+          <p className="text-lg sm:text-xl font-bold text-amber-600 dark:text-amber-400">
             {formatCurrency(eg)}
           </p>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Pending</p>

@@ -17,6 +17,7 @@ import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { MobileNavButton } from "@/components/layout/MobileNav";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { getInitials } from "@/lib/utils";
@@ -159,7 +160,7 @@ function N() {
         )}
       </button>
       {n && (
-        <div className="absolute right-0 top-full mt-2 w-96 max-h-[480px] bg-white border border-zinc-100 rounded-xl shadow-lg z-50 flex flex-col overflow-hidden dark:bg-zinc-900 dark:border-zinc-800">
+        <div className="fixed inset-x-2 top-14 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96 max-h-[480px] bg-white border border-zinc-100 rounded-xl shadow-lg z-50 flex flex-col overflow-hidden dark:bg-zinc-900 dark:border-zinc-800">
           <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-100 dark:border-zinc-800 shrink-0">
             <span className="font-semibold text-zinc-900 dark:text-zinc-100 text-sm">
               Notifications
@@ -217,18 +218,19 @@ export function GlobalHeader({ activeBrand }) {
   const { data } = useSession();
   const r = data?.user?.name ?? "User";
   return (
-    <header className="h-14 bg-zinc-50 dark:bg-zinc-900 flex items-center justify-between px-6 shrink-0 z-10 relative shadow-[0_4px_14px_rgba(24,24,27,0.06)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.35)]">
-      <div className="flex items-center gap-4">
+    <header className="h-14 bg-zinc-50 dark:bg-zinc-900 flex items-center justify-between px-3 md:px-6 shrink-0 z-10 relative shadow-[0_4px_14px_rgba(24,24,27,0.06)] dark:shadow-[0_4px_14px_rgba(0,0,0,0.35)]">
+      <div className="flex items-center gap-2 md:gap-4">
+        <MobileNavButton />
         <Link href="/" className="flex items-center gap-2">
           <img
             src="/logo_cropped.png"
             alt="Swiss Properties"
-            className="h-8 w-auto object-contain"
+            className="h-7 md:h-8 w-auto object-contain"
           />
         </Link>
         <Z activeBrand={activeBrand ?? null} />
       </div>
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-1.5 md:gap-4">
         <button
           onClick={() => document.dispatchEvent(new Event("open-command-palette"))}
           className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-zinc-200 text-zinc-400 hover:bg-zinc-50 hover:text-zinc-600 transition-colors text-sm dark:border-zinc-800 dark:hover:bg-zinc-800"
@@ -240,7 +242,9 @@ export function GlobalHeader({ activeBrand }) {
             ⌘K
           </kbd>
         </button>
-        <ThemeToggle />
+        <div className="hidden sm:block">
+          <ThemeToggle />
+        </div>
         <N />
         <div className="flex items-center gap-2">
           <Avatar className="h-8 w-8">

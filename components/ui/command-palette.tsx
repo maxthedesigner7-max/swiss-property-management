@@ -849,9 +849,9 @@ const en = [
   { label: "Account", href: "/account", icon: GearSix, group: "Admin" },
 ].reduce((e, t) => ((e[t.group] ??= []).push(t), e), {});
 const el = { tenants: [], properties: [], leases: [], payments: [] };
-export function CommandPalette() {
+export function CommandPalette({ defaultOpen = false }: { defaultOpen?: boolean } = {}) {
   const e = useRouter();
-  const [n, l] = useState(false);
+  const [n, l] = useState(defaultOpen);
   const [i, s] = useState("");
   const [c, o] = useState(el);
   const [d, u] = useState(false);

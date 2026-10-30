@@ -89,16 +89,16 @@ function CC({ className }) {
 }
 export function TopBar({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: React.ReactNode }) {
   return (
-    <header className="bg-white dark:bg-zinc-950 border-b border-zinc-100 dark:border-zinc-800 px-6 py-3 shrink-0">
+    <header className="bg-white dark:bg-zinc-950 border-b border-zinc-100 dark:border-zinc-800 px-4 md:px-6 py-3 shrink-0">
       <CC className="mb-1.5" />
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div>
           <h1 className="text-xl font-semibold text-zinc-900 dark:text-zinc-100">{title}</h1>
           {subtitle && (
             <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-0.5">{subtitle}</p>
           )}
         </div>
-        {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
+        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
     </header>
   );
