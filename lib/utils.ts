@@ -18,13 +18,25 @@ export function formatCurrencyCompact(amount: number | string | null | undefined
     return "AED 0";
   }
   const value = typeof amount == "string" ? parseFloat(amount) : amount;
-  return new Intl.NumberFormat("en-AE", {
-    style: "currency",
-    currency: "AED",
-    notation: "compact",
-    compactDisplay: "short",
-    maximumFractionDigits: 1,
-  }).format(value);
+  if (!Number.isFinite(value)) {
+    return "AED 0";
+  }
+  // Built by hand: Intl's compact notation differs between Node and browsers ("AED 10K" vs
+  // "AED 10.0K"), which breaks hydration of server-rendered pages.
+  const units = [
+    { size: 1e3, suffix: "K" },
+    { size: 1e6, suffix: "M" },
+    { size: 1e9, suffix: "B" },
+  ];
+  const abs = Math.abs(value);
+  const oneDecimal = (n: number) => Math.round(n * 10) / 10;
+  let index = units.findLastIndex(({ size }) => oneDecimal(abs) >= size);
+  // 999,960 would read "1000K"; move up to "1M".
+  if (index >= 0 && index < units.length - 1 && oneDecimal(abs / units[index].size) >= 1000) {
+    index++;
+  }
+  const text = index < 0 ? `${oneDecimal(abs)}` : `${oneDecimal(abs / units[index].size)}${units[index].suffix}`;
+  return `${value < 0 && text !== "0" ? "-" : ""}AED ${text}`;
 }
 
 export function formatDate(date: Date | string | null | undefined) {
