@@ -17,7 +17,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   output: "standalone",
   serverExternalPackages: ["ioredis", "pg"],
-  images: { formats: ["image/webp"] },
+  // The only next/image is the 2FA QR code, a data: URL that is never optimized. Keeping the
+  // optimizer endpoint (/_next/image) off removes a frequent source of security advisories.
+  images: { unoptimized: true },
   typescript: {
     // The reconstructed code is untyped JavaScript in .ts/.tsx files; see RECONSTRUCTION.md.
     ignoreBuildErrors: true,
