@@ -8,10 +8,8 @@ import {
   Chat,
   ClipboardText,
   CreditCard,
-  Files,
   FileText,
   GearSix,
-  House,
   SignOut,
   Signature,
   SquaresFour,
@@ -21,192 +19,163 @@ import {
 } from "@phosphor-icons/react";
 import { signOut } from "next-auth/react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useMobileNav } from "@/components/layout/MobileNav";
 import { cn } from "@/lib/utils";
 const NAV_GROUPS = [
   {
-    id: "core",
+    id: "overview",
     label: "Overview",
-    icon: House,
     items: [
       { label: "Dashboard", href: "/", icon: SquaresFour },
       { label: "Calendar", href: "/calendar", icon: CalendarDots },
+      { label: "Messages", href: "/messages", icon: Chat },
     ],
   },
   {
-    id: "people",
-    label: "People & Leases",
-    icon: Users,
+    id: "portfolio",
+    label: "Portfolio",
     items: [
+      { label: "Properties", href: "/properties", icon: Buildings },
       { label: "Tenants", href: "/tenants", icon: Users },
       { label: "Leases", href: "/leases", icon: FileText },
+      { label: "Contracts", href: "/contracts", icon: Signature },
     ],
-  },
-  {
-    id: "documents",
-    label: "Documents",
-    icon: Files,
-    items: [{ label: "Contracts", href: "/contracts", icon: Signature }],
   },
   {
     id: "finance",
     label: "Finance",
-    icon: CreditCard,
     items: [
       { label: "Payments", href: "/payments", icon: CreditCard },
       { label: "Accounting", href: "/accounting", icon: Calculator },
+      { label: "Reports", href: "/reports", icon: ChartBar },
     ],
-  },
-  {
-    id: "properties",
-    label: "Properties",
-    icon: Buildings,
-    items: [{ label: "Properties", href: "/properties", icon: Buildings }],
-  },
-  {
-    id: "comms",
-    label: "Communications",
-    icon: Chat,
-    items: [{ label: "Messages", href: "/messages", icon: Chat }],
   },
   {
     id: "admin",
     label: "Admin",
-    icon: GearSix,
     items: [
-      { label: "Reports", href: "/reports", icon: ChartBar },
       { label: "Audit Log", href: "/audit", icon: ClipboardText },
       { label: "Users", href: "/users", icon: UserGear },
       { label: "Account", href: "/account", icon: GearSix },
     ],
   },
 ];
-const OPEN_GROUPS_KEY = "sidebar_open_groups";
-function saveOpenGroups(groups) {
+// Closed groups are stored (not open ones), so a group added later starts open.
+const CLOSED_GROUPS_KEY = "sidebar_closed_groups";
+function saveClosedGroups(groups) {
   try {
-    localStorage.setItem(OPEN_GROUPS_KEY, JSON.stringify([...groups]));
+    localStorage.setItem(CLOSED_GROUPS_KEY, JSON.stringify([...groups]));
   } catch {}
 }
-const isActive = (href, pathname) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+// "/account" must not light up on "/accounting".
+const isActive = (href, pathname) =>
+  href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+/** One page link; icon-only with a tooltip when the sidebar is collapsed. */
+function NavLink({ item, active, collapsed }) {
+  const ItemIcon = item.icon;
+  return (
+    <Link
+      href={item.href}
+      title={collapsed ? item.label : undefined}
+      aria-label={collapsed ? item.label : undefined}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex items-center gap-2.5 h-8 [@media(max-height:720px)]:h-7 rounded-lg text-sm font-medium transition-all duration-150",
+        collapsed ? "justify-center w-9 mx-auto" : "px-2.5",
+        active
+          ? "bg-blue-600 text-white shadow-sm shadow-blue-200 dark:shadow-blue-950/50"
+          : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-200",
+      )}
+    >
+      <ItemIcon
+        className={cn("w-4 h-4 flex-shrink-0", active ? "text-white" : "text-zinc-400 dark:text-zinc-500")}
+        weight="duotone"
+      />
+      {!collapsed && <span className="truncate">{item.label}</span>}
+    </Link>
+  );
+}
 /** The navigation groups and sign-out button, shared by the desktop sidebar and the phone drawer. */
 function SidebarNav({ collapsed }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const [openGroups, setOpenGroups] = useState(new Set(NAV_GROUPS.map((group) => group.id)));
+  const [closedGroups, setClosedGroups] = useState(new Set());
   useEffect(() => {
-    setOpenGroups(
-      (function () {
-        try {
-          const stored = localStorage.getItem(OPEN_GROUPS_KEY);
-          return new Set(stored ? JSON.parse(stored) : NAV_GROUPS.map((group) => group.id));
-        } catch {
-          return new Set(NAV_GROUPS.map((group) => group.id));
-        }
-      })(),
-    );
+    try {
+      const stored = localStorage.getItem(CLOSED_GROUPS_KEY);
+      setClosedGroups(new Set(stored ? JSON.parse(stored) : []));
+    } catch {}
   }, []);
+  // The group holding the current page is always open.
   useEffect(() => {
     const current = NAV_GROUPS.find((group) => group.items.some((item) => isActive(item.href, pathname)));
     if (current) {
-      setOpenGroups((groups) => {
+      setClosedGroups((groups) => {
+        if (!groups.has(current.id)) {
+          return groups;
+        }
         const next = new Set(groups);
-        next.add(current.id);
-        saveOpenGroups(next);
+        next.delete(current.id);
+        saveClosedGroups(next);
         return next;
       });
     }
   }, [pathname]);
+  const toggleGroup = (id) =>
+    setClosedGroups((groups) => {
+      const next = new Set(groups);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+      }
+      saveClosedGroups(next);
+      return next;
+    });
   return (
     <>
-      <nav className="flex-1 overflow-y-auto overflow-x-hidden px-2 py-3 space-y-0.5 scrollbar-thin">
-        {NAV_GROUPS.map((group) => {
-          const groupActive = group.items.some((item) => isActive(item.href, pathname));
-          const groupOpen = openGroups.has(group.id);
-          const GroupIcon = group.icon;
+      <nav className="flex-1 overflow-y-auto overflow-x-hidden px-2 py-2 scrollbar-thin">
+        {NAV_GROUPS.map((group, index) => {
+          const groupOpen = collapsed || !closedGroups.has(group.id);
           return (
-            <div key={group.id}>
-              <button
-                onClick={() => {
-                  if (collapsed) {
-                    const first = group.items[0];
-                    if (first) {
-                      router.push(first.href);
-                    }
-                  } else {
-                    setOpenGroups((groups) => {
-                      const next = new Set(groups);
-                      if (next.has(group.id)) {
-                        next.delete(group.id);
-                      } else {
-                        next.add(group.id);
-                      }
-                      saveOpenGroups(next);
-                      return next;
-                    });
-                  }
-                }}
-                title={collapsed ? group.label : undefined}
-                className={cn(
-                  "w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors",
-                  "text-zinc-400 hover:text-zinc-600 hover:bg-zinc-100",
-                  "dark:text-zinc-500 dark:hover:text-zinc-300 dark:hover:bg-zinc-900",
-                  groupActive && "text-zinc-600 dark:text-zinc-300",
-                )}
-              >
-                <GroupIcon className="w-3.5 h-3.5 flex-shrink-0" weight="duotone" />
-                {!collapsed && (
-                  <>
-                    <span className="flex-1 text-left">{group.label}</span>
-                    <CaretDown
-                      className={cn(
-                        "w-3 h-3 transition-transform duration-200",
-                        groupOpen ? "rotate-0" : "-rotate-90",
-                      )}
-                    />
-                  </>
-                )}
-              </button>
-              {!collapsed && groupOpen && (
-                <div className="mt-0.5 ml-1 pl-3 border-l border-zinc-200 dark:border-zinc-800">
-                  {group.items.map((item) => {
-                    const ItemIcon = item.icon;
-                    const active = isActive(item.href, pathname);
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        title={collapsed ? item.label : undefined}
-                        className={cn(
-                          "flex items-center gap-2.5 px-2 py-1.5 rounded-lg text-sm font-medium transition-all duration-150 mb-0.5",
-                          active
-                            ? "bg-blue-600 text-white shadow-sm shadow-blue-200 dark:shadow-blue-950/50"
-                            : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-200",
-                        )}
-                      >
-                        <ItemIcon
-                          className={cn(
-                            "w-4 h-4 flex-shrink-0",
-                            active ? "text-white" : "text-zinc-400 dark:text-zinc-500",
-                          )}
-                          weight="duotone"
-                        />
-                        {!collapsed && <span className="truncate">{item.label}</span>}
-                      </Link>
-                    );
-                  })}
+            <div key={group.id} className={cn(index > 0 && (collapsed ? "mt-2 pt-2 border-t border-zinc-200 dark:border-zinc-800" : "mt-3 [@media(max-height:720px)]:mt-2"))}>
+              {!collapsed && (
+                <button
+                  type="button"
+                  onClick={() => toggleGroup(group.id)}
+                  aria-expanded={groupOpen}
+                  className="group w-full flex items-center px-2.5 h-6 mb-0.5 rounded-md text-[11px] font-semibold uppercase tracking-wider text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300 transition-colors"
+                >
+                  <span className="flex-1 text-left">{group.label}</span>
+                  <CaretDown
+                    className={cn(
+                      "w-3 h-3 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-all duration-200",
+                      groupOpen ? "rotate-0" : "-rotate-90 opacity-100",
+                    )}
+                  />
+                </button>
+              )}
+              {groupOpen && (
+                <div className="space-y-0.5">
+                  {group.items.map((item) => (
+                    <NavLink key={item.href} item={item} active={isActive(item.href, pathname)} collapsed={collapsed} />
+                  ))}
                 </div>
               )}
             </div>
           );
         })}
       </nav>
-      <div className="px-2 py-3 border-t border-zinc-200 dark:border-zinc-800">
+      <div className="px-2 py-2 border-t border-zinc-200 dark:border-zinc-800">
         <button
           onClick={() => signOut({ callbackUrl: "/login" })}
           title={collapsed ? "Sign Out" : undefined}
-          className="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-lg text-sm font-medium text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:text-zinc-500 dark:hover:bg-zinc-900 dark:hover:text-zinc-300 transition-colors"
+          aria-label={collapsed ? "Sign Out" : undefined}
+          className={cn(
+            "flex items-center gap-2.5 h-8 [@media(max-height:720px)]:h-7 rounded-lg text-sm font-medium text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:text-zinc-500 dark:hover:bg-zinc-900 dark:hover:text-zinc-300 transition-colors",
+            collapsed ? "justify-center w-9 mx-auto" : "w-full px-2.5",
+          )}
         >
           <SignOut className="w-4 h-4 flex-shrink-0 text-zinc-400" weight="duotone" />
           {!collapsed && <span>Sign Out</span>}
