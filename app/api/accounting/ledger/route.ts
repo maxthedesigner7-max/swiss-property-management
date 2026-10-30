@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
+import { receivedBetweenWhere, receivedOf } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 export async function GET(e) {
   let t;
@@ -59,8 +60,7 @@ export async function GET(e) {
   }
   const R = await prisma.payment.findMany({
     where: {
-      status: "PAID",
-      paidDate: { gte: t, lt: a },
+      ...receivedBetweenWhere(t, a),
       lease: { unit: { property: g ? { id: g } : { brand: m } } },
     },
     include: { lease: { include: { tenant: true, unit: { include: { property: true } } } } },
@@ -84,9 +84,9 @@ export async function GET(e) {
       id: e.id,
       date: e.paidDate.toISOString(),
       type: "INCOME",
-      description: `Rent — ${e.lease.tenant.firstName} ${e.lease.tenant.lastName}, Unit ${e.lease.unit.unitNumber}`,
+      description: `Rent — ${e.lease.tenant.firstName} ${e.lease.tenant.lastName}, Unit ${e.lease.unit.unitNumber}${e.status === "PARTIAL" ? " (part payment)" : ""}`,
       reference: e.receiptNumber ?? e.id,
-      amount: Number(e.amount),
+      amount: receivedOf(e),
     });
   }
   for (let e of y) {

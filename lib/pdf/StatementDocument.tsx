@@ -1,5 +1,6 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import path from "path";
+import { balanceOf, receivedOf, sumMoney } from "@/lib/payments";
 const LOGO_PATH = path.join(process.cwd(), "public", "logo.png");
 const BLUE = "#2563eb";
 const BLUE_LIGHT = "#eff6ff";
@@ -110,10 +111,11 @@ export function StatementDocument({ data }) {
   const { property, period, payments, expenses, generatedAt } = data;
   const monthName = new Date(period.year, period.month - 1).toLocaleString("en-AE", { month: "long" });
   const periodLabel = `${monthName} ${period.year}`;
-  const paidPayments = payments.filter((payment) => payment.status === "PAID");
-  const unpaidPayments = payments.filter((payment) => payment.status !== "PAID");
-  const collected = paidPayments.reduce((sum, payment) => sum + payment.amount, 0);
-  const outstanding = unpaidPayments.reduce((sum, payment) => sum + payment.amount, 0);
+  // A part-paid bill appears in both lists: what came in, and what is still owed.
+  const paidPayments = payments.filter((payment) => receivedOf(payment) > 0);
+  const unpaidPayments = payments.filter((payment) => balanceOf(payment) > 0);
+  const collected = sumMoney(paidPayments.map(receivedOf));
+  const outstanding = sumMoney(unpaidPayments.map(balanceOf));
   const expensesTotal = expenses.reduce((sum, expense) => sum + expense.amount, 0);
   const netIncome = collected - expensesTotal;
   return (
@@ -200,7 +202,7 @@ export function StatementDocument({ data }) {
               <Text style={styles.col}>{formatShortDate(payment.dueDate)}</Text>
               <Text style={styles.col}>{payment.paidDate ? formatShortDate(payment.paidDate) : "—"}</Text>
               <Text style={styles.col}>{payment.method ?? "—"}</Text>
-              <Text style={styles.colRight}>{formatAed(payment.amount)}</Text>
+              <Text style={styles.colRight}>{formatAed(receivedOf(payment))}</Text>
             </View>
           ))}
           {paidPayments.length > 0 && (
@@ -231,7 +233,7 @@ export function StatementDocument({ data }) {
                 </Text>
                 <Text style={styles.col}>{formatShortDate(payment.dueDate)}</Text>
                 <Text style={[styles.col, { color: RED }]}>{payment.status}</Text>
-                <Text style={styles.colRight}>{formatAed(payment.amount)}</Text>
+                <Text style={styles.colRight}>{formatAed(balanceOf(payment))}</Text>
               </View>
             ))}
           </View>

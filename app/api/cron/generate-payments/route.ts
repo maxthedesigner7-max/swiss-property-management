@@ -1,63 +1,57 @@
-// Reconstructed from the production build (module 943850).
 import { addDays } from "date-fns";
 import { NextResponse } from "next/server";
 import { withErrorHandler } from "@/lib/api-handler";
-import { addMonthsUTC } from "@/lib/dates";
+import { nextInstallments } from "@/lib/payment-schedule";
 import { prisma } from "@/lib/prisma";
-export const GET = withErrorHandler(async (e) => {
-  const t = process.env.CRON_SECRET;
-  const r = e.headers.get("authorization");
-  if (!t || r !== `Bearer ${t}`) {
+/**
+ * Daily job: gives every active lease its rent bills for the next 40 days,
+ * continuing after its latest bill on the lease's own schedule (monthly,
+ * quarterly, …), at most 12 new bills per lease per run.
+ */
+export const GET = withErrorHandler(async (request) => {
+  const secret = process.env.CRON_SECRET;
+  const authorization = request.headers.get("authorization");
+  if (!secret || authorization !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const o = new Date();
-  o.setHours(0, 0, 0, 0);
-  const d = addDays(o, 40);
-  const l = await prisma.lease.findMany({
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const horizon = addDays(today, 40);
+  const leases = await prisma.lease.findMany({
     where: { status: "ACTIVE" },
     select: {
       id: true,
       startDate: true,
       endDate: true,
       rentAmount: true,
+      installmentsPerYear: true,
       payments: { orderBy: { dueDate: "desc" }, take: 1, select: { dueDate: true } },
     },
   });
-  let u = 0;
-  let c = 0;
-  const p = [];
-  for (let e of l) {
+  let leasesExtended = 0;
+  let paymentsCreated = 0;
+  const errors = [];
+  for (const lease of leases) {
     try {
-      const t = e.payments[0];
-      let r = t ? addMonthsUTC(new Date(t.dueDate), 1) : new Date(e.startDate);
-      const n = [];
-      for (
-        ;
-        r <= d &&
-        !(e.endDate && r > new Date(e.endDate)) &&
-        (n.push({ leaseId: e.id, amount: Number(e.rentAmount), dueDate: r, status: "PENDING" }),
-        !(n.length >= 12));
-
-      ) {
-        r = addMonthsUTC(r, 1);
-      }
-      if (n.length > 0) {
-        const e = await prisma.payment.createMany({ data: n, skipDuplicates: true });
-        if (e.count > 0) {
-          u++;
-          c += e.count;
+      const latestDueDate = lease.payments[0]?.dueDate ?? null;
+      const rows = nextInstallments(lease, latestDueDate, horizon, 12);
+      if (rows.length > 0) {
+        const created = await prisma.payment.createMany({ data: rows, skipDuplicates: true });
+        if (created.count > 0) {
+          leasesExtended++;
+          paymentsCreated += created.count;
         }
       }
-    } catch (t) {
-      p.push({ leaseId: e.id, error: t instanceof Error ? t.message : String(t) });
+    } catch (error) {
+      errors.push({ leaseId: lease.id, error: error instanceof Error ? error.message : String(error) });
     }
   }
   return NextResponse.json({
     ok: true,
-    leasesChecked: l.length,
-    leasesExtended: u,
-    paymentsCreated: c,
-    errors: p,
+    leasesChecked: leases.length,
+    leasesExtended: leasesExtended,
+    paymentsCreated: paymentsCreated,
+    errors: errors,
     timestamp: new Date().toISOString(),
   });
 });

@@ -18,6 +18,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   Dialog,
   DialogContent,
@@ -25,6 +26,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -34,6 +36,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { fetchAllPayments } from "@/lib/fetch-all-payments";
+import { balanceOf, isOverdue, receivedOf, sumMoney } from "@/lib/payments";
 import { formatCurrency, formatDate, getInitials } from "@/lib/utils";
 const j = ["current", "d1_30", "d31_60", "d61_90", "d90_plus"];
 const y = {
@@ -97,6 +101,9 @@ export function PaymentsList() {
   const [ee, et] = useState(null);
   const [ea, er] = useState("dueDate");
   const [el, en] = useState("desc");
+  const [paidOn, setPaidOn] = useState(() => new Date().toISOString().split("T")[0]);
+  const [bulkConfirm, setBulkConfirm] = useState(null);
+  const [bulkError, setBulkError] = useState(null);
   const [es, ei] = useState("");
   const ed = (function () {
     const e = [];
@@ -112,11 +119,8 @@ export function PaymentsList() {
   })();
   const ec = useCallback(async () => {
     U(true);
-    const e = Z !== "ALL" ? `?status=${Z}` : "";
     try {
-      const t = await fetch(`/api/payments${e}`);
-      const a = await t.json();
-      M(Array.isArray(a) ? a : (a?.data ?? []));
+      M(await fetchAllPayments(Z !== "ALL" ? `status=${Z}` : ""));
     } catch {
       M([]);
     } finally {
@@ -126,9 +130,7 @@ export function PaymentsList() {
   useEffect(() => {
     !(async function () {
       try {
-        const e = await fetch("/api/payments");
-        const t = await e.json();
-        H(Array.isArray(t) ? t : (t?.data ?? []));
+        H(await fetchAllPayments());
       } catch {}
       try {
         const e = await fetch("/api/properties");
@@ -145,10 +147,12 @@ export function PaymentsList() {
   const eo = C(new Date());
   const em = S.filter((e) => E(e.dueDate) === eo);
   const eu = em.reduce((e, t) => e + Number(t.amount), 0);
-  const ex = em.filter((e) => e.status === "PAID").reduce((e, t) => e + Number(t.amount), 0);
-  const eh = em.filter((e) => e.status === "OVERDUE").reduce((e, t) => e + Number(t.amount), 0);
-  const ep = em.filter((e) => e.status === "OVERDUE").length;
-  const eg = em.filter((e) => e.status === "PENDING").reduce((e, t) => e + Number(t.amount), 0);
+  // Money figures count what was actually received, so part payments show up.
+  const ex = sumMoney(em.map(receivedOf));
+  const overdueThisMonth = em.filter((e) => isOverdue(e));
+  const eh = sumMoney(overdueThisMonth.map(balanceOf));
+  const ep = overdueThisMonth.length;
+  const eg = sumMoney(em.filter((e) => !isOverdue(e)).map(balanceOf));
   const eb = eu > 0 ? Math.round((ex / eu) * 100) : 0;
   const ef = es.trim().toLowerCase();
   const ev = e.filter((e) => {
@@ -180,9 +184,9 @@ export function PaymentsList() {
     }
     return 0;
   });
-  const ej = eN.filter((e) => e.status === "OVERDUE");
-  const ey = eN.filter((e) => e.status !== "OVERDUE");
-  const ek = ej.reduce((e, t) => e + Number(t.amount), 0);
+  const ej = eN.filter((e) => isOverdue(e));
+  const ey = eN.filter((e) => !isOverdue(e));
+  const ek = sumMoney(ej.map(balanceOf));
   const ew = j
     .map((e) => ({
       key: e,
@@ -201,7 +205,7 @@ export function PaymentsList() {
                     : "d90_plus") === e
           );
         })
-        .reduce((e, t) => e + Number(t.amount), 0),
+        .reduce((e, t) => e + balanceOf(t), 0),
     }))
     .filter((e) => e.amount > 0);
   const eE = new Map();
@@ -230,33 +234,52 @@ export function PaymentsList() {
   }
   async function ez() {
     ec();
-    const e = await fetch("/api/payments").then((e) => e.json());
-    H(Array.isArray(e) ? e : (e?.data ?? []));
+    try {
+      H(await fetchAllPayments());
+    } catch {}
   }
-  async function eD(e) {
-    if (B.size !== 0) {
-      G(true);
-      try {
-        if (
-          (
-            await fetch("/api/payments/bulk-update", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ ids: Array.from(B), status: e }),
-            })
-          ).ok
-        ) {
-          _(new Set());
-          await ez();
-        }
-      } finally {
-        G(false);
+  function eD(e) {
+    if (B.size === 0) {
+      return;
+    }
+    // S holds every payment (the visible list may be filtered by status).
+    const withMoney = S.filter((t) => B.has(t.id) && receivedOf(t) > 0);
+    const received = sumMoney(withMoney.map(receivedOf));
+    if (withMoney.length > 0) {
+      setBulkConfirm({
+        status: e,
+        message: `${withMoney.length} of the selected payments ${withMoney.length === 1 ? "has" : "have"} money recorded as received (${formatCurrency(received)} in total). Marking ${withMoney.length === 1 ? "it" : "them"} ${e === "OVERDUE" ? "overdue" : "pending"} removes that money and the paid date.`,
+      });
+      return;
+    }
+    applyBulkStatus(e);
+  }
+  async function applyBulkStatus(e) {
+    G(true);
+    setBulkError(null);
+    try {
+      const t = await fetch("/api/payments/bulk-update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: Array.from(B), status: e }),
+      });
+      if (!t.ok) {
+        const a = await t.json().catch(() => null);
+        setBulkError(typeof a?.error == "string" ? a.error : "Couldn't update the selected payments. Please try again.");
+        return;
       }
+      _(new Set());
+      await ez();
+    } catch {
+      setBulkError("Couldn't reach the server. Check your connection and try again.");
+    } finally {
+      G(false);
     }
   }
   function eC(e) {
     J("");
     et(null);
+    setPaidOn(new Date().toISOString().split("T")[0]);
     W({ mode: "single", id: e });
   }
   async function eM() {
@@ -265,7 +288,7 @@ export function PaymentsList() {
       et(null);
       try {
         let e;
-        const t = new Date().toISOString();
+        const t = paidOn;
         if (
           !(e =
             K.mode === "single" && K.id
@@ -371,6 +394,7 @@ export function PaymentsList() {
                 if (B.size !== 0) {
                   J("");
                   et(null);
+                  setPaidOn(new Date().toISOString().split("T")[0]);
                   W({ mode: "bulk" });
                 }
               }}
@@ -406,6 +430,7 @@ export function PaymentsList() {
           >
             <X className="w-4 h-4" />
           </Button>
+          {bulkError && <p className="w-full text-xs text-red-600 dark:text-red-400">{bulkError}</p>}
         </div>
       )}
       <div className="flex items-center gap-2 mb-3 flex-wrap">
@@ -440,7 +465,7 @@ export function PaymentsList() {
         <button
           onClick={function () {
             const e = [
-              ["Tenant", "Property", "Unit", "Amount", "Due Date", "Paid Date", "Status", "Method"],
+              ["Tenant", "Property", "Unit", "Amount", "Received", "Due Date", "Paid Date", "Status", "Method"],
             ];
             for (let t of ev) {
               e.push([
@@ -448,6 +473,7 @@ export function PaymentsList() {
                 t.lease.unit.property.name,
                 t.lease.unit.unitNumber,
                 String(Number(t.amount)),
+                String(receivedOf(t)),
                 formatDate(t.dueDate),
                 t.paidDate ? formatDate(t.paidDate) : "",
                 t.status,
@@ -642,6 +668,12 @@ export function PaymentsList() {
                         <p className="font-bold text-zinc-900 dark:text-zinc-100 text-sm">
                           {formatCurrency(Number(e.amount))}
                         </p>
+                        {e.status === "PARTIAL" && (
+                          <p className="text-xs text-muted-foreground">
+                            {formatCurrency(receivedOf(e))}
+                            {" received"}
+                          </p>
+                        )}
                         <StatusBadge status={e.status} />
                       </div>
                       <div className="flex-shrink-0 min-w-[120px] flex justify-end">
@@ -758,6 +790,12 @@ export function PaymentsList() {
                           <p className="font-bold text-zinc-900 dark:text-zinc-100 text-sm">
                             {formatCurrency(Number(e.amount))}
                           </p>
+                          {e.status === "PARTIAL" && (
+                            <p className="text-xs text-muted-foreground">
+                              {formatCurrency(receivedOf(e))}
+                              {" received"}
+                            </p>
+                          )}
                           <StatusBadge status={e.status} />
                         </div>
                         <div className="flex-shrink-0 min-w-[120px] flex items-center justify-end gap-1">
@@ -852,6 +890,10 @@ export function PaymentsList() {
                 <p className="text-xs text-muted-foreground">Applied to all selected payments.</p>
               )}
             </div>
+            <div className="space-y-1.5">
+              <Label>Date Paid</Label>
+              <Input type="date" value={paidOn} onChange={(e) => setPaidOn(e.target.value)} />
+            </div>
             {ee && (
               <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2">
                 {ee}
@@ -871,7 +913,7 @@ export function PaymentsList() {
             </Button>
             <Button
               onClick={eM}
-              disabled={Y || !_X}
+              disabled={Y || !_X || !paidOn}
               className="bg-emerald-600 hover:bg-emerald-700 text-white"
             >
               {Y ? (
@@ -886,6 +928,20 @@ export function PaymentsList() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <ConfirmDialog
+        open={!!bulkConfirm}
+        title="Remove money received?"
+        description={bulkConfirm?.message ?? ""}
+        confirmLabel={bulkConfirm?.status === "OVERDUE" ? "Mark Overdue" : "Mark Pending"}
+        onConfirm={() => {
+          const status = bulkConfirm?.status;
+          setBulkConfirm(null);
+          if (status) {
+            applyBulkStatus(status);
+          }
+        }}
+        onCancel={() => setBulkConfirm(null)}
+      />
     </div>
   );
 }

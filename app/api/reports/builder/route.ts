@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
+import { receivedOf } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 const d = z.object({
   entity: z.enum(["payments", "leases", "expenses", "maintenance", "tenants", "properties"]),
@@ -80,9 +81,7 @@ export async function POST(e) {
           }
           t[e].count++;
           t[e].total += Number(a.amount);
-          if (a.status === "PAID") {
-            t[e].paid += Number(a.amount);
-          }
+          t[e].paid += receivedOf(a);
         }
         f = ["Month", "Count", "Total Amount", "Paid Amount", "Outstanding"];
         g = Object.entries(t)

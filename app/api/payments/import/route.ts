@@ -1,74 +1,95 @@
-// Reconstructed from the production build (module 10699).
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { withErrorHandler } from "@/lib/api-handler";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";
-const d = ["PENDING", "PAID", "OVERDUE"];
-const p = ["BANK_TRANSFER", "CASH", "CARD"];
-export const POST = withErrorHandler(async (e) => {
+const importStatuses = ["PENDING", "PAID", "OVERDUE"];
+const importMethods = ["BANK_TRANSFER", "CASH", "CARD", "CHEQUE"];
+/**
+ * Imports payment rows (leaseId, amount, dueDate, status, optional method, notes,
+ * paidDate). PAID rows count as received in full on their paidDate, or on the due
+ * date when the file has none. Rows for a lease and due date that already has a
+ * bill are skipped. Returns the number imported and one message per rejected row.
+ */
+export const POST = withErrorHandler(async (request) => {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const t = await e.json();
-  if (!Array.isArray(t)) {
+  const rows = await request.json();
+  if (!Array.isArray(rows)) {
     return NextResponse.json({ error: "Body must be an array" }, { status: 400 });
   }
-  const a = await getActiveBrand();
-  const o = [...new Set(t.map((e) => e.leaseId).filter(Boolean))];
-  const u = await prisma.lease.findMany({
-    where: { id: { in: o }, ...(a ? { unit: { property: { brand: a } } } : {}) },
+  const brand = await getActiveBrand();
+  const leaseIds = [...new Set(rows.map((row) => row.leaseId).filter(Boolean))];
+  const leases = await prisma.lease.findMany({
+    where: { id: { in: leaseIds }, ...(brand ? { unit: { property: { brand: brand } } } : {}) },
     select: { id: true },
   });
-  const c = new Set(u.map((e) => e.id));
-  const h = [];
-  const m = [];
-  for (let e = 0; e < t.length; e++) {
-    const a = t[e];
-    const n = `Row ${e + 1}`;
-    if (!a.leaseId || typeof a.leaseId != "string" || a.leaseId.trim() === "") {
-      h.push(`${n}: leaseId is required`);
+  const knownLeaseIds = new Set(leases.map((lease) => lease.id));
+  const errors = [];
+  const valid = [];
+  for (let index = 0; index < rows.length; index++) {
+    const row = rows[index];
+    const label = `Row ${index + 1}`;
+    if (!row.leaseId || typeof row.leaseId != "string" || row.leaseId.trim() === "") {
+      errors.push(`${label}: leaseId is required`);
       continue;
     }
-    if (!c.has(a.leaseId.trim())) {
-      h.push(`${n}: lease "${a.leaseId}" not found`);
+    if (!knownLeaseIds.has(row.leaseId.trim())) {
+      errors.push(`${label}: lease "${row.leaseId}" not found`);
       continue;
     }
-    const r = Number(a.amount);
-    if (isNaN(r) || r <= 0) {
-      h.push(`${n}: amount must be a positive number`);
+    const amount = Number(row.amount);
+    if (isNaN(amount) || amount <= 0) {
+      errors.push(`${label}: amount must be a positive number`);
       continue;
     }
-    const i = new Date(a.dueDate);
-    if (isNaN(i.getTime())) {
-      h.push(`${n}: dueDate "${a.dueDate}" is not a valid date`);
+    const dueDate = new Date(row.dueDate);
+    if (isNaN(dueDate.getTime())) {
+      errors.push(`${label}: dueDate "${row.dueDate}" is not a valid date`);
       continue;
     }
-    if (!d.includes(a.status)) {
-      h.push(`${n}: status must be one of ${d.join(", ")}`);
+    if (!importStatuses.includes(row.status)) {
+      errors.push(`${label}: status must be one of ${importStatuses.join(", ")}`);
       continue;
     }
-    let s = null;
-    if (a.method && a.method.trim() !== "") {
-      if (!p.includes(a.method.trim())) {
-        h.push(`${n}: method must be one of ${p.join(", ")} or empty`);
+    let method = null;
+    if (row.method && row.method.trim() !== "") {
+      if (!importMethods.includes(row.method.trim())) {
+        errors.push(`${label}: method must be one of ${importMethods.join(", ")} or empty`);
         continue;
       }
-      s = a.method.trim();
+      method = row.method.trim();
     }
-    m.push({
-      leaseId: a.leaseId.trim(),
-      amount: r,
-      dueDate: i,
-      status: a.status,
-      method: s,
-      notes: a.notes && a.notes.trim() !== "" ? a.notes.trim() : null,
+    let paidDate = null;
+    if (row.status === "PAID") {
+      paidDate = row.paidDate ? new Date(row.paidDate) : dueDate;
+      if (isNaN(paidDate.getTime())) {
+        errors.push(`${label}: paidDate "${row.paidDate}" is not a valid date`);
+        continue;
+      }
+    }
+    valid.push({
+      leaseId: row.leaseId.trim(),
+      amount: amount,
+      amountPaid: row.status === "PAID" ? amount : 0,
+      dueDate: dueDate,
+      paidDate: paidDate,
+      status: row.status,
+      method: method,
+      notes: row.notes && row.notes.trim() !== "" ? row.notes.trim() : null,
     });
   }
-  let R = 0;
-  if (m.length > 0) {
-    R = (await prisma.payment.createMany({ data: m })).count;
+  let imported = 0;
+  if (valid.length > 0) {
+    imported = (await prisma.payment.createMany({ data: valid, skipDuplicates: true })).count;
   }
-  return NextResponse.json({ imported: R, errors: h });
+  if (imported < valid.length) {
+    const skipped = valid.length - imported;
+    errors.push(
+      `${skipped} row${skipped === 1 ? " was" : "s were"} skipped: that lease already has a bill on the same due date`,
+    );
+  }
+  return NextResponse.json({ imported: imported, errors: errors });
 });

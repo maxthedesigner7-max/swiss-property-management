@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ReceiptPreview } from "@/components/billing/ReceiptPreview";
 import { TopBar } from "@/components/layout/TopBar";
 import { getActiveBrand } from "@/lib/brand";
+import { NOT_PAID_MESSAGE } from "@/lib/pdf/receipt-data";
 import { prisma } from "@/lib/prisma";
 async function ReceiptsPage({ params }) {
   const { paymentId } = await params;
@@ -16,6 +17,14 @@ async function ReceiptsPage({ params }) {
   const j = await getActiveBrand();
   if (j && c.lease.unit.property.brand !== j) {
     notFound();
+  }
+  if (c.status !== "PAID") {
+    return (
+      <div className="flex flex-col h-full">
+        <TopBar title="Receipt" />
+        <p className="p-6 text-sm text-muted-foreground">{NOT_PAID_MESSAGE}</p>
+      </div>
+    );
   }
   const l = {
     id: c.id,

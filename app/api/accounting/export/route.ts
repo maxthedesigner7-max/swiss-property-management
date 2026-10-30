@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
+import { receivedBetweenWhere, receivedOf } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 function d(e) {
   if (e == null) {
@@ -45,7 +46,7 @@ export async function GET(e) {
   let $ = "";
   if (a === "quickbooks") {
     const e = await prisma.payment.findMany({
-      where: { status: "PAID", paidDate: { gte: m, lt: f }, ...N },
+      where: { ...receivedBetweenWhere(m, f), ...N },
       include: {
         lease: {
           include: {
@@ -77,8 +78,8 @@ export async function GET(e) {
       const e = format(new Date(t.paidDate), "MM/dd/yyyy");
       const a = `${t.lease.tenant.firstName} ${t.lease.tenant.lastName}`;
       const n = `Rent - Unit ${t.lease.unit.unitNumber}, ${t.lease.unit.property.name}`;
-      r.push(`TRNS	INVOICE	${e}	Accounts Receivable	${a}	${t.amount}	${n}`);
-      r.push(`SPL	INVOICE	${e}	Rental Income	${a}	-${t.amount}	${n}`);
+      r.push(`TRNS	INVOICE	${e}	Accounts Receivable	${a}	${receivedOf(t).toFixed(2)}	${n}`);
+      r.push(`SPL	INVOICE	${e}	Rental Income	${a}	-${receivedOf(t).toFixed(2)}	${n}`);
       r.push("ENDTRNS");
     }
     for (let e of t) {
@@ -108,7 +109,7 @@ export async function GET(e) {
   }
   if (a === "xero") {
     const e = await prisma.payment.findMany({
-      where: { status: "PAID", paidDate: { gte: m, lt: f }, ...N },
+      where: { ...receivedBetweenWhere(m, f), ...N },
       include: {
         lease: {
           include: {
@@ -138,7 +139,7 @@ export async function GET(e) {
       r.push(
         p(
           format(new Date(t.paidDate), "dd/MM/yyyy"),
-          Number(t.amount).toFixed(2),
+          receivedOf(t).toFixed(2),
           `${t.lease.tenant.firstName} ${t.lease.tenant.lastName}`,
           `Rent - Unit ${t.lease.unit.unitNumber}, ${t.lease.unit.property.name}`,
           t.receiptNumber ?? t.id.slice(0, 8),
@@ -184,8 +185,8 @@ export async function GET(e) {
   if (a === "pl") {
     const [e, t, a, n] = await Promise.all([
       prisma.payment.findMany({
-        where: { status: "PAID", paidDate: { gte: m, lt: f }, ...N },
-        select: { amount: true, paidDate: true },
+        where: { ...receivedBetweenWhere(m, f), ...N },
+        select: { amount: true, amountPaid: true, status: true, paidDate: true },
       }),
       prisma.expense.findMany({
         where: { date: { gte: m, lt: f }, ...g },
@@ -208,7 +209,7 @@ export async function GET(e) {
     const r = Array(12).fill(0);
     const o = Array(12).fill(0);
     for (let t of e) {
-      r[new Date(t.paidDate).getMonth()] += Math.round(100 * Number(t.amount));
+      r[new Date(t.paidDate).getMonth()] += Math.round(100 * receivedOf(t));
     }
     for (let e of t) {
       o[new Date(e.date).getMonth()] += Math.round(100 * Number(e.amount));
@@ -266,7 +267,7 @@ export async function GET(e) {
     $ = "journal-entries.csv";
   } else {
     const e = await prisma.payment.findMany({
-      where: { status: "PAID", paidDate: { gte: m, lt: f }, ...N },
+      where: { ...receivedBetweenWhere(m, f), ...N },
       include: { lease: { include: { tenant: true, unit: { include: { property: true } } } } },
       orderBy: { paidDate: "asc" },
     });
@@ -286,9 +287,9 @@ export async function GET(e) {
       n.push({
         date: t.paidDate,
         type: "INCOME",
-        description: `Rent - ${t.lease.tenant.firstName} ${t.lease.tenant.lastName}, Unit ${t.lease.unit.unitNumber}`,
+        description: `Rent - ${t.lease.tenant.firstName} ${t.lease.tenant.lastName}, Unit ${t.lease.unit.unitNumber}${t.status === "PARTIAL" ? " (part payment)" : ""}`,
         reference: t.receiptNumber ?? t.id,
-        amount: Number(t.amount),
+        amount: receivedOf(t),
       });
     }
     for (let e of t) {

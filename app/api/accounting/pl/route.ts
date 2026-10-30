@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { withErrorHandler } from "@/lib/api-handler";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
+import { receivedBetweenWhere, receivedOf } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 export const GET = withErrorHandler(async (e) => {
   if (!(await getServerSession(authOptions))) {
@@ -58,8 +59,8 @@ export const GET = withErrorHandler(async (e) => {
     : { bookingAccount: { unit: { property: { brand: c } } } };
   const [y, R, g, w] = await Promise.all([
     prisma.payment.findMany({
-      where: { status: "PAID", paidDate: { gte: u, lt: d }, ...m },
-      select: { amount: true, paidDate: true },
+      where: { ...receivedBetweenWhere(u, d), ...m },
+      select: { amount: true, amountPaid: true, status: true, paidDate: true },
     }),
     prisma.expense.findMany({
       where: { date: { gte: u, lt: d }, ...h },
@@ -87,7 +88,7 @@ export const GET = withErrorHandler(async (e) => {
   const x = Array(12).fill(0);
   for (let e of y) {
     const t = new Date(e.paidDate).getMonth();
-    v[t] += Math.round(100 * Number(e.amount));
+    v[t] += Math.round(100 * receivedOf(e));
   }
   for (let e of w) {
     const t = new Date(e.checkIn).getMonth();

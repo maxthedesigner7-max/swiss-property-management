@@ -1,41 +1,46 @@
 import type { Brand } from "@prisma/client";
 import { endOfMonth, startOfMonth } from "date-fns";
 import { bucketArrears } from "@/lib/arrears";
-import { outstandingOf } from "@/lib/payments";
+import {
+  arrearsWhere,
+  balanceOf,
+  isOverdue,
+  overdueCandidatesWhere,
+  receivedBetweenWhere,
+  receivedOf,
+  sumMoney,
+} from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 /** Everything the dashboard shows for one workspace, gathered in a single round of parallel queries. */
 export async function getDashboardStats(brand: Brand) {
   const now = new Date();
   const monthStart = startOfMonth(now);
   const monthEnd = endOfMonth(now);
-  const [propertyCount, unitsByStatus, activeLeases, collectedAggregate, overdueAggregate, overdueCount, openMaintenanceCount, recentPayments, maintenanceByCategory, monthlyRevenueRows, occupancyRows, unpaidPayments] = await Promise.all([
+  const moneyFields = { amount: true, amountPaid: true, status: true, dueDate: true } as const;
+  const [propertyCount, unitsByStatus, activeLeases, receivedThisMonth, overdueCandidates, openMaintenanceCount, recentPayments, maintenanceByCategory, monthlyRevenueRows, occupancyRows, unpaidPayments] = await Promise.all([
     prisma.property.count({ where: { brand: brand } }),
     prisma.unit.groupBy({ by: ["status"], _count: true, where: { property: { brand: brand } } }),
     prisma.lease.findMany({
       where: { status: "ACTIVE", unit: { property: { brand: brand } } },
       select: { rentAmount: true },
     }),
-    prisma.payment.aggregate({
+    prisma.payment.findMany({
       where: {
-        status: "PAID",
-        paidDate: { gte: monthStart, lte: monthEnd },
+        ...receivedBetweenWhere(monthStart, new Date(monthEnd.getTime() + 1)),
         lease: { unit: { property: { brand: brand } } },
       },
-      _sum: { amount: true },
+      select: moneyFields,
     }),
-    prisma.payment.aggregate({
-      where: { status: "OVERDUE", lease: { unit: { property: { brand: brand } } } },
-      _sum: { amount: true },
-    }),
-    prisma.payment.count({
-      where: { status: "OVERDUE", lease: { unit: { property: { brand: brand } } } },
+    prisma.payment.findMany({
+      where: { ...overdueCandidatesWhere(now), lease: { unit: { property: { brand: brand } } } },
+      select: moneyFields,
     }),
     prisma.maintenanceRequest.count({
       where: { status: { in: ["OPEN", "IN_PROGRESS"] }, unit: { property: { brand: brand } } },
     }),
     prisma.payment.findMany({
       where: {
-        status: { in: ["PAID", "OVERDUE", "PENDING"] },
+        status: { in: ["PAID", "PARTIAL", "OVERDUE", "PENDING"] },
         lease: { unit: { property: { brand: brand } } },
       },
       include: { lease: { include: { tenant: true, unit: { include: { property: true } } } } },
@@ -50,7 +55,7 @@ export async function getDashboardStats(brand: Brand) {
     prisma.$queryRaw<{ month: string; collected: number; expected: number }[]>`
       SELECT
         TO_CHAR(DATE_TRUNC('month', p."dueDate"), 'Mon YY') as month,
-        COALESCE(SUM(CASE WHEN p.status = 'PAID' THEN p.amount ELSE 0 END), 0)::float as collected,
+        COALESCE(SUM(CASE WHEN p.status = 'PAID' THEN p.amount WHEN p.status = 'PARTIAL' THEN p."amountPaid" ELSE 0 END), 0)::float as collected,
         COALESCE(SUM(p.amount), 0)::float as expected
       FROM "Payment" p
       JOIN "Lease" l ON l.id = p."leaseId"
@@ -84,7 +89,7 @@ export async function getDashboardStats(brand: Brand) {
     `,
     prisma.payment.findMany({
       where: {
-        status: { in: ["OVERDUE", "PARTIAL"] },
+        ...arrearsWhere(now),
         lease: { unit: { property: { brand: brand } } },
       },
       include: {
@@ -103,7 +108,7 @@ export async function getDashboardStats(brand: Brand) {
   const expectedMonthlyRevenue = activeLeases.reduce((sum, lease) => sum + Number(lease.rentAmount), 0);
   const arrearsItems = unpaidPayments.map((payment) => ({
     paymentId: payment.id,
-    outstanding: outstandingOf(Number(payment.amount), Number(payment.amountPaid)),
+    outstanding: balanceOf(payment),
     dueDate: payment.dueDate,
     status: payment.status,
     leaseId: payment.leaseId,
@@ -113,7 +118,11 @@ export async function getDashboardStats(brand: Brand) {
     propertyName: payment.lease.unit.property.name,
     unitNumber: payment.lease.unit.unitNumber,
   }));
-  const arrears = bucketArrears(arrearsItems, now);
+  const arrears = bucketArrears(
+    arrearsItems.filter((item) => item.outstanding > 0),
+    now,
+  );
+  const overduePayments = overdueCandidates.filter((payment) => isOverdue(payment, now));
   return {
     totalProperties: propertyCount,
     totalUnits: totalUnits,
@@ -121,9 +130,9 @@ export async function getDashboardStats(brand: Brand) {
     vacantUnits: vacantUnits,
     occupancyRate: totalUnits > 0 ? Math.round((occupiedUnits / totalUnits) * 100) : 0,
     expectedMonthlyRevenue: expectedMonthlyRevenue,
-    collectedThisMonth: Number(collectedAggregate._sum.amount ?? 0),
-    overdueAmount: Number(overdueAggregate._sum.amount ?? 0),
-    overduePaymentsCount: overdueCount,
+    collectedThisMonth: sumMoney(receivedThisMonth.map(receivedOf)),
+    overdueAmount: sumMoney(overduePayments.map(balanceOf)),
+    overduePaymentsCount: overduePayments.length,
     openMaintenanceRequests: openMaintenanceCount,
     recentPayments: recentPayments,
     maintenanceByCategory: maintenanceByCategory,

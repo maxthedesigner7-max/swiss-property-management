@@ -100,6 +100,34 @@ export async function reconcileLeaseSchedule(
   }
   return { created: created, deleted: deleted, restamped: restamped };
 }
+/**
+ * The lease's next rent installments after the bill due on `after` (from the lease
+ * start when null), up to `until` (no limit when null) and the lease end, at most
+ * `maxRows`. Due dates are counted from the lease start in steps of its
+ * installment period, and each installment covers that many months of rent, so a
+ * quarterly lease keeps getting quarterly bills. An installment in the same month
+ * as `after` is skipped (that month is already billed).
+ */
+export function nextInstallments(lease: ScheduledLease, after: Date | null, until: Date | null, maxRows: number) {
+  const parsedInstallments = installmentsPerYearSchema.safeParse(lease.installmentsPerYear ?? 12);
+  const monthsPerInstallment = 12 / (parsedInstallments.success ? parsedInstallments.data : 12);
+  const installmentAmount = Number(lease.rentAmount) * monthsPerInstallment;
+  const startDate = new Date(lease.startDate);
+  const endDate = lease.endDate ? new Date(lease.endDate) : null;
+  const rows: { leaseId: string; amount: number; dueDate: Date; status: "PENDING" }[] = [];
+  // 600 months (50 years) is a safety cap on the loop.
+  for (let index = 0; index * monthsPerInstallment < 600 && rows.length < maxRows; index++) {
+    const dueDate = addMonthsUTC(startDate, index * monthsPerInstallment);
+    if ((until && dueDate > until) || (endDate && dueDate > endDate)) {
+      break;
+    }
+    if (after && (dueDate <= after || monthKey(dueDate) === monthKey(after))) {
+      continue;
+    }
+    rows.push({ leaseId: lease.id, amount: installmentAmount, dueDate, status: "PENDING" });
+  }
+  return rows;
+}
 /** Deletes the lease's unpaid PENDING installments due after `after`; returns how many. */
 export async function clearFuturePendingPayments(db: Db, leaseId: string, after: Date) {
   return (

@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
+import { balanceOf, isOverdue, receivedOf, sumMoney } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 const h = StyleSheet.create({
   page: { fontFamily: "Helvetica", fontSize: 10, padding: 40, color: "#1a1a1a" },
@@ -242,15 +243,15 @@ export async function GET(e) {
     include: { lease: { include: { tenant: true, unit: { include: { property: true } } } } },
   });
   const b = w.reduce((e, t) => e + Number(t.amount), 0);
-  const v = w.filter((e) => e.status === "PAID").reduce((e, t) => e + Number(t.amount), 0);
+  const v = sumMoney(w.map(receivedOf));
   const C = new Date();
   const T = w
-    .filter((e) => e.status === "OVERDUE" || (e.status === "PENDING" && e.dueDate < C))
+    .filter((e) => isOverdue(e, C))
     .map((e) => ({
       tenantName: `${e.lease.tenant.firstName} ${e.lease.tenant.lastName}`,
       unitNumber: e.lease.unit.unitNumber,
       propertyName: e.lease.unit.property.name,
-      amount: Number(e.amount),
+      amount: balanceOf(e),
       daysOverdue: Math.floor((C.getTime() - new Date(e.dueDate).getTime()) / 864e5),
     }))
     .sort((e, t) => t.daysOverdue - e.daysOverdue);

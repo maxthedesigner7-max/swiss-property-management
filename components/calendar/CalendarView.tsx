@@ -3,6 +3,7 @@
 import { CaretLeft, CaretRight } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { fetchAllPayments } from "@/lib/fetch-all-payments";
 import { formatCurrency } from "@/lib/utils";
 function i(e, t) {
   return (
@@ -52,12 +53,11 @@ export function CalendarView() {
     j(true);
     (async function () {
       try {
-        const [t, a] = await Promise.all([fetch("/api/payments"), fetch("/api/leases")]);
+        const [l, a] = await Promise.all([fetchAllPayments().catch(() => []), fetch("/api/leases")]);
         if (e) {
           return;
         }
-        const [r, n] = await Promise.all([t.ok ? t.json() : [], a.ok ? a.json() : []]);
-        const l = Array.isArray(r) ? r : (r?.data ?? []);
+        const n = a.ok ? await a.json() : [];
         const i = Array.isArray(n) ? n : (n?.data ?? []);
         if (e) {
           return;

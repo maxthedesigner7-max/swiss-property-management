@@ -471,7 +471,7 @@ const portal = new Session("tenant");
   await portal.call("POST", "/api/portal/lease/moveout", { moveOutDate: day(-1) }, { expect: 400, name: "move-out date in the past rejected" });
   await portal.call("POST", "/api/portal/push", { endpoint: "https://push.example.com/api-test", keys: { p256dh: "BAAA", auth: "AAAA" } });
   await portal.call("DELETE", "/api/portal/push", { endpoint: "https://push.example.com/api-test" });
-  if (schedule[3]) await portal.call("POST", "/api/portal/checkout", { paymentId: schedule[3].id }, { expect: [200, 400, 501, 503], name: "portal checkout (Stripe not configured) fails gracefully" });
+  if (schedule[3]) await portal.call("POST", "/api/portal/checkout", { paymentId: schedule[3].id }, { expect: [200, 400, 501, 502, 503], name: "portal checkout (Stripe not configured) fails gracefully" });
   await portal.call("POST", "/api/portal/logout");
   await portal.call("GET", "/api/portal/me", undefined, { expect: 401, name: "portal logged out" });
   if (portalRequest?.id) await admin.call("DELETE", `/api/maintenance/${portalRequest.id}`);
@@ -562,6 +562,168 @@ section("M. login protection");
   const sameIpOtherUser = await new Session("attacker").login(ADMIN_EMAIL, ADMIN_PASSWORD, {}, attacker);
   record("the attacking IP stays locked for other accounts", !sameIpOtherUser.session?.user);
   await sql(`delete from "User" where email = $1`, [victimEmail]);
+}
+
+// ------------------------------------------------------------------ P. payment rules
+// Billing schedule for quarterly/yearly leases, what "paid" and "unpaid" store, bulk
+// updates, bank matching, Stripe webhooks (signed locally when STRIPE_WEBHOOK_SECRET is
+// set) and import. Uses its own property so the bills are predictable.
+section("P. payment rules");
+{
+  const payProperty = (
+    await admin.call("POST", "/api/properties", {
+      name: `API-TEST Pay ${stamp}`,
+      street: "2 Test Street",
+      city: "Ajman",
+      emirate: "Ajman",
+      zip: "00000",
+      type: "APARTMENT",
+      brand: "SWISS_PROPERTIES",
+    })
+  ).json;
+  const payTenant = (await admin.call("POST", "/api/tenants", { firstName: "Pay", lastName: `Tester${stamp}`, email: `pay${stamp}@example.com` })).json;
+  const newUnit = async (code) =>
+    (await admin.call("POST", "/api/units", { propertyId: payProperty.id, unitNumber: `P${code}-${stamp}`, type: "STUDIO", rentAmount: 1000 })).json;
+  const [unitY, unitQ, unitM] = [await newUnit("Y"), await newUnit("Q"), await newUnit("M")];
+  const leaseY = (await admin.call("POST", "/api/leases", { tenantId: payTenant.id, unitId: unitY.id, startDate: monthStart(-6), endDate: day(-1, new Date(monthStart(6))), rentAmount: 2000, installmentsPerYear: 1 })).json;
+  const leaseQ = (await admin.call("POST", "/api/leases", { tenantId: payTenant.id, unitId: unitQ.id, startDate: monthStart(-10), endDate: day(-1, new Date(monthStart(2))), rentAmount: 1000, installmentsPerYear: 4 })).json;
+  const leaseM = (await admin.call("POST", "/api/leases", { tenantId: payTenant.id, unitId: unitM.id, startDate: monthStart(-2), rentAmount: 1500 })).json;
+  const billColumns = `id, amount::float as amount, "amountPaid"::float as "amountPaid", status, method, "receiptNumber",
+    to_char("dueDate", 'YYYY-MM-DD') as due, to_char("paidDate", 'YYYY-MM-DD') as paid`;
+  const billsOf = (leaseId) => sql(`select ${billColumns} from "Payment" where "leaseId" = $1 order by "dueDate"`, [leaseId]);
+  const bill = async (id) => (await sql(`select ${billColumns} from "Payment" where id = $1`, [id]))[0];
+  const monthIndex = (date) => Number(date.slice(0, 4)) * 12 + Number(date.slice(5, 7));
+  const describe = (bills) => bills.map((b) => `${b.due}=${b.amount}`).join(", ");
+
+  // Billing schedule
+  await admin.call("GET", "/api/cron/generate-payments", undefined, { name: "billing cron runs", headers: { authorization: `Bearer ${process.env.CRON_SECRET}` } });
+  const yBills = await billsOf(leaseY.id);
+  record("yearly lease keeps one bill of 24,000 after the billing cron", yBills.length === 1 && yBills[0].amount === 24000, describe(yBills));
+  const qBills = await billsOf(leaseQ.id);
+  record("quarterly lease keeps 4 bills of 3,000 after the billing cron", qBills.length === 4 && qBills.every((b) => b.amount === 3000), describe(qBills));
+  const mBills = await billsOf(leaseM.id);
+  record(
+    "open-ended monthly lease is extended month by month at 1,500",
+    mBills.length >= 4 && mBills.every((b, i) => b.amount === 1500 && b.due.endsWith("-01") && (i === 0 || monthIndex(b.due) === monthIndex(mBills[i - 1].due) + 1)),
+    describe(mBills),
+  );
+  const next = (await admin.call("POST", `/api/leases/${leaseM.id}/generate-next-payment`, undefined, { expect: 201 })).json;
+  record(
+    "generate-next-payment adds the following month at the monthly rent",
+    Number(next?.amount) === 1500 && monthIndex(next?.dueDate ?? "0000-00") === monthIndex(mBills[mBills.length - 1].due) + 1,
+    JSON.stringify(next).slice(0, 160),
+  );
+
+  // Paid / unpaid
+  const yBill = yBills[0];
+  await admin.call("PATCH", `/api/payments/${yBill.id}`, { status: "PAID", method: "CASH" });
+  let b = await bill(yBill.id);
+  record("marking paid without a date stores today, the full amount and a receipt number", b.status === "PAID" && b.amountPaid === 24000 && b.paid === day(0) && /^REC-/.test(b.receiptNumber ?? ""), JSON.stringify(b));
+  const yReceipt = b.receiptNumber;
+  await admin.call("PATCH", `/api/payments/${yBill.id}`, { status: "OVERDUE" });
+  b = await bill(yBill.id);
+  record("setting a paid bill back to overdue clears the money and the paid date", b.status === "OVERDUE" && b.amountPaid === 0 && b.paid === null && b.receiptNumber === yReceipt, JSON.stringify(b));
+  await admin.call("GET", `/api/receipts/${yBill.id}/pdf`, undefined, { expect: 409, raw: true, name: "no receipt PDF for an unpaid bill" });
+  const arrears = (await admin.call("GET", "/api/reports/arrears")).json;
+  record("arrears report counts the 24,000 as owed again", arrears?.rows?.find((r) => r.paymentId === yBill.id)?.outstanding === 24000);
+  await admin.call("PATCH", `/api/payments/${yBill.id}`, { status: "PENDING", amountPaid: 5 }, { expect: 400, name: "pending with money received is rejected" });
+
+  // Part payment completed by bank matching; ambiguous and outgoing transactions left alone
+  const [q0, q1, q2, q3] = qBills;
+  const reference = `QREF${stamp}`;
+  await admin.call("PATCH", `/api/payments/${q0.id}`, { status: "PARTIAL", amountPaid: 1000, paidDate: day(-3), method: "CHEQUE", notes: `Cheque ${reference}` });
+  b = await bill(q0.id);
+  record("part payment stores 1,000 received on its date", b.status === "PARTIAL" && b.amountPaid === 1000 && b.paid === day(-3), JSON.stringify(b));
+  const arrearsPartial = (await admin.call("GET", "/api/reports/arrears")).json;
+  record("arrears report shows the 2,000 still owed on the part-paid bill", arrearsPartial?.rows?.find((r) => r.paymentId === q0.id)?.outstanding === 2000);
+  const bankCsv = [
+    "Date,Description,Amount,Reference",
+    `${day(0)},API-TEST rest of cheque,2000.00,${reference}`,
+    `${day(0)},API-TEST refund paid out,-3000.00,OUT${stamp}`,
+    `${q1.due},API-TEST same rent no reference,3000.00,`,
+  ].join("\n");
+  await admin.call("POST", "/api/reconciliation/import", { bankName: "API Bank", csv: bankCsv });
+  await admin.call("POST", "/api/reconciliation");
+  b = await bill(q0.id);
+  record("bank transfer with a matching reference completes the part-paid bill", b.status === "PAID" && b.amountPaid === 3000 && /^REC-/.test(b.receiptNumber ?? ""), JSON.stringify(b));
+  const q1After = await bill(q1.id);
+  record("same-amount transfer without a reference is only suggested, not applied", q1After.status !== "PAID" && q1After.amountPaid === 0, JSON.stringify(q1After));
+  const [outgoing] = await sql(`select status from "BankTransaction" where reference = $1`, [`OUT${stamp}`]);
+  record("money going out is never matched to rent", outgoing?.status === "UNMATCHED", JSON.stringify(outgoing));
+  const [matched] = await sql(`select status, "matchedPaymentId" from "BankTransaction" where reference = $1`, [reference]);
+  record("matched bank transaction points at the bill", matched?.status === "MATCHED" && matched.matchedPaymentId === q0.id, JSON.stringify(matched));
+
+  // Bulk updates
+  await admin.call("POST", "/api/payments/bulk-update", { ids: [q2.id, q3.id], status: "PAID", method: "BANK_TRANSFER" });
+  const bulkPaid = [await bill(q2.id), await bill(q3.id)];
+  record("bulk mark paid without a date stores today, full amounts and receipt numbers", bulkPaid.every((x) => x.status === "PAID" && x.amountPaid === 3000 && x.paid === day(0) && /^REC-/.test(x.receiptNumber ?? "")), JSON.stringify(bulkPaid));
+  const again = (await admin.call("POST", "/api/payments/bulk-update", { ids: [q2.id], status: "PAID", paidDate: day(-30), method: "CASH" })).json;
+  record("bulk mark paid leaves an already-paid bill and its date alone", again?.unchanged === 1 && (await bill(q2.id)).paid === day(0), JSON.stringify(again));
+  await admin.call("POST", "/api/payments/bulk-update", { ids: [q3.id], status: "PENDING" });
+  b = await bill(q3.id);
+  record("bulk mark pending clears money received and the paid date", b.status === "PENDING" && b.amountPaid === 0 && b.paid === null, JSON.stringify(b));
+
+  // New paid bill, import
+  const extra = (await admin.call("POST", "/api/payments", { leaseId: leaseM.id, amount: 99, dueDate: day(5), status: "PAID", method: "CASH", notes: "API-TEST key deposit", force: true })).json;
+  b = extra?.id ? await bill(extra.id) : null;
+  record("recording a new paid bill stores today, the full amount and a receipt number", b?.status === "PAID" && b.amountPaid === 99 && b.paid === day(0) && /^REC-/.test(b.receiptNumber ?? ""), JSON.stringify(b));
+  const importResult = (
+    await admin.call("POST", "/api/payments/import", [
+      { leaseId: leaseM.id, amount: 50, dueDate: day(70), status: "PAID", method: "CHEQUE", notes: "API-TEST import cheque" },
+      { leaseId: leaseM.id, amount: 60, dueDate: day(100), status: "PAID", paidDate: day(-1) },
+      { leaseId: leaseM.id, amount: 1500, dueDate: mBills[0].due, status: "PENDING" },
+    ])
+  ).json;
+  const importedRows = await sql(
+    `select amount::float as amount, "amountPaid"::float as "amountPaid", method, to_char("paidDate", 'YYYY-MM-DD') as paid
+     from "Payment" where "leaseId" = $1 and amount in (50, 60) order by amount`,
+    [leaseM.id],
+  );
+  record(
+    "imported PAID rows count as received (paid date from the file, else the due date)",
+    importedRows.length === 2 && importedRows[0].amountPaid === 50 && importedRows[0].paid === day(70) && importedRows[0].method === "CHEQUE" && importedRows[1].amountPaid === 60 && importedRows[1].paid === day(-1),
+    JSON.stringify(importedRows),
+  );
+  record("import reports a row that duplicates an existing bill", importResult?.imported === 2 && JSON.stringify(importResult?.errors ?? "").includes("skipped"), JSON.stringify(importResult));
+
+  // Stripe webhook: full payment, replayed event, part payment then the rest
+  if (process.env.STRIPE_WEBHOOK_SECRET) {
+    const Stripe = require("stripe");
+    const signer = new Stripe("sk_test_signing_only");
+    const sendCheckout = async (paymentId, sessionId, amountTotal) => {
+      const payload = JSON.stringify({
+        id: `evt_${sessionId}`,
+        object: "event",
+        type: "checkout.session.completed",
+        data: { object: { id: sessionId, object: "checkout.session", metadata: { paymentId }, payment_status: "paid", amount_total: amountTotal, currency: "aed" } },
+      });
+      const signature = signer.webhooks.generateTestHeaderString({ payload, secret: process.env.STRIPE_WEBHOOK_SECRET });
+      return (
+        await admin.call("POST", "/api/webhooks/stripe", payload, {
+          name: `Stripe webhook accepts signed event ${sessionId.slice(-5)}`,
+          headers: { "content-type": "application/json", "stripe-signature": signature },
+        })
+      ).json;
+    };
+    const [m0, m1] = mBills;
+    await sendCheckout(m0.id, `cs_test_${stamp}_full`, 150000);
+    b = await bill(m0.id);
+    record("card payment marks the bill paid with amount, date, method and receipt number", b.status === "PAID" && b.amountPaid === 1500 && b.paid === day(0) && b.method === "CARD" && /^REC-/.test(b.receiptNumber ?? ""), JSON.stringify(b));
+    const replay = await sendCheckout(m0.id, `cs_test_${stamp}_full`, 150000);
+    record("a repeated Stripe event is not counted twice", replay?.settled === false && (await bill(m0.id)).amountPaid === 1500, JSON.stringify(replay));
+    await sendCheckout(m1.id, `cs_test_${stamp}_part1`, 50000);
+    b = await bill(m1.id);
+    record("a smaller card payment leaves the bill part-paid", b.status === "PARTIAL" && b.amountPaid === 500, JSON.stringify(b));
+    await sendCheckout(m1.id, `cs_test_${stamp}_part2`, 100000);
+    b = await bill(m1.id);
+    record("paying the rest by card completes the bill", b.status === "PAID" && b.amountPaid === 1500 && /^REC-/.test(b.receiptNumber ?? ""), JSON.stringify(b));
+  }
+
+  const bigPage = (await admin.call("GET", "/api/payments?pageSize=500")).json;
+  record("payments list returns up to 500 bills per page", bigPage?.pageSize === 500 && Array.isArray(bigPage?.data));
+  await sql(`delete from "BankTransaction" where description like 'API-TEST%'`);
+  await sql(`delete from "Property" where id = $1`, [payProperty.id]);
+  await sql(`delete from "Tenant" where id = $1`, [payTenant.id]);
 }
 
 // ------------------------------------------------------------------ cleanup

@@ -1,12 +1,11 @@
-// Reconstructed from the production build (module 402060).
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { withErrorHandler } from "@/lib/api-handler";
 import { authOptions } from "@/lib/auth";
 import { leaseInActiveBrand } from "@/lib/brand";
-import { addMonthsUTC } from "@/lib/dates";
+import { nextInstallments } from "@/lib/payment-schedule";
 import { prisma } from "@/lib/prisma";
-export const POST = withErrorHandler(async (e, { params }) => {
+export const POST = withErrorHandler(async (request, { params }) => {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -14,23 +13,23 @@ export const POST = withErrorHandler(async (e, { params }) => {
   if (!(await leaseInActiveBrand(id))) {
     return NextResponse.json({ error: "Lease not found" }, { status: 404 });
   }
-  const l = await prisma.lease.findUnique({
+  const lease = await prisma.lease.findUnique({
     where: { id: id },
     include: { payments: { orderBy: { dueDate: "desc" }, take: 1 } },
   });
-  if (!l) {
+  if (!lease) {
     return NextResponse.json({ error: "Lease not found" }, { status: 404 });
   }
-  if (l.endDate) {
+  if (lease.endDate) {
     return NextResponse.json(
       { error: "Only open-ended leases can generate next payment" },
       { status: 400 },
     );
   }
-  const d = l.payments[0];
-  const c = d ? addMonthsUTC(new Date(d.dueDate), 1) : new Date(l.startDate);
-  const p = await prisma.payment.create({
-    data: { leaseId: id, amount: l.rentAmount, dueDate: c, status: "PENDING" },
-  });
-  return NextResponse.json(p, { status: 201 });
+  const [next] = nextInstallments(lease, lease.payments[0]?.dueDate ?? null, null, 1);
+  if (!next) {
+    return NextResponse.json({ error: "No further installment to generate" }, { status: 400 });
+  }
+  const payment = await prisma.payment.create({ data: next });
+  return NextResponse.json(payment, { status: 201 });
 });

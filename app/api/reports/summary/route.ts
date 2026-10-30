@@ -5,6 +5,7 @@ import { withErrorHandler } from "@/lib/api-handler";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { CacheKeys, cache } from "@/lib/cache";
+import { balanceOf, isOverdue, receivedOf, sumMoney } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 export const GET = withErrorHandler(async (e) => {
   if (!(await getServerSession(authOptions))) {
@@ -49,17 +50,17 @@ export const GET = withErrorHandler(async (e) => {
         include: { lease: { include: { tenant: true, unit: { include: { property: true } } } } },
       });
       const p = u.reduce((e, t) => e + Number(t.amount), 0);
-      const h = u.filter((e) => e.status === "PAID").reduce((e, t) => e + Number(t.amount), 0);
+      const h = sumMoney(u.map(receivedOf));
       const m = new Date();
       const f = u
-        .filter((e) => e.status === "OVERDUE" || (e.status === "PENDING" && e.dueDate < m))
+        .filter((e) => isOverdue(e, m))
         .map((e) => {
           const t = Math.floor((m.getTime() - new Date(e.dueDate).getTime()) / 864e5);
           return {
             tenantName: `${e.lease.tenant.firstName} ${e.lease.tenant.lastName}`,
             unitNumber: e.lease.unit.unitNumber,
             propertyName: e.lease.unit.property.name,
-            amount: Number(e.amount),
+            amount: balanceOf(e),
             daysOverdue: t,
           };
         })

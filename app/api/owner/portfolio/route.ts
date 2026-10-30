@@ -3,6 +3,7 @@ import { endOfMonth, startOfMonth } from "date-fns";
 import { NextResponse } from "next/server";
 import { withErrorHandler } from "@/lib/api-handler";
 import { getOwnerSession } from "@/lib/owner-auth";
+import { balanceOf, receivedOf, sumMoney } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 export const GET = withErrorHandler(async () => {
   const e = await getOwnerSession();
@@ -40,11 +41,16 @@ export const GET = withErrorHandler(async () => {
   }
   const r = t.properties.map((e) => e.propertyId);
   const l = new Date();
+  const thisMonthsBills = {
+    lease: { unit: { propertyId: { in: r } } },
+    dueDate: { gte: startOfMonth(l), lte: endOfMonth(l) },
+  };
+  const monthTotals = await prisma.payment.findMany({
+    where: thisMonthsBills,
+    select: { amount: true, amountPaid: true, status: true },
+  });
   const u = await prisma.payment.findMany({
-    where: {
-      lease: { unit: { propertyId: { in: r } } },
-      dueDate: { gte: startOfMonth(l), lte: endOfMonth(l) },
-    },
+    where: thisMonthsBills,
     include: {
       lease: {
         include: {
@@ -89,8 +95,8 @@ export const GET = withErrorHandler(async () => {
   const p = d.reduce((e, t) => e + t.monthlyExpenses, 0);
   const h = d.reduce((e, t) => e + t.totalUnits, 0);
   const m = d.reduce((e, t) => e + t.occupiedUnits, 0);
-  const f = u.filter((e) => e.status === "PAID").reduce((e, t) => e + Number(t.amount), 0);
-  const x = u.filter((e) => e.status !== "PAID").reduce((e, t) => e + Number(t.amount), 0);
+  const f = sumMoney(monthTotals.map(receivedOf));
+  const x = sumMoney(monthTotals.map(balanceOf));
   return NextResponse.json({
     owner: {
       id: t.id,

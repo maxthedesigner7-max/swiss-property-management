@@ -1,13 +1,14 @@
-// Reconstructed from the production build (module 85500).
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { logAudit } from "@/lib/audit";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { generateNotifications } from "@/lib/notifications";
-import { PaymentAmountError, reconcileAmountPaid } from "@/lib/payments";
+import { finishPaidPayment } from "@/lib/payment-recording";
+import { PaymentAmountError, resolvePaymentChange } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
-const f = z.object({
+const createSchema = z.object({
   leaseId: z.string(),
   amount: z.number().positive(),
   amountPaid: z.number().min(0).optional().nullable(),
@@ -18,80 +19,85 @@ const f = z.object({
   notes: z.string().optional().nullable(),
   force: z.boolean().optional(),
 });
-const y = z.enum(["PENDING", "PAID", "OVERDUE", "PARTIAL"]).optional();
-export async function GET(e) {
+const statusFilterSchema = z.enum(["PENDING", "PAID", "OVERDUE", "PARTIAL"]).optional();
+export async function GET(request) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const { searchParams } = new URL(e.url);
-  const r = y.safeParse(searchParams.get("status") ?? undefined);
-  if (!r.success) {
+  const { searchParams } = new URL(request.url);
+  const statusFilter = statusFilterSchema.safeParse(searchParams.get("status") ?? undefined);
+  if (!statusFilter.success) {
     return NextResponse.json({ error: "Invalid status filter" }, { status: 400 });
   }
-  const l = r.data;
-  const p = searchParams.get("leaseId");
-  const c = Math.max(1, parseInt(searchParams.get("page") ?? "1", 10));
-  const d = (c - 1) * 50;
-  const m = await getActiveBrand();
-  if (!m) {
-    return NextResponse.json({ data: [], total: 0, page: c, pageSize: 50 });
+  const status = statusFilter.data;
+  const leaseId = searchParams.get("leaseId");
+  const page = Math.max(1, parseInt(searchParams.get("page") ?? "1", 10) || 1);
+  const pageSize = Math.min(500, Math.max(1, parseInt(searchParams.get("pageSize") ?? "50", 10) || 50));
+  const skip = (page - 1) * pageSize;
+  const brand = await getActiveBrand();
+  if (!brand) {
+    return NextResponse.json({ data: [], total: 0, page: page, pageSize: pageSize });
   }
-  const f = {
-    lease: { unit: { property: { brand: m } } },
-    ...(l ? { status: l } : {}),
-    ...(p ? { leaseId: p } : {}),
+  const where = {
+    lease: { unit: { property: { brand: brand } } },
+    ...(status ? { status: status } : {}),
+    ...(leaseId ? { leaseId: leaseId } : {}),
   };
-  generateNotifications().catch(() => {});
-  const [h, g] = await Promise.all([
+  // Once per listing, not once per page.
+  if (page === 1) {
+    generateNotifications().catch(() => {});
+  }
+  const [payments, total] = await Promise.all([
     prisma.payment.findMany({
-      where: f,
+      where: where,
       include: { lease: { include: { tenant: true, unit: { include: { property: true } } } } },
       orderBy: { dueDate: "desc" },
-      skip: d,
-      take: 50,
+      skip: skip,
+      take: pageSize,
     }),
-    prisma.payment.count({ where: f }),
+    prisma.payment.count({ where: where }),
   ]);
-  return NextResponse.json({ data: h, total: g, page: c, pageSize: 50 });
+  return NextResponse.json({ data: payments, total: total, page: page, pageSize: pageSize });
 }
-export async function POST(e) {
-  let t;
-  let r;
-  if (!(await getServerSession(authOptions))) {
+export async function POST(request) {
+  let body;
+  let resolved;
+  const session = await getServerSession(authOptions);
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   try {
-    t = await e.json();
+    body = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
-  const o = f.safeParse(t);
-  if (!o.success) {
-    return NextResponse.json({ error: o.error.flatten() }, { status: 400 });
+  const parsed = createSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
-  const { dueDate, paidDate, force, ...m } = o.data;
-  const y = new Date(dueDate);
-  const h = await getActiveBrand();
-  const g = await prisma.lease.findUnique({
-    where: { id: m.leaseId },
+  const { dueDate: dueDateText, paidDate, force, ...fields } = parsed.data;
+  const dueDate = new Date(dueDateText);
+  const brand = await getActiveBrand();
+  const lease = await prisma.lease.findUnique({
+    where: { id: fields.leaseId },
     select: { unit: { select: { property: { select: { brand: true } } } } },
   });
-  if (!g || (h && g.unit.property.brand !== h)) {
+  if (!lease || (brand && lease.unit.property.brand !== brand)) {
     return NextResponse.json({ error: "Lease not found" }, { status: 404 });
   }
   if (!force) {
-    const e = new Date(Date.UTC(y.getUTCFullYear(), y.getUTCMonth(), 1));
-    const t = new Date(Date.UTC(y.getUTCFullYear(), y.getUTCMonth() + 1, 1));
+    const monthStart = new Date(Date.UTC(dueDate.getUTCFullYear(), dueDate.getUTCMonth(), 1));
+    const nextMonthStart = new Date(Date.UTC(dueDate.getUTCFullYear(), dueDate.getUTCMonth() + 1, 1));
     if (
       await prisma.payment.findFirst({
-        where: { leaseId: m.leaseId, dueDate: { gte: e, lt: t } },
+        where: { leaseId: fields.leaseId, dueDate: { gte: monthStart, lt: nextMonthStart } },
         select: { id: true },
       })
     ) {
-      const e = y.toLocaleString("en-AE", { month: "long", year: "numeric", timeZone: "UTC" });
+      const monthName = dueDate.toLocaleString("en-AE", { month: "long", year: "numeric", timeZone: "UTC" });
       return NextResponse.json(
         {
-          error: `A bill already exists for this lease in ${e}. Mark that bill as paid instead, or choose "Add anyway" to record a second one.`,
+          error: `A bill already exists for this lease in ${monthName}. Mark that bill as paid instead, or choose "Add anyway" to record a second one.`,
           code: "DUPLICATE_MONTH",
         },
         { status: 409 },
@@ -99,15 +105,24 @@ export async function POST(e) {
     }
   }
   try {
-    r = reconcileAmountPaid({ amount: m.amount, amountPaid: m.amountPaid, status: m.status });
-  } catch (e) {
-    if (e instanceof PaymentAmountError) {
-      return NextResponse.json({ error: e.message }, { status: 400 });
+    resolved = resolvePaymentChange(
+      { amount: fields.amount, amountPaid: 0, status: "PENDING", paidDate: null },
+      { amountPaid: fields.amountPaid, status: fields.status, paidDate: paidDate ? new Date(paidDate) : undefined },
+    );
+  } catch (error) {
+    if (error instanceof PaymentAmountError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
     }
-    throw e;
+    throw error;
   }
-  const C = await prisma.payment.create({
-    data: { ...m, amountPaid: r, dueDate: y, paidDate: paidDate ? new Date(paidDate) : null },
+  const created = await prisma.payment.create({
+    data: { ...fields, amountPaid: resolved.amountPaid, dueDate: dueDate, paidDate: resolved.paidDate },
   });
-  return NextResponse.json(C, { status: 201 });
+  if (created.status === "PAID") {
+    await logAudit("CREATE", "Payment", created.id, session.user.id, session.user.name, { status: "PAID" });
+    await finishPaidPayment(created.id);
+    const withReceipt = await prisma.payment.findUnique({ where: { id: created.id } });
+    return NextResponse.json(withReceipt ?? created, { status: 201 });
+  }
+  return NextResponse.json(created, { status: 201 });
 }

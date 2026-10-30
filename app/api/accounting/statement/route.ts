@@ -69,6 +69,7 @@ export async function GET(e) {
     payments: w.map((e) => ({
       id: e.id,
       amount: Number(e.amount),
+      amountPaid: Number(e.amountPaid),
       dueDate: e.dueDate.toISOString(),
       paidDate: e.paidDate?.toISOString() ?? null,
       status: e.status,

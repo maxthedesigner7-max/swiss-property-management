@@ -49,6 +49,7 @@ export interface BankTransactionLike {
 
 export interface PaymentLike {
   id: string;
+  /** What is still owed on the payment. */
   amount: number;
   dueDate: Date;
   note?: string | null;
@@ -63,10 +64,11 @@ export interface TransactionMatch {
 }
 
 /**
- * Suggests which bank transaction pays which payment. Amounts must match exactly;
- * confidence comes from a matching reference, or from how close the transaction
- * is to the due date. Each transaction and payment is used at most once, best
- * matches first.
+ * Suggests which incoming bank transaction pays which payment. The amount must
+ * equal what is still owed. Only a matching reference gives "high" confidence:
+ * many tenants pay the same rent, so amount and date alone can point at the wrong
+ * tenant and give at most "medium". Money going out is ignored. Each transaction
+ * and payment is used at most once, best matches first.
  */
 export function matchTransactions(
   transactions: BankTransactionLike[],
@@ -76,6 +78,9 @@ export function matchTransactions(
   const windowDays = options.windowDays ?? 10;
   const candidates: TransactionMatch[] = [];
   for (const transaction of transactions) {
+    if (!(transaction.amount > 0)) {
+      continue;
+    }
     for (const payment of payments) {
       let confidence: MatchConfidence;
       let reason: string;
@@ -91,17 +96,12 @@ export function matchTransactions(
         confidence = "high";
         reason = "amount and reference match";
       } else {
-        if (daysApart <= 3) {
-          confidence = "high";
-          reason = `amount matches, within ${daysApart}d of due date`;
+        if (daysApart <= windowDays) {
+          confidence = "medium";
+          reason = `amount matches, within ${daysApart}d of due date (no reference)`;
         } else {
-          if (daysApart <= windowDays) {
-            confidence = "medium";
-            reason = `amount matches, within ${daysApart}d of due date`;
-          } else {
-            confidence = "low";
-            reason = `amount matches but ${daysApart}d from due date`;
-          }
+          confidence = "low";
+          reason = `amount matches but ${daysApart}d from due date`;
         }
       }
       candidates.push({ transactionId: transaction.id, paymentId: payment.id, confidence, reason, daysApart });

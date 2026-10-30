@@ -1,19 +1,20 @@
-// Reconstructed from the production build (module 537769).
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { authOptions } from "@/lib/auth";
+import { recordMoneyReceived } from "@/lib/payment-recording";
+import { balanceOf } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 import { matchTransactions } from "@/lib/reconciliation";
-const c = ["UNMATCHED", "MATCHED", "RECONCILED", "IGNORED"];
-export async function GET(e) {
+const transactionStatuses = ["UNMATCHED", "MATCHED", "RECONCILED", "IGNORED"];
+export async function GET(request) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const { searchParams } = new URL(e.url);
-  const a = searchParams.get("status");
-  const [s, d] = await Promise.all([
+  const { searchParams } = new URL(request.url);
+  const status = searchParams.get("status");
+  const [transactions, statusCounts] = await Promise.all([
     prisma.bankTransaction.findMany({
-      where: a && c.includes(a) ? { status: a } : {},
+      where: status && transactionStatuses.includes(status) ? { status: status } : {},
       include: {
         matchedPayment: {
           select: {
@@ -29,67 +30,80 @@ export async function GET(e) {
     }),
     prisma.bankTransaction.groupBy({ by: ["status"], _count: true }),
   ]);
-  const l = Object.fromEntries(d.map((e) => [e.status, e._count]));
-  return NextResponse.json({ data: s, counts: l }, { headers: { "Cache-Control": "no-store" } });
+  const counts = Object.fromEntries(statusCounts.map((group) => [group.status, group._count]));
+  return NextResponse.json({ data: transactions, counts: counts }, { headers: { "Cache-Control": "no-store" } });
 }
-export async function POST(e) {
+/**
+ * Matches unmatched bank transactions to unpaid payments. High-confidence matches
+ * (amount and reference) are recorded as money received unless ?dryRun=1; the
+ * rest come back as suggestions.
+ */
+export async function POST(request) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const t = new URL(e.url).searchParams.get("dryRun") === "1";
-  const [a, d] = await Promise.all([
+  const dryRun = new URL(request.url).searchParams.get("dryRun") === "1";
+  const [transactions, unpaidPayments] = await Promise.all([
     prisma.bankTransaction.findMany({ where: { status: "UNMATCHED" } }),
     prisma.payment.findMany({
       where: { status: { in: ["PENDING", "OVERDUE", "PARTIAL"] } },
-      select: { id: true, amount: true, dueDate: true, notes: true, method: true },
+      select: { id: true, amount: true, amountPaid: true, status: true, dueDate: true, notes: true, method: true },
     }),
   ]);
-  const l = d.map((e) => ({
-    id: e.id,
-    amount: Number(e.amount),
-    dueDate: e.dueDate,
-    note: e.notes,
-  }));
-  const u = matchTransactions(
-    a.map((e) => ({ id: e.id, amount: Number(e.amount), date: e.date, reference: e.reference })),
-    l,
+  const result = matchTransactions(
+    transactions.map((transaction) => ({
+      id: transaction.id,
+      amount: Number(transaction.amount),
+      date: transaction.date,
+      reference: transaction.reference,
+    })),
+    unpaidPayments.map((payment) => ({
+      id: payment.id,
+      amount: balanceOf(payment),
+      dueDate: payment.dueDate,
+      note: payment.notes,
+    })),
   );
-  const c = new Map(a.map((e) => [e.id, e]));
-  const p = new Map(d.map((e) => [e.id, e]));
-  const h = u.matches.filter((e) => e.confidence === "high");
-  const m = u.matches.filter((e) => e.confidence !== "high");
-  let f = 0;
-  if (!t) {
-    for (let e of h) {
-      const t = c.get(e.transactionId);
-      const a = p.get(e.paymentId);
-      if (t && a) {
-        await prisma.$transaction([
-          prisma.bankTransaction.update({
-            where: { id: e.transactionId },
-            data: { status: "MATCHED", matchedPaymentId: e.paymentId },
+  const transactionsById = new Map(transactions.map((transaction) => [transaction.id, transaction]));
+  const paymentsById = new Map(unpaidPayments.map((payment) => [payment.id, payment]));
+  const highConfidence = result.matches.filter((match) => match.confidence === "high");
+  const suggestions = result.matches.filter((match) => match.confidence !== "high");
+  let applied = 0;
+  if (!dryRun) {
+    for (const match of highConfidence) {
+      const transaction = transactionsById.get(match.transactionId);
+      const payment = paymentsById.get(match.paymentId);
+      if (!transaction || !payment) {
+        continue;
+      }
+      const recorded = await recordMoneyReceived(
+        payment.id,
+        {
+          amount: Number(transaction.amount),
+          paidDate: transaction.date,
+          method: payment.method ?? "BANK_TRANSFER",
+          key: `bank:${transaction.id}`,
+          source: "Bank reconciliation",
+        },
+        (tx) =>
+          tx.bankTransaction.update({
+            where: { id: transaction.id },
+            data: { status: "MATCHED", matchedPaymentId: payment.id },
           }),
-          prisma.payment.update({
-            where: { id: e.paymentId },
-            data: {
-              status: "PAID",
-              paidDate: t.date,
-              ...(a.method ? {} : { method: "BANK_TRANSFER" }),
-            },
-          }),
-        ]);
-        f++;
+      );
+      if (recorded && !recorded.duplicate) {
+        applied++;
       }
     }
   }
   return NextResponse.json(
     {
-      dryRun: t,
-      appliedHighConfidence: t ? 0 : f,
-      highConfidenceMatches: h,
-      suggestions: m,
-      unmatchedTransactions: u.unmatchedTransactionIds.length,
-      unmatchedPayments: u.unmatchedPaymentIds.length,
+      dryRun: dryRun,
+      appliedHighConfidence: dryRun ? 0 : applied,
+      highConfidenceMatches: highConfidence,
+      suggestions: suggestions,
+      unmatchedTransactions: result.unmatchedTransactionIds.length,
+      unmatchedPayments: result.unmatchedPaymentIds.length,
     },
     { headers: { "Cache-Control": "no-store" } },
   );

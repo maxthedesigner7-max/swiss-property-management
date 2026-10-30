@@ -1,30 +1,35 @@
-// Reconstructed from the production build (module 868818).
-import { Prisma } from "@prisma/client";
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { logAudit } from "@/lib/audit";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
+import { PaymentAmountError, resolvePaymentChange } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 import { generateReceiptNumber } from "@/lib/receipt-number";
-const R = z.object({
+const bulkSchema = z.object({
   ids: z.array(z.string()).min(1).max(200),
   status: z.enum(["PENDING", "PAID", "OVERDUE", "PARTIAL"]),
   paidDate: z.string().optional().nullable(),
   method: z.enum(["BANK_TRANSFER", "CASH", "CARD", "CHEQUE"]).optional().nullable(),
 });
-export async function POST(e) {
-  const t = await getServerSession(authOptions);
-  if (!t) {
+/**
+ * Sets one status on many payments, each through the same rules as a single
+ * update (paid → full amount, paid date and receipt number; pending/overdue →
+ * nothing received). Payments already in that status are left as they are, so a
+ * paid payment keeps its paid date.
+ */
+export async function POST(request) {
+  const session = await getServerSession(authOptions);
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const a = await e.json();
-  const o = R.safeParse(a);
-  if (!o.success) {
-    return NextResponse.json({ error: o.error.flatten() }, { status: 400 });
+  const body = await request.json();
+  const parsed = bulkSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
-  const { ids, status, paidDate, method } = o.data;
+  const { ids, status, paidDate, method } = parsed.data;
   if (status === "PARTIAL") {
     return NextResponse.json(
       {
@@ -34,54 +39,77 @@ export async function POST(e) {
       { status: 400 },
     );
   }
-  const w = await getActiveBrand();
-  const f = { id: { in: ids }, ...(w ? { lease: { unit: { property: { brand: w } } } } : {}) };
-  let y = 0;
-  const A = [];
-  if (status === "PAID") {
-    for (let e of await prisma.payment.findMany({
-      where: { ...f, receiptNumber: null },
-      select: { id: true },
-    })) {
+  const brand = await getActiveBrand();
+  const payments = await prisma.payment.findMany({
+    where: { id: { in: ids }, ...(brand ? { lease: { unit: { property: { brand: brand } } } } : {}) },
+    select: { id: true, amount: true, amountPaid: true, status: true, paidDate: true },
+  });
+  const now = new Date();
+  let updated = 0;
+  let unchanged = 0;
+  let receiptsIssued = 0;
+  const skippedIds: string[] = [];
+  for (const payment of payments) {
+    if (payment.status === status) {
+      unchanged++;
+      continue;
+    }
+    let resolved;
+    try {
+      resolved = resolvePaymentChange(
+        {
+          amount: Number(payment.amount),
+          amountPaid: Number(payment.amountPaid),
+          status: payment.status,
+          paidDate: payment.paidDate,
+        },
+        { status: status, paidDate: paidDate ? new Date(paidDate) : undefined },
+        now,
+      );
+    } catch (error) {
+      if (!(error instanceof PaymentAmountError)) {
+        throw error;
+      }
+      skippedIds.push(payment.id);
+      continue;
+    }
+    if (status === "PAID") {
       try {
-        await generateReceiptNumber(e.id);
-        y++;
-      } catch (t) {
-        console.error("[payments/bulk-update] receipt number failed for", e.id, t);
-        A.push(e.id);
+        const hadNumber = await prisma.payment.count({ where: { id: payment.id, receiptNumber: { not: null } } });
+        await generateReceiptNumber(payment.id);
+        receiptsIssued += hadNumber ? 0 : 1;
+      } catch (error) {
+        console.error("[payments/bulk-update] receipt number failed for", payment.id, error);
+        skippedIds.push(payment.id);
+        continue;
       }
     }
-  }
-  const v = await prisma.payment.updateMany({
-    where: A.length ? { ...f, id: { in: ids.filter((e) => !A.includes(e)) } } : f,
-    data: {
-      status: status,
-      ...(paidDate ? { paidDate: new Date(paidDate) } : {}),
-      ...(method ? { method: method } : {}),
-    },
-  });
-  if (status === "PAID") {
-    const e = ids.filter((e) => !A.includes(e));
-    if (e.length) {
-      await prisma.$executeRaw`
-        UPDATE "Payment" SET "amountPaid" = "amount"
-        WHERE "id" IN (${Prisma.join(e)}) AND "status" = 'PAID'
-      `;
-    }
+    await prisma.payment.update({
+      where: { id: payment.id },
+      data: {
+        status: resolved.status,
+        amountPaid: resolved.amountPaid,
+        paidDate: resolved.paidDate,
+        ...(method ? { method: method } : {}),
+      },
+    });
+    updated++;
   }
   try {
-    await logAudit("BULK_UPDATE", "Payment", ids.join(","), t.user?.id, t.user?.name ?? undefined, {
-      count: v.count,
+    await logAudit("BULK_UPDATE", "Payment", ids.join(","), session.user?.id, session.user?.name ?? undefined, {
+      count: updated,
       status: status,
-      receiptsIssued: y,
-      skipped: A.length,
+      receiptsIssued: receiptsIssued,
+      unchanged: unchanged,
+      skipped: skippedIds.length,
     });
-  } catch (e) {
-    console.error("[audit] Failed to log Payment BULK_UPDATE:", e);
+  } catch (error) {
+    console.error("[audit] Failed to log Payment BULK_UPDATE:", error);
   }
   return NextResponse.json({
-    updated: v.count,
-    receiptsIssued: y,
-    ...(A.length ? { skipped: A.length, skippedIds: A } : {}),
+    updated: updated,
+    unchanged: unchanged,
+    receiptsIssued: receiptsIssued,
+    ...(skippedIds.length ? { skipped: skippedIds.length, skippedIds: skippedIds } : {}),
   });
 }

@@ -1,15 +1,14 @@
-// Reconstructed from the production build (module 716245).
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { logAudit } from "@/lib/audit";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
-import { sendPaymentReceivedEmail } from "@/lib/email";
-import { PaymentAmountError, reconcileAmountPaid } from "@/lib/payments";
+import { emailPaymentReceived, paymentWithTenant } from "@/lib/payment-recording";
+import { PaymentAmountError, resolvePaymentChange } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 import { generateReceiptNumber } from "@/lib/receipt-number";
-const w = z.object({
+const updateSchema = z.object({
   amount: z.number().positive().optional(),
   amountPaid: z.number().min(0).optional().nullable(),
   dueDate: z.string().optional(),
@@ -18,65 +17,88 @@ const w = z.object({
   method: z.enum(["BANK_TRANSFER", "CASH", "CARD", "CHEQUE"]).optional().nullable(),
   notes: z.string().optional().nullable(),
 });
-export async function GET(e, { params }) {
+export async function GET(request, { params }) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { id } = await params;
-  const o = await prisma.payment.findUnique({
+  const payment = await prisma.payment.findUnique({
     where: { id: id },
     include: {
       lease: { include: { tenant: true, unit: { include: { property: true } } } },
       documents: true,
     },
   });
-  if (!o) {
+  if (!payment) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
-  const u = await getActiveBrand();
-  return u && o.lease.unit.property.brand !== u
+  const brand = await getActiveBrand();
+  return brand && payment.lease.unit.property.brand !== brand
     ? NextResponse.json({ error: "Not found" }, { status: 404 })
-    : NextResponse.json(o);
+    : NextResponse.json(payment);
 }
-export async function PATCH(e, { params }) {
-  let a;
-  let o;
-  const m = await getServerSession(authOptions);
-  if (!m) {
+export async function PATCH(request, { params }) {
+  let body;
+  const session = await getServerSession(authOptions);
+  if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { id } = await params;
   try {
-    a = await e.json();
+    body = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
-  const f = w.safeParse(a);
-  if (!f.success) {
-    return NextResponse.json({ error: f.error.flatten() }, { status: 400 });
+  const parsed = updateSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
-  const { dueDate, paidDate, ...v } = f.data;
-  const g = await prisma.payment.findUnique({
+  const { dueDate, paidDate, ...fields } = parsed.data;
+  const current = await prisma.payment.findUnique({
     where: { id: id },
     select: {
       amount: true,
       amountPaid: true,
       status: true,
+      paidDate: true,
       lease: { select: { unit: { select: { property: { select: { brand: true } } } } } },
     },
   });
-  if (!g) {
+  if (!current) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
-  const E = await getActiveBrand();
-  if (E && g.lease.unit.property.brand !== E) {
+  const brand = await getActiveBrand();
+  if (brand && current.lease.unit.property.brand !== brand) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
-  if (f.data.status === "PAID") {
+  let resolved;
+  try {
+    resolved = resolvePaymentChange(
+      {
+        amount: Number(current.amount),
+        amountPaid: Number(current.amountPaid),
+        status: current.status,
+        paidDate: current.paidDate,
+      },
+      {
+        amount: fields.amount,
+        amountPaid: fields.amountPaid,
+        status: fields.status,
+        paidDate: paidDate === undefined ? undefined : paidDate ? new Date(paidDate) : null,
+      },
+    );
+  } catch (error) {
+    if (error instanceof PaymentAmountError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+    throw error;
+  }
+  // Also covers "Generate receipt" on a payment that was marked paid without a number.
+  if (resolved.status === "PAID") {
     try {
       await generateReceiptNumber(id);
-    } catch (e) {
-      console.error("[payments] Failed to generate receipt number:", e);
+    } catch (error) {
+      console.error("[payments] Failed to generate receipt number:", error);
       return NextResponse.json(
         {
           error:
@@ -86,65 +108,47 @@ export async function PATCH(e, { params }) {
       );
     }
   }
-  try {
-    o = reconcileAmountPaid({
-      amount: v.amount ?? Number(g.amount),
-      amountPaid: v.amountPaid ?? Number(g.amountPaid),
-      status: v.status ?? g.status,
-    });
-  } catch (e) {
-    if (e instanceof PaymentAmountError) {
-      return NextResponse.json({ error: e.message }, { status: 400 });
-    }
-    throw e;
-  }
-  const A = await prisma.payment.update({
+  const updated = await prisma.payment.update({
     where: { id: id },
     data: {
-      ...v,
-      amountPaid: o,
+      ...fields,
+      amountPaid: resolved.amountPaid,
+      paidDate: resolved.paidDate,
       ...(dueDate ? { dueDate: new Date(dueDate) } : {}),
-      ...(undefined !== paidDate ? { paidDate: paidDate ? new Date(paidDate) : null } : {}),
     },
-    include: { lease: { include: { tenant: true, unit: { include: { property: true } } } } },
+    include: paymentWithTenant,
   });
-  if (f.data.status === "PAID") {
-    try {
-      await logAudit("UPDATE", "Payment", id, m.user.id, m.user.name, { status: "PAID" });
-    } catch {}
+  const wasReceived = current.status === "PAID" || current.status === "PARTIAL";
+  const isReceived = resolved.status === "PAID" || resolved.status === "PARTIAL";
+  if (resolved.status === "PAID" && current.status !== "PAID") {
+    await logAudit("UPDATE", "Payment", id, session.user.id, session.user.name, { status: "PAID" });
+    await emailPaymentReceived(updated);
+  } else if (wasReceived && !isReceived) {
+    await logAudit("UPDATE", "Payment", id, session.user.id, session.user.name, {
+      status: resolved.status,
+      previousStatus: current.status,
+      previousAmountPaid: Number(current.amountPaid),
+      previousPaidDate: current.paidDate,
+    });
   }
-  if (f.data.status === "PAID" && A.lease.tenant.email) {
-    try {
-      const e = Number(A.amount).toLocaleString("en-AE", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      });
-      await sendPaymentReceivedEmail({
-        tenantEmail: A.lease.tenant.email,
-        tenantName: `${A.lease.tenant.firstName} ${A.lease.tenant.lastName}`,
-        amount: e,
-        unitNumber: A.lease.unit.unitNumber,
-        propertyName: A.lease.unit.property.name,
-        receiptNumber: A.receiptNumber,
-      });
-    } catch {}
-  }
-  return NextResponse.json(A);
+  return NextResponse.json(updated);
 }
-export async function DELETE(e, { params }) {
+export async function DELETE(request, { params }) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { id } = await params;
-  const o = await prisma.payment.findUnique({
+  const payment = await prisma.payment.findUnique({
     where: { id: id },
     select: { lease: { select: { unit: { select: { property: { select: { brand: true } } } } } } },
   });
-  if (!o) {
+  if (!payment) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
-  const u = await getActiveBrand();
-  return u && o.lease.unit.property.brand !== u
-    ? NextResponse.json({ error: "Not found" }, { status: 404 })
-    : (await prisma.payment.delete({ where: { id: id } }), NextResponse.json({ success: true }));
+  const brand = await getActiveBrand();
+  if (brand && payment.lease.unit.property.brand !== brand) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+  await prisma.payment.delete({ where: { id: id } });
+  return NextResponse.json({ success: true });
 }

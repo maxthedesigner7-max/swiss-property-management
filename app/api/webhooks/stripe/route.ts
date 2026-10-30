@@ -1,40 +1,54 @@
-// Reconstructed from the production build (module 817948).
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
-import { prisma } from "@/lib/prisma";
+import { recordMoneyReceived } from "@/lib/payment-recording";
 import { interpretCheckoutSession, isHandledEvent } from "@/lib/stripe-webhook";
-const d = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY) : null;
-export async function POST(e) {
-  let t;
-  const r = process.env.STRIPE_WEBHOOK_SECRET;
-  if (!d || !r) {
+const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY) : null;
+export async function POST(request) {
+  let event;
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+  if (!stripe || !webhookSecret) {
     return NextResponse.json({ error: "Webhook not configured" }, { status: 503 });
   }
-  const n = e.headers.get("stripe-signature");
-  if (!n) {
+  const signature = request.headers.get("stripe-signature");
+  if (!signature) {
     return NextResponse.json({ error: "Missing signature" }, { status: 400 });
   }
-  const i = await e.text();
+  const rawBody = await request.text();
   try {
-    t = d.webhooks.constructEvent(i, n, r);
-  } catch (e) {
+    event = stripe.webhooks.constructEvent(rawBody, signature, webhookSecret);
+  } catch (error) {
     return NextResponse.json(
-      { error: `Signature verification failed: ${e instanceof Error ? e.message : "unknown"}` },
+      { error: `Signature verification failed: ${error instanceof Error ? error.message : "unknown"}` },
       { status: 400 },
     );
   }
-  if (!isHandledEvent(t.type)) {
-    return NextResponse.json({ received: true, ignored: t.type });
+  if (!isHandledEvent(event.type)) {
+    return NextResponse.json({ received: true, ignored: event.type });
   }
-  const l = t.data.object;
-  const u = interpretCheckoutSession(l);
-  if (!u || !u.markPaid) {
+  const checkout = interpretCheckoutSession(event.data.object);
+  if (!checkout || !checkout.paid || checkout.amountReceived <= 0) {
     return NextResponse.json({ received: true, settled: false });
   }
-  const p = await prisma.payment.updateMany({
-    where: { id: u.paymentId, status: { not: "PAID" } },
-    data: { status: "PAID", paidDate: new Date(), method: "CARD" },
+  // Keyed by session, so Stripe's retries of the same event don't count the money twice.
+  const recorded = await recordMoneyReceived(checkout.paymentId, {
+    amount: checkout.amountReceived,
+    paidDate: new Date(),
+    method: "CARD",
+    key: `stripe:${checkout.sessionId}`,
+    source: "Stripe",
   });
-  return NextResponse.json({ received: true, settled: p.count > 0, paymentId: u.paymentId });
+  if (!recorded) {
+    console.error("[stripe] Checkout session for unknown payment", checkout.paymentId, checkout.sessionId);
+    return NextResponse.json({ received: true, settled: false, error: "Payment not found" });
+  }
+  if (recorded.excess > 0) {
+    console.warn("[stripe] Received more than was owed", checkout.paymentId, recorded.excess);
+  }
+  return NextResponse.json({
+    received: true,
+    settled: !recorded.duplicate,
+    status: recorded.status,
+    paymentId: checkout.paymentId,
+  });
 }
 export const dynamic = "force-dynamic";

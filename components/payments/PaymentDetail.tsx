@@ -34,6 +34,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { balanceOf, receivedOf } from "@/lib/payments";
 import { formatCurrency, formatDate } from "@/lib/utils";
 export function PaymentDetail({ id }) {
   const E = useRouter();
@@ -54,13 +55,20 @@ export function PaymentDetail({ id }) {
   const [Q, Y] = useState("");
   const [ee, ea] = useState("");
   const [et, el] = useState(false);
-  const [en, er] = useState({ open: false, message: "", onConfirm: () => {} });
+  const [en, er] = useState({ open: false, message: "", onConfirm: () => {}, confirmLabel: "Delete" });
   const [es, ei] = useState(false);
   const [ec, ed] = useState("");
   const [eo, em] = useState(false);
   const [eu, eh] = useState(null);
-  function ep(e, a) {
-    er({ open: true, message: e, onConfirm: a });
+  const [statusError, setStatusError] = useState(null);
+  const [partialOpen, setPartialOpen] = useState(false);
+  const [partialAmount, setPartialAmount] = useState("");
+  const [partialDate, setPartialDate] = useState("");
+  const [partialMethod, setPartialMethod] = useState("");
+  const [partialError, setPartialError] = useState(null);
+  const [partialSaving, setPartialSaving] = useState(false);
+  function ep(e, a, confirmLabel = "Delete") {
+    er({ open: true, message: e, onConfirm: a, confirmLabel: confirmLabel });
   }
   const ex = () => {
     B(true);
@@ -112,7 +120,7 @@ export function PaymentDetail({ id }) {
       });
       if (!a.ok) {
         const e = await a.json().catch(() => null);
-        throw Error((e?.error, "Failed to mark as paid"));
+        throw Error(typeof e?.error == "string" ? e.error : "Failed to mark as paid");
       }
       A(await a.json());
       V(false);
@@ -122,20 +130,74 @@ export function PaymentDetail({ id }) {
       F(false);
     }
   };
+  const changeStatus = async (a) => {
+    setStatusError(null);
+    try {
+      const t = await fetch(`/api/payments/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: a }),
+      });
+      const l = await t.json().catch(() => null);
+      if (!t.ok) {
+        setStatusError(typeof l?.error == "string" ? l.error : "Couldn't change the status.");
+        return;
+      }
+      A(l);
+    } catch {
+      setStatusError("Couldn't reach the server. Check your connection and try again.");
+    }
+  };
+  const openPartial = () => {
+    setPartialAmount(C?.status === "PARTIAL" ? String(Number(C.amountPaid)) : "");
+    setPartialDate(new Date().toISOString().split("T")[0]);
+    setPartialMethod(C?.method ?? "");
+    setPartialError(null);
+    setPartialOpen(true);
+  };
+  const savePartial = async () => {
+    const a = parseFloat(partialAmount);
+    if (isNaN(a) || a <= 0) {
+      return void setPartialError("Enter how much was received.");
+    }
+    if (!partialMethod) {
+      return void setPartialError("Please select a payment method.");
+    }
+    setPartialSaving(true);
+    setPartialError(null);
+    try {
+      const t = await fetch(`/api/payments/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "PARTIAL", amountPaid: a, paidDate: partialDate, method: partialMethod }),
+      });
+      const l = await t.json().catch(() => null);
+      if (!t.ok) {
+        throw Error(typeof l?.error == "string" ? l.error : "Failed to record the part payment");
+      }
+      A(l);
+      setPartialOpen(false);
+    } catch (e) {
+      setPartialError(e instanceof Error ? e.message : "Failed to record the part payment");
+    } finally {
+      setPartialSaving(false);
+    }
+  };
   const ev = async (a) => {
     if (a === "PAID") {
       eg();
+    } else if (a === "PARTIAL") {
+      openPartial();
     } else {
-      if (
-        (
-          await fetch(`/api/payments/${id}`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ status: a }),
-          })
-        ).ok
-      ) {
-        A((e) => (e ? { ...e, status: a } : e));
+      const t = C ? receivedOf(C) : 0;
+      if (t > 0) {
+        ep(
+          `This removes the ${formatCurrency(t)} recorded as received${C.paidDate ? ` on ${formatDate(C.paidDate)}` : ""}, so it will count as owed again.`,
+          () => changeStatus(a),
+          a === "OVERDUE" ? "Mark Overdue" : "Mark Pending",
+        );
+      } else {
+        await changeStatus(a);
       }
     }
   };
@@ -270,6 +332,14 @@ export function PaymentDetail({ id }) {
                     <span className="font-medium">{formatDate(C.paidDate)}</span>
                   </div>
                 )}
+                {C.status === "PARTIAL" && (
+                  <div>
+                    <span className="text-muted-foreground">{"Received: "}</span>
+                    <span className="font-medium">{formatCurrency(receivedOf(C))}</span>
+                    <span className="text-muted-foreground">{" · Balance: "}</span>
+                    <span className="font-medium">{formatCurrency(balanceOf(C))}</span>
+                  </div>
+                )}
                 {C.method && (
                   <div>
                     <span className="text-muted-foreground">{"Method: "}</span>
@@ -313,6 +383,9 @@ export function PaymentDetail({ id }) {
                   <SelectItem value="PARTIAL">Partial</SelectItem>
                 </SelectContent>
               </Select>
+              {statusError && (
+                <p className="w-36 text-xs text-red-600 dark:text-red-400">{statusError}</p>
+              )}
               {C.status === "PAID" &&
                 (C.receiptNumber ? (
                   <>
@@ -642,9 +715,76 @@ export function PaymentDetail({ id }) {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <Dialog open={partialOpen} onOpenChange={setPartialOpen}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Record Part Payment</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <p className="text-sm text-muted-foreground">
+              {"Total received so far on this "}
+              {formatCurrency(Number(C.amount))}
+              {" bill. Use Mark Paid once the full amount is in."}
+            </p>
+            <div className="space-y-1.5">
+              <Label>Amount Received (AED) *</Label>
+              <Input
+                type="number"
+                min={0.01}
+                step={0.01}
+                value={partialAmount}
+                onChange={(e) => setPartialAmount(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Date Received</Label>
+              <Input type="date" value={partialDate} onChange={(e) => setPartialDate(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
+              <Label>Payment Method *</Label>
+              <Select value={partialMethod} onValueChange={setPartialMethod}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Select method" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="BANK_TRANSFER">Bank Transfer</SelectItem>
+                  <SelectItem value="CASH">Cash</SelectItem>
+                  <SelectItem value="CARD">Card</SelectItem>
+                  <SelectItem value="CHEQUE">Cheque (PDC)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            {partialError && (
+              <p className="text-sm text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-md px-3 py-2">
+                {partialError}
+              </p>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setPartialOpen(false)} disabled={partialSaving}>
+              Cancel
+            </Button>
+            <Button
+              onClick={savePartial}
+              disabled={partialSaving || !partialAmount || !partialMethod || !partialDate}
+              className="bg-blue-600 hover:bg-blue-700 text-white"
+            >
+              {partialSaving ? (
+                <>
+                  <CircleNotch className="w-4 h-4 animate-spin" />
+                  {" Saving..."}
+                </>
+              ) : (
+                "Save"
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <ConfirmDialog
         open={en.open}
         description={en.message}
+        confirmLabel={en.confirmLabel}
         onConfirm={() => {
           er((e) => ({ ...e, open: false }));
           en.onConfirm();

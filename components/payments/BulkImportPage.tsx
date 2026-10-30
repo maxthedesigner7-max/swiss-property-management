@@ -4,8 +4,8 @@ import { ArrowLeft, DownloadSimple, FileText, UploadSimple } from "@phosphor-ico
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-const c = `leaseId,amount,dueDate,status,method,notes
-LEASE_ID_HERE,2800,2026-06-01,PENDING,BANK_TRANSFER,June rent
+const c = `leaseId,amount,dueDate,status,method,notes,paidDate
+LEASE_ID_HERE,2800,2026-06-01,PENDING,BANK_TRANSFER,June rent,
 `;
 export function BulkImportPage() {
   const e = useRef(null);
@@ -25,6 +25,7 @@ export function BulkImportPage() {
           status: e.status ?? "",
           method: e.method || undefined,
           notes: e.notes || undefined,
+          paidDate: e.paidDate || undefined,
         }));
         const t = await fetch("/api/payments/import", {
           method: "POST",
@@ -65,7 +66,8 @@ export function BulkImportPage() {
               </h2>
               <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-4">
                 Download the CSV template and fill in your payment data. Required columns: leaseId,
-                amount, dueDate, status. Optional: method, notes.
+                amount, dueDate, status. Optional: method, notes, paidDate (for PAID rows; the due date is
+                used when it is empty).
               </p>
               <Button
                 variant="outline"

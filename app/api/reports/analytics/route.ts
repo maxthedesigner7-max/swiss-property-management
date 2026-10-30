@@ -5,6 +5,7 @@ import { withErrorHandler } from "@/lib/api-handler";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { computePortfolioMetrics, computePropertyMetrics } from "@/lib/metrics";
+import { receivedOf } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 export const GET = withErrorHandler(async (e) => {
   if (!(await getServerSession(authOptions))) {
@@ -37,14 +38,23 @@ export const GET = withErrorHandler(async (e) => {
       },
     }),
     prisma.payment.findMany({
-      where: { status: "PAID", paidDate: { gte: a }, lease: { unit: { property: { brand: s } } } },
-      select: { amount: true, lease: { select: { unit: { select: { propertyId: true } } } } },
+      where: {
+        status: { in: ["PAID", "PARTIAL"] },
+        paidDate: { gte: a },
+        lease: { unit: { property: { brand: s } } },
+      },
+      select: {
+        amount: true,
+        amountPaid: true,
+        status: true,
+        lease: { select: { unit: { select: { propertyId: true } } } },
+      },
     }),
   ]);
   const p = new Map();
   for (let e of c) {
     const t = e.lease.unit.propertyId;
-    p.set(t, (p.get(t) ?? 0) + Math.round(100 * Number(e.amount)));
+    p.set(t, (p.get(t) ?? 0) + Math.round(100 * receivedOf(e)));
   }
   const h = [];
   const R = d.map((e) => {

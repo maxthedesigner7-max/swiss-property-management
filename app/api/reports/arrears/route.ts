@@ -6,7 +6,7 @@ import { withErrorHandler } from "@/lib/api-handler";
 import { BUCKET_LABELS, bucketArrears } from "@/lib/arrears";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
-import { outstandingOf } from "@/lib/payments";
+import { arrearsWhere, balanceOf } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 function m(e) {
   if (e == null) {
@@ -37,10 +37,11 @@ export const GET = withErrorHandler(async (e) => {
       return NextResponse.json({ error: "Property not found" }, { status: 404 });
     }
   }
+  const now = new Date();
   const m = (
     await prisma.payment.findMany({
       where: {
-        status: { in: ["OVERDUE", "PARTIAL"] },
+        ...arrearsWhere(now),
         lease: { unit: { property: n && n !== "all" ? { id: n } : { brand: p } } },
       },
       include: {
@@ -55,7 +56,7 @@ export const GET = withErrorHandler(async (e) => {
     })
   ).map((e) => ({
     paymentId: e.id,
-    outstanding: outstandingOf(Number(e.amount), Number(e.amountPaid)),
+    outstanding: balanceOf(e),
     dueDate: e.dueDate,
     status: e.status,
     leaseId: e.leaseId,
@@ -65,7 +66,10 @@ export const GET = withErrorHandler(async (e) => {
     propertyName: e.lease.unit.property.name,
     unitNumber: e.lease.unit.unitNumber,
   }));
-  const f = bucketArrears(m, new Date());
+  const f = bucketArrears(
+    m.filter((e) => e.outstanding > 0),
+    now,
+  );
   if (i === "csv") {
     const e = h(
       "Tenant",

@@ -7,6 +7,7 @@ import { withErrorHandler } from "@/lib/api-handler";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { MonthlyReportDocument } from "@/lib/pdf/MonthlyReportDocument";
+import { receivedBetweenWhere, receivedOf } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 export const GET = withErrorHandler(async (e) => {
   const t = await getServerSession(authOptions);
@@ -43,7 +44,7 @@ export const GET = withErrorHandler(async (e) => {
   const w = { brand: x, ...(m ? { propertyId: m } : {}) };
   const [b, R, T, j, E] = await Promise.all([
     prisma.payment.findMany({
-      where: { status: "PAID", paidDate: { gte: y, lt: f }, lease: { unit: { property: g } } },
+      where: { ...receivedBetweenWhere(y, f), lease: { unit: { property: g } } },
       include: { lease: { include: { tenant: true, unit: { include: { property: true } } } } },
       orderBy: { paidDate: "asc" },
     }),
@@ -77,15 +78,15 @@ export const GET = withErrorHandler(async (e) => {
   let I = 0;
   const A = [];
   for (let e of b) {
-    const t = Math.round(100 * Number(e.amount));
+    const t = Math.round(100 * receivedOf(e));
     S += t;
     const r = `${e.lease.tenant.firstName} ${e.lease.tenant.lastName}`;
     A.push({
       date: e.paidDate.toISOString(),
       type: "INCOME",
-      description: `Rent \xb7 ${e.lease.unit.property.name} \xb7 Unit ${e.lease.unit.unitNumber} \xb7 ${r}`,
+      description: `Rent \xb7 ${e.lease.unit.property.name} \xb7 Unit ${e.lease.unit.unitNumber} \xb7 ${r}${e.status === "PARTIAL" ? " (part payment)" : ""}`,
       reference: e.receiptNumber ?? "",
-      amount: Number(e.amount),
+      amount: receivedOf(e),
     });
   }
   for (let e of j) {
