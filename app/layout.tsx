@@ -11,7 +11,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className="h-full" suppressHydrationWarning={true}>
       <body className={`${inter.className} h-full bg-gray-50 antialiased`}>
-        <NextTopLoader color="#F59E0B" showSpinner={false} height={2} shadow={false} />
+        <NextTopLoader color="#3b82f6" showSpinner={false} height={2} shadow={false} />
         <ThemeProvider attribute="class" defaultTheme="light" disableTransitionOnChange={true}>
           <Providers>{children}</Providers>
         </ThemeProvider>

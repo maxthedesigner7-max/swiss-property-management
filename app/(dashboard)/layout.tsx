@@ -16,7 +16,7 @@ async function RootLayout({ children }) {
         <div className="flex flex-1 overflow-hidden">
           <Sidebar />
           <div className="flex-1 flex flex-col overflow-hidden">
-            <main className="flex-1 overflow-auto bg-white dark:bg-zinc-950">{children}</main>
+            <main className="dash-root flex-1 overflow-auto">{children}</main>
             <Footer />
           </div>
         </div>

@@ -32,5 +32,10 @@ const STATUS_STYLES: Record<string, { label: string; variant: BadgeProps["varian
 };
 export function StatusBadge({ status }: { status: string }) {
   const style = STATUS_STYLES[status] ?? { label: status, variant: "default" };
-  return <Badge variant={style.variant}>{style.label}</Badge>;
+  return (
+    <Badge variant={style.variant}>
+      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current opacity-70" />
+      {style.label}
+    </Badge>
+  );
 }

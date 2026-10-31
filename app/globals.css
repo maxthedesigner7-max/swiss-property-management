@@ -32,8 +32,8 @@
     --card-foreground: 20 14.3% 4.1%;
     --popover: 0 0% 100%;
     --popover-foreground: 20 14.3% 4.1%;
-    --primary: 37.7 92.1% 50.2%;
-    --primary-foreground: 26 83.3% 14.1%;
+    --primary: 221.2 83.2% 53.3%;
+    --primary-foreground: 210 40% 98%;
     --secondary: 60 4.8% 95.9%;
     --secondary-foreground: 24 9.8% 10%;
     --muted: 60 4.8% 95.9%;
@@ -44,8 +44,8 @@
     --destructive-foreground: 60 9.1% 97.8%;
     --border: 20 5.9% 90%;
     --input: 20 5.9% 90%;
-    --ring: 37.7 92.1% 50.2%;
-    --radius: 0.625rem;
+    --ring: 221.2 83.2% 53.3%;
+    --radius: 0.75rem;
     --sidebar-bg: 60 4.8% 97.3%;
     --sidebar-border: 20 5.9% 91%;
     --sidebar-active-bg: 37.7 92.1% 50.2%;
@@ -61,8 +61,8 @@
     --card-foreground: 60 6% 93%;
     --popover: 60 4% 11%;
     --popover-foreground: 60 6% 93%;
-    --primary: 37.7 92.1% 50.2%;
-    --primary-foreground: 26 83.3% 14.1%;
+    --primary: 217.2 91.2% 59.8%;
+    --primary-foreground: 222.2 47.4% 11.2%;
     --secondary: 60 3% 14%;
     --secondary-foreground: 60 6% 93%;
     --muted: 60 3% 14%;
@@ -73,7 +73,7 @@
     --destructive-foreground: 60 9% 98%;
     --border: 60 2% 16%;
     --input: 60 2% 16%;
-    --ring: 37.7 92.1% 50.2%;
+    --ring: 217.2 91.2% 59.8%;
     --sidebar-bg: 60 4% 9%;
     --sidebar-border: 60 2% 16%;
     --sidebar-active-bg: 37.7 92.1% 50.2%;
@@ -206,7 +206,7 @@ select:focus {
    Scoped to .dash-root so other pages keep their look until they are redesigned.
    Chart colours follow the dataviz method: slot-1 blue for the series, a neutral
    "ghost" for targets, and a validated one-hue red ramp for overdue age. */
-.dash-root {
+:root {
   --dash-canvas: #f4f6fa;
   --dash-card: #ffffff;
   --dash-card-border: rgb(15 23 42 / 0.07);
@@ -224,12 +224,8 @@ select:focus {
   --viz-age-2: #e94743;
   --viz-age-3: #cc272b;
   --viz-age-4: #ac0216;
-  background:
-    radial-gradient(900px 420px at 6% -12%, rgb(59 130 246 / 0.10), transparent 70%),
-    radial-gradient(760px 400px at 96% -10%, rgb(245 158 11 / 0.08), transparent 70%),
-    var(--dash-canvas);
 }
-.dark .dash-root {
+.dark {
   --dash-canvas: #09090b;
   --dash-card: #141417;
   --dash-card-border: rgb(255 255 255 / 0.07);
@@ -247,6 +243,17 @@ select:focus {
   --viz-age-2: #f14e49;
   --viz-age-3: #ff786f;
   --viz-age-4: #fea69d;
+}
+/* The canvas behind every staff page (set on <main>) and the dashboard. */
+.dash-root {
+  background:
+    radial-gradient(900px 420px at 6% -12%, rgb(59 130 246 / 0.10), transparent 70%),
+    radial-gradient(760px 400px at 96% -10%, rgb(245 158 11 / 0.08), transparent 70%),
+    var(--dash-canvas);
+  scrollbar-width: thin;
+  scrollbar-color: rgb(113 113 122 / 0.35) transparent;
+}
+.dark .dash-root {
   background:
     radial-gradient(900px 420px at 6% -12%, rgb(59 130 246 / 0.13), transparent 70%),
     radial-gradient(760px 400px at 96% -10%, rgb(245 158 11 / 0.06), transparent 70%),
@@ -417,5 +424,83 @@ select:focus {
     animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
+  }
+}
+
+/* ── App-wide look: every staff page shares the dashboard's surfaces ──────
+   These rules are unlayered, so they win over the Tailwind utilities written on
+   each page. They only touch colour, radius, shadow and focus, never sizes or
+   spacing, so page layouts stay exactly as they were. */
+
+/* Pages fade in on navigation (opacity only: a transform here would trap fixed-position modals). */
+.dash-root > * {
+  animation: dash-fade 0.35s ease-out backwards;
+}
+
+/* Hand-made cards: white, bordered, rounded boxes get the dashboard surface. */
+.dash-root :is(div, section, article, aside, form, li, ul, a, details):is(.rounded-xl, .rounded-2xl).border:is(.bg-white, .bg-card):not(.shadow-lg, .shadow-xl, .shadow-2xl),
+.dash-root :is(div, section, article):is(.rounded-lg).border:is(.bg-white, .bg-card):not(.shadow-lg, .shadow-xl, .shadow-2xl) {
+  background-color: var(--dash-card);
+  border-color: var(--dash-card-border);
+  box-shadow: var(--dash-card-shadow);
+  transition: box-shadow 0.3s, border-color 0.3s, transform 0.3s;
+}
+.dash-root :is(div, section, article, aside, form, li, ul, a, details):is(.rounded-xl, .rounded-2xl).border:is(.bg-white, .bg-card):not(.shadow-lg, .shadow-xl, .shadow-2xl) {
+  border-radius: 1rem;
+}
+/* Cards that already react to hover get the dashboard's hover: a blue edge and a deeper shadow. */
+.dash-root :is(div, section, article, li, a):is(.rounded-lg, .rounded-xl, .rounded-2xl).border:is(.bg-white, .bg-card)[class*="hover:"]:hover {
+  border-color: rgb(59 130 246 / 0.3);
+  box-shadow: var(--dash-card-shadow-hover);
+}
+/* Beat the legacy ".dark .bg-white { … !important }" override further up. */
+.dark .dash-root :is(div, section, article, aside, form, li, ul, a, details):is(.rounded-lg, .rounded-xl, .rounded-2xl).border:is(.bg-white, .bg-card) {
+  background-color: var(--dash-card) !important;
+}
+
+/* Bordered form fields: softer corners and the blue focus glow. */
+.dash-root :is(input, select, textarea).border:not([type="checkbox"], [type="radio"], [type="range"], .rounded-full) {
+  border-radius: 0.75rem;
+}
+.dash-root :is(input, select, textarea).border:focus {
+  outline: none;
+  border-color: rgb(59 130 246 / 0.7);
+  box-shadow: 0 0 0 4px rgb(59 130 246 / 0.14);
+}
+:is(input[type="checkbox"], input[type="radio"], input[type="range"]) {
+  accent-color: #2563eb;
+}
+::selection {
+  background: rgb(59 130 246 / 0.2);
+}
+
+/* Dialogs, dropdowns and their backdrops (Radix sets data-state). */
+.dash-overlay[data-state="open"] {
+  animation: dash-fade 0.2s ease-out;
+}
+.dash-dialog[data-state="open"] {
+  animation: dash-dialog-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.dash-pop[data-state="open"] {
+  animation: dash-pop-in 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes dash-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* "scale" (not "transform") so it composes with the centring translate. */
+@keyframes dash-dialog-in {
+  from { opacity: 0; scale: 0.96; }
+  to { opacity: 1; scale: 1; }
+}
+@keyframes dash-pop-in {
+  from { opacity: 0; scale: 0.97; }
+  to { opacity: 1; scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dash-overlay,
+  .dash-dialog,
+  .dash-pop {
+    animation: none !important;
   }
 }

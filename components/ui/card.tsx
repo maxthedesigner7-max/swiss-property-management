@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 export const Card = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("rounded-lg border bg-card text-card-foreground shadow-sm hover-card", className)}
+    className={cn("rounded-2xl border border-[var(--dash-card-border)] bg-[var(--dash-card)] text-card-foreground shadow-[var(--dash-card-shadow)]", className)}
     {...props}
   />
 ));

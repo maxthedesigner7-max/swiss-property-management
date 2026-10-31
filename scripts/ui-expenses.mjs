@@ -111,6 +111,8 @@ await page.setViewportSize({ width: 1440, height: 900 });
 await row.getByRole("button", { name: "Delete expense" }).click();
 await page.getByRole("button", { name: "Delete", exact: true }).click();
 await settle();
+// The row leaves the list once the DELETE response arrives; wait for that rather than racing it.
+await row.waitFor({ state: "detached", timeout: 5000 }).catch(() => {});
 const left = (await db.query(`select count(*)::int as n from "Expense" where "propertyId" = $1`, [property.id])).rows[0].n;
 record("delete removes the expense", left === 0 && (await row.count()) === 0, `${left} left`);
 
