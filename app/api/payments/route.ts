@@ -99,7 +99,7 @@ export const POST = withErrorHandler(async function POST(request) {
     return NextResponse.json({ error: "Lease not found" }, { status: 404 });
   }
   // The amount entered is the total the tenant owes; on a VAT-able bill it includes VAT.
-  const vat = vatInTotal(fields.amount, dueDate, lease, await getCompany());
+  const vat = vatInTotal(fields.amount, dueDate, { ...lease, brand: lease.unit.property.brand }, await getCompany());
   if (!force) {
     const monthStart = new Date(Date.UTC(dueDate.getUTCFullYear(), dueDate.getUTCMonth(), 1));
     const nextMonthStart = new Date(Date.UTC(dueDate.getUTCFullYear(), dueDate.getUTCMonth() + 1, 1));

@@ -263,7 +263,8 @@ export function CompanySettingsPanel() {
           <div className="flex-1">
             <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">VAT registration</h3>
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              From the FTA registration certificate (EmaraTax). Standard rate {Math.round(form.vatStandardRate * 100)}%.
+              From the FTA registration certificate (EmaraTax). Standard rate {Math.round(form.vatStandardRate * 100)}%. The TRN
+              covers Swiss Properties only — Swiss Homes bills never carry VAT.
             </p>
           </div>
         </div>

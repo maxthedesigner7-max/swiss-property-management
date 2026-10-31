@@ -3,7 +3,7 @@ import { addMonthsUTC } from "@/lib/dates";
 import { getCompany } from "@/lib/company";
 import { prisma } from "@/lib/prisma";
 import { generateReceiptNumber } from "@/lib/receipt-number";
-import { uaeYearMonth } from "@/lib/vat";
+import { VAT_BRAND, uaeYearMonth } from "@/lib/vat";
 
 /*
  * Tax invoices and tax credit notes (UAE VAT).
@@ -63,6 +63,9 @@ export async function ensureTaxInvoice(paymentId: string, now = new Date()) {
     if (payment.vatTreatment !== "STANDARD" && payment.vatTreatment !== "ZERO_RATED") {
       return null;
     }
+    if (payment.lease.unit.property.brand !== VAT_BRAND) {
+      return null; // only Swiss Properties is VAT registered
+    }
     const received = Number(payment.amountPaid) > 0 || payment.status === "PAID";
     if (payment.dueDate > now && !received) {
       return null;
@@ -119,6 +122,7 @@ export async function issueDueTaxInvoices(now = new Date()) {
     where: {
       vatTreatment: { in: ["STANDARD", "ZERO_RATED"] },
       taxInvoice: { is: null },
+      lease: { unit: { property: { brand: VAT_BRAND } } },
       OR: [{ dueDate: { lte: now } }, { status: { in: ["PAID", "PARTIAL"] } }],
     },
     select: { id: true },

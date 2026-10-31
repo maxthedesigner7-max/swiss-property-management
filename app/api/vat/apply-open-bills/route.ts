@@ -26,12 +26,13 @@ export const POST = withErrorHandler(async (request) => {
   const company = await getCompany();
   const leases = await prisma.lease.findMany({
     where: { status: "ACTIVE" },
-    select: { id: true, vatTreatment: true, vatRate: true },
+    select: { id: true, vatTreatment: true, vatRate: true, unit: { select: { property: { select: { brand: true } } } } },
   });
   let bills = 0;
   let leasesChanged = 0;
   let vatDelta = 0;
-  for (const lease of leases) {
+  for (const row of leases) {
+    const lease = { id: row.id, vatTreatment: row.vatTreatment, vatRate: row.vatRate, brand: row.unit.property.brand };
     const result = dryRun
       ? await restampLeaseBillsVat(prisma, lease, company, { dryRun: true })
       : await prisma.$transaction((tx) => restampLeaseBillsVat(tx, lease, company));

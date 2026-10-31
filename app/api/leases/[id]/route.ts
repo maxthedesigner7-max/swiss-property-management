@@ -5,7 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { getCompany } from "@/lib/company";
 import { clearFuturePendingPayments, reconcileLeaseSchedule } from "@/lib/payment-schedule";
-import { rateFor, restampLeaseBillsVat } from "@/lib/vat";
+import { VAT_BRAND, rateFor, restampLeaseBillsVat } from "@/lib/vat";
 import { prisma } from "@/lib/prisma";
 import { withErrorHandler } from "@/lib/api-handler";
 const updateLeaseSchema = z.object({
@@ -96,8 +96,10 @@ export const PATCH = withErrorHandler(async function PATCH(request, { params }) 
   const vatChanged = otherFields.vatTreatment !== undefined || otherFields.vatRate !== undefined;
   if (vatChanged) {
     const treatment =
-      otherFields.vatTreatment ??
-      (otherFields.vatRate !== undefined ? (otherFields.vatRate > 0 ? "STANDARD" : "EXEMPT") : existing.vatTreatment);
+      existing.unit.property.brand !== VAT_BRAND
+        ? "EXEMPT" // Swiss Homes is not VAT registered
+        : (otherFields.vatTreatment ??
+          (otherFields.vatRate !== undefined ? (otherFields.vatRate > 0 ? "STANDARD" : "EXEMPT") : existing.vatTreatment));
     otherFields.vatTreatment = treatment;
     otherFields.vatRate = rateFor(treatment, await getCompany(), otherFields.vatRate ?? existing.vatRate);
   }
@@ -142,7 +144,7 @@ export const PATCH = withErrorHandler(async function PATCH(request, { params }) 
     }
     if (vatChanged) {
       // Open bills (nothing received, no tax invoice yet) follow the new VAT treatment.
-      await restampLeaseBillsVat(tx, lease, await getCompany());
+      await restampLeaseBillsVat(tx, { ...lease, brand: existing.unit.property.brand }, await getCompany());
     }
     return lease;
   });

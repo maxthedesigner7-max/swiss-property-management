@@ -70,7 +70,7 @@ export function Footer() {
           </Link>
           <span className="w-px h-3 bg-zinc-200 dark:bg-zinc-800" />
           <a
-            href="mailto:support@swissproperties.net"
+            href="mailto:info@swissproperties.ae"
             className="flex items-center gap-1.5 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
           >
             <Envelope className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500" weight="duotone" />

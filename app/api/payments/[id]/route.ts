@@ -103,9 +103,10 @@ export const PATCH = withErrorHandler(async function PATCH(request, { params }) 
   if (!current.taxInvoice && (amountChanged || dueDateChanged)) {
     const company = await getCompany();
     const newDueDate = dueDate ? new Date(dueDate) : current.dueDate;
+    const leaseVat = { ...current.lease, brand: current.lease.unit.property.brand };
     const split = amountChanged
-      ? vatInTotal(fields.amount!, newDueDate, current.lease, company)
-      : vatOnNet(netOf(current), newDueDate, current.lease, company);
+      ? vatInTotal(fields.amount!, newDueDate, leaseVat, company)
+      : vatOnNet(netOf(current), newDueDate, leaseVat, company);
     vatFields = split;
     fields.amount = split.amount;
   }

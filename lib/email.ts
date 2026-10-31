@@ -9,7 +9,7 @@ function escapeHtml(value: string) {
     .replace(/'/g, "&#39;");
 }
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
-const FROM_ADDRESS = process.env.RESEND_FROM_EMAIL ?? "Swiss Properties <noreply@swissproperties.net>";
+const FROM_ADDRESS = process.env.RESEND_FROM_EMAIL ?? "Swiss Properties <noreply@swissproperties.ae>";
 /** Logs (with the address masked) that an email was not sent because Resend isn't configured. */
 function dropEmail(kind: string, recipient: string) {
   const at = recipient.lastIndexOf("@");

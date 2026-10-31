@@ -6,8 +6,8 @@ export const DEFAULT_COMPANY = {
   legalName: process.env.COMPANY_NAME ?? "Swiss Properties Management LLC",
   address: process.env.COMPANY_ADDRESS ?? "Al Ammar bin Yasir St, Al Rashidiya 1, Ajman, United Arab Emirates",
   phone: "+971 55 187 2442",
-  email: "info@swissproperties.net",
-  website: "www.swissproperties.net",
+  email: "info@swissproperties.ae",
+  website: "www.swissproperties.ae",
 };
 
 export type Company = Pick<

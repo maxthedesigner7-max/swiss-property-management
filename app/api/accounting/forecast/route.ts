@@ -7,6 +7,8 @@ import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { addMonthsUTC } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
+import { getCompany } from "@/lib/company";
+import { VAT_BRAND, vatActiveOn } from "@/lib/vat";
 export const GET = withErrorHandler(async (e) => {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -31,8 +33,9 @@ export const GET = withErrorHandler(async (e) => {
       id: true,
       rentAmount: true,
       vatRate: true,
+      vatTreatment: true,
       endDate: true,
-      unit: { select: { propertyId: true, property: { select: { name: true } } } },
+      unit: { select: { propertyId: true, property: { select: { name: true, brand: true } } } },
     },
   });
   const g = addMonthsUTC(h, -6);
@@ -48,16 +51,20 @@ export const GET = withErrorHandler(async (e) => {
   ]);
   const w = (Number(R._sum.amount ?? 0) + Number(v._sum.amount ?? 0)) / 6;
   const y = [];
+  const company = await getCompany();
   for (let e = 0; e < a; e++) {
     const t = addMonthsUTC(startOfMonth(h), e);
     endOfMonth(t);
     let a = 0;
     let n = 0;
     let r = 0;
+    const vatOnThisMonth = vatActiveOn(company, t);
     for (let e of f) {
       if (!e.endDate || new Date(e.endDate) >= t) {
         const t = Number(e.rentAmount);
-        const o = Math.round(t * (e.vatRate ?? 0) * 100) / 100;
+        // VAT only on standard-rated Swiss Properties rent, once VAT registration applies.
+        const taxed = e.unit.property.brand === VAT_BRAND && e.vatTreatment === "STANDARD" && vatOnThisMonth;
+        const o = taxed ? Math.round(t * (e.vatRate ?? 0) * 100) / 100 : 0;
         a += t;
         n += o;
         r++;

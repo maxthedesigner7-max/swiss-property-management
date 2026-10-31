@@ -34,6 +34,7 @@ export const GET = withErrorHandler(async (e, { params }) => {
   const h = {
     id: c.id,
     invoiceNumber: c.invoiceNumber,
+    brand: c.brand,
     type: c.type,
     category: c.category,
     description: c.description,

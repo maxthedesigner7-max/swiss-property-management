@@ -965,6 +965,8 @@ section("R. VAT: settings, bills, tax invoices, credit notes, return");
   record("bills before VAT registration carry no VAT", bills.length === 6 && bills.every((b) => b.amount === 10000 && b.vat === 0 && b.vatTreatment === null), JSON.stringify(bills.slice(0, 2)));
   await admin.call("GET", `/api/payments/${bills[0].id}/tax-invoice`, undefined, { expect: 409, name: "no tax invoice while VAT is off" });
 
+  let homesPropertyId;
+  let homesTenantId;
   try {
     // Switch VAT on from the first of last month.
     const on = (await admin.call("PUT", "/api/settings/company", { ...base, vatRegistered: true, trn: "100-1234-5670-0003", vatEffectiveDate: start })).json;
@@ -981,6 +983,23 @@ section("R. VAT: settings, bills, tax invoices, credit notes, return");
     const flatLease = (await admin.call("POST", "/api/leases", { tenantId: company.id, unitId: flatUnit.id, startDate: start, endDate: day(-1, new Date(`${monthStart(2)}T00:00:00Z`)), rentAmount: 4000, vatRate: 0, installmentsPerYear: 12 })).json;
     const flatBills = await sql(`select amount::float, "vatTreatment" from "Payment" where "leaseId" = $1`, [flatLease.id]);
     record("residential lease bills are exempt, no VAT", flatBills.length === 3 && flatBills.every((b) => b.amount === 4000 && b.vatTreatment === "EXEMPT"), JSON.stringify(flatBills));
+
+    // Swiss Homes is not VAT registered: even an office there never gets VAT or a tax invoice.
+    admin.cookies.set("active-brand", "SWISS_HOMES");
+    const homes = (await admin.call("POST", "/api/properties", { name: `API-TEST Homes ${stamp}`, street: "3 Test Street", city: "Ajman", emirate: "Ajman", zip: "00000", type: "OFFICE", brand: "SWISS_HOMES" })).json;
+    homesPropertyId = homes?.id;
+    const homesUnit = (await admin.call("POST", "/api/units", { propertyId: homes.id, unitNumber: `H-${stamp}`, type: "OFFICE", rentAmount: 6000 })).json;
+    const homesTenant = (await admin.call("POST", "/api/tenants", { firstName: "Api", lastName: `Homes${stamp}`, companyName: `API-TEST Homes Co ${stamp}` })).json;
+    homesTenantId = homesTenant?.id;
+    const homesLease = (await admin.call("POST", "/api/leases", { tenantId: homesTenant.id, unitId: homesUnit.id, startDate: start, endDate: day(-1, new Date(`${monthStart(2)}T00:00:00Z`)), rentAmount: 6000, vatTreatment: "STANDARD", installmentsPerYear: 12 })).json;
+    record("a Swiss Homes lease is never standard rated", homesLease?.vatTreatment === "EXEMPT" && homesLease?.vatRate === 0, `${homesLease?.vatTreatment} ${homesLease?.vatRate}`);
+    const homesBills = await sql(`select id, amount::float, "vatAmount"::float as vat, "vatTreatment" from "Payment" where "leaseId" = $1 order by "dueDate"`, [homesLease.id]);
+    record("Swiss Homes bills carry no VAT while VAT is on", homesBills.length === 3 && homesBills.every((b) => b.amount === 6000 && b.vat === 0 && b.vatTreatment === null), JSON.stringify(homesBills[0]));
+    await admin.call("PATCH", `/api/leases/${homesLease.id}`, { vatTreatment: "STANDARD" });
+    const homesAfter = await sql(`select l."vatTreatment", (select count(*)::int from "Payment" where "leaseId" = l.id and "vatAmount" > 0) as taxed from "Lease" l where l.id = $1`, [homesLease.id]);
+    record("Swiss Homes lease can't be switched to 5%", homesAfter[0]?.vatTreatment === "EXEMPT" && homesAfter[0]?.taxed === 0, JSON.stringify(homesAfter));
+    await admin.call("GET", `/api/payments/${homesBills[0].id}/tax-invoice`, undefined, { expect: 409, name: "no tax invoice for a Swiss Homes bill" });
+    admin.cookies.set("active-brand", "SWISS_PROPERTIES");
 
     // Tax invoice: issued for a bill that fell due, not for a future one.
     const [due, , future] = bills;
@@ -1067,6 +1086,8 @@ section("R. VAT: settings, bills, tax invoices, credit notes, return");
       await sql(`update "Payment" set amount = $2, "netAmount" = $3, "vatAmount" = $4, "vatRate" = $5, "vatTreatment" = $6 where id = $1`, [b.id, b.amount, b.netAmount, b.vatAmount, b.vatRate, b.vatTreatment]);
     }
     await sql(`delete from "Property" where id = $1`, [office.id]);
+    if (homesPropertyId) await sql(`delete from "Property" where id = $1`, [homesPropertyId]);
+    if (homesTenantId) await sql(`delete from "Tenant" where id = $1`, [homesTenantId]);
     await sql(`delete from "Tenant" where id = $1`, [company.id]);
     if (vatManager?.id) await admin.call("DELETE", `/api/users/${vatManager.id}`);
   }

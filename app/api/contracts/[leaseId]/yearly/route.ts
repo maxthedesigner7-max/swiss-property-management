@@ -8,6 +8,7 @@ import { getActiveBrand } from "@/lib/brand";
 import { ContractDocument } from "@/lib/pdf/ContractDocument";
 import { prisma } from "@/lib/prisma";
 import { getCompany } from "@/lib/company";
+import { VAT_BRAND } from "@/lib/vat";
 import { withErrorHandler } from "@/lib/api-handler";
 export const GET = withErrorHandler(async function GET(e, { params }) {
   const company = await getCompany();
@@ -57,7 +58,8 @@ export const GET = withErrorHandler(async function GET(e, { params }) {
       endDate: u.endDate?.toISOString() ?? null,
       rentAmount: Number(u.rentAmount),
       depositAmount: u.depositAmount ? Number(u.depositAmount) : null,
-      vatRate: u.vatRate,
+      // VAT is only part of the rent on standard-rated Swiss Properties leases.
+      vatRate: u.unit.property.brand === VAT_BRAND && u.vatTreatment === "STANDARD" ? u.vatRate : 0,
       paymentDueDay: 1,
     },
   };

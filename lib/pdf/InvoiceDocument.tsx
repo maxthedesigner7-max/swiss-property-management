@@ -150,7 +150,9 @@ export function InvoiceDocument({ entry, company }: { entry: any; company: Compa
   const total = netAmount + vatAmount;
   const hasVat = vatAmount > 0;
   // Income with VAT from a VAT-registered company is a tax invoice (supplier TRN shown).
-  const isTaxInvoice = entry.type === "INCOME" && hasVat && Boolean(company.vatRegistered && company.trn);
+  // Only Swiss Properties entries fall under the TRN.
+  const isTaxInvoice =
+    entry.type === "INCOME" && hasVat && entry.brand === "SWISS_PROPERTIES" && Boolean(company.vatRegistered && company.trn);
   const documentTitle = isTaxInvoice ? "TAX INVOICE" : DOCUMENT_TITLES[entry.type];
   const accentColor = TYPE_COLORS[entry.type];
   const counterparty = entry.type === "EXPENSE" ? entry.vendor : entry.billedToName;

@@ -72,6 +72,7 @@ export function LeaseForm() {
   const [vatSuggestion, setVatSuggestion] = useState<{ treatment: string; reason: string } | null>(null);
   const [vatTouched, setVatTouched] = useState(false);
   const [vatActive, setVatActive] = useState<boolean | null>(null);
+  const [outsideVat, setOutsideVat] = useState(false);
   useEffect(() => {
     fetch("/api/settings/company")
       .then((response) => (response.ok ? response.json() : null))
@@ -80,13 +81,22 @@ export function LeaseForm() {
   }, []);
   // The unit's usual VAT treatment is pre-selected until staff choose one themselves.
   useEffect(() => {
-    const unit = (N as { id: string; type?: string; property?: { type?: string } }[]).find(
+    const unit = (N as { id: string; type?: string; property?: { type?: string; brand?: string } }[]).find(
       (item) => item.id === selectedUnitId,
     );
     if (!unit) {
       setVatSuggestion(null);
+      setOutsideVat(false);
       return;
     }
+    // Only Swiss Properties is VAT registered.
+    if (unit.property?.brand && unit.property.brand !== "SWISS_PROPERTIES") {
+      setOutsideVat(true);
+      setVatSuggestion(null);
+      setValue("vatTreatment", "EXEMPT");
+      return;
+    }
+    setOutsideVat(false);
     const suggestion = suggestVatTreatment(unit.type as never, unit.property?.type as never);
     setVatSuggestion(suggestion);
     if (!vatTouched) {
@@ -269,6 +279,14 @@ export function LeaseForm() {
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
+              {outsideVat ? (
+              <div className="space-y-2">
+                <Label>VAT</Label>
+                <p className="rounded-lg border border-[var(--dash-card-border)] px-3 py-2 text-sm text-zinc-600 dark:text-zinc-300">
+                  No VAT — Swiss Homes is not VAT registered.
+                </p>
+              </div>
+              ) : (
               <div className="space-y-2">
                 <Label>VAT treatment</Label>
                 <Select
@@ -299,6 +317,7 @@ export function LeaseForm() {
                       : " 5% VAT is added on top of the rent.")}
                 </p>
               </div>
+              )}
               <div className="flex items-end pb-6">
                 <div className="flex items-center gap-2">
                   <input

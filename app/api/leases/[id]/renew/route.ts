@@ -82,7 +82,7 @@ export const POST = withErrorHandler(async (request, { params }) => {
       installmentsPerYear,
     });
     if (schedule.length > 0) {
-      await tx.payment.createMany({ data: await billRowsWithVat(schedule, newLease), skipDuplicates: true });
+      await tx.payment.createMany({ data: await billRowsWithVat(schedule, { ...newLease, brand: newLease.unit.property.brand }, tx), skipDuplicates: true });
     }
     return newLease;
   });

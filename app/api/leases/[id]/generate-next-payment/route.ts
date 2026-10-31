@@ -15,7 +15,10 @@ export const POST = withErrorHandler(async (request, { params }) => {
   }
   const lease = await prisma.lease.findUnique({
     where: { id: id },
-    include: { payments: { orderBy: { dueDate: "desc" }, take: 1 } },
+    include: {
+      payments: { orderBy: { dueDate: "desc" }, take: 1 },
+      unit: { select: { property: { select: { brand: true } } } },
+    },
   });
   if (!lease) {
     return NextResponse.json({ error: "Lease not found" }, { status: 404 });
@@ -30,7 +33,7 @@ export const POST = withErrorHandler(async (request, { params }) => {
   if (!next) {
     return NextResponse.json({ error: "No further installment to generate" }, { status: 400 });
   }
-  const [row] = await billRowsWithVat([next], lease);
+  const [row] = await billRowsWithVat([next], { ...lease, brand: lease.unit.property.brand });
   const payment = await prisma.payment.create({ data: row });
   return NextResponse.json(payment, { status: 201 });
 });

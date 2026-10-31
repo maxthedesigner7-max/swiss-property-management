@@ -8,6 +8,7 @@ import { getActiveBrand } from "@/lib/brand";
 import { TasdeeqDocument } from "@/lib/pdf/TasdeeqDocument";
 import { prisma } from "@/lib/prisma";
 import { getCompany } from "@/lib/company";
+import { VAT_BRAND } from "@/lib/vat";
 import { withErrorHandler } from "@/lib/api-handler";
 export const GET = withErrorHandler(async function GET(e, { params }) {
   const company = await getCompany();
@@ -60,7 +61,8 @@ export const GET = withErrorHandler(async function GET(e, { params }) {
       startDate: u.startDate.toISOString(),
       endDate: u.endDate?.toISOString() ?? null,
       rentAmount: Number(u.rentAmount),
-      vatRate: u.vatRate,
+      // VAT is only part of the rent on standard-rated Swiss Properties leases.
+      vatRate: u.unit.property.brand === VAT_BRAND && u.vatTreatment === "STANDARD" ? u.vatRate : 0,
     },
   };
   const g = React.createElement(TasdeeqDocument, { data: m });

@@ -10,7 +10,7 @@ import { NotifyTemplates, sendSms, sendWhatsApp } from "@/lib/notify";
 import { prisma } from "@/lib/prisma";
 import { withErrorHandler } from "@/lib/api-handler";
 const m = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
-const C = process.env.RESEND_FROM_EMAIL ?? "Swiss Properties <noreply@swissproperties.net>";
+const C = process.env.RESEND_FROM_EMAIL ?? "Swiss Properties <noreply@swissproperties.ae>";
 const g = z.object({
   tenantIds: z.array(z.string()).min(1).max(200),
   channel: z.enum(["email", "whatsapp", "both"]),

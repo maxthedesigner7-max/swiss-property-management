@@ -2,7 +2,7 @@ import type { VatTreatment } from "@prisma/client";
 import { getCompany } from "@/lib/company";
 import { prisma } from "@/lib/prisma";
 import { issueDueTaxInvoices } from "@/lib/tax-documents";
-import { returnDueDate, suggestVatTreatment, vatActiveOn } from "@/lib/vat";
+import { VAT_BRAND, returnDueDate, suggestVatTreatment, vatActiveOn } from "@/lib/vat";
 
 /*
  * A VAT return laid out like the FTA's VAT 201 form, built from issued tax invoices and
@@ -10,7 +10,10 @@ import { returnDueDate, suggestVatTreatment, vatActiveOn } from "@/lib/vat";
  * Box 1 = standard-rated supplies by emirate, Box 4 = zero-rated, Box 5 = exempt,
  * Box 9 = standard-rated expenses (recoverable input VAT), Box 14 = VAT payable.
  * It is a working sheet for the accountant: the return itself is filed on EmaraTax.
+ * Only Swiss Properties (the VAT-registered LLC) is included; Swiss Homes is left out entirely.
  */
+
+const taxedProperty = { brand: VAT_BRAND };
 
 export const EMIRATES = [
   "Abu Dhabi",
@@ -38,32 +41,38 @@ export async function buildVatReturn(from: Date, to: Date) {
   const [invoices, creditNotes, exemptBills, journalIncome, expenses, journalExpenses, reservations, unstampedBills] =
     await Promise.all([
       prisma.taxInvoice.findMany({
-        where: { supplyDate: { gte: from, lt: to } },
+        where: { supplyDate: { gte: from, lt: to }, brand: VAT_BRAND },
         orderBy: [{ supplyDate: "asc" }, { number: "asc" }],
       }),
       prisma.taxCreditNote.findMany({
-        where: { issuedAt: { gte: from, lt: to } },
+        where: { issuedAt: { gte: from, lt: to }, invoice: { brand: VAT_BRAND } },
         include: { invoice: { select: { number: true, emirate: true, vatTreatment: true, recipientName: true } } },
         orderBy: { issuedAt: "asc" },
       }),
       prisma.payment.findMany({
-        where: { vatTreatment: "EXEMPT", dueDate: { gte: from, lt: to } },
+        where: { vatTreatment: "EXEMPT", dueDate: { gte: from, lt: to }, lease: { unit: { property: taxedProperty } } },
         select: { amount: true, netAmount: true },
       }),
       prisma.journalEntry.findMany({
-        where: { type: "INCOME", date: { gte: from, lt: to }, vatAmount: { gt: 0 } },
+        where: { type: "INCOME", date: { gte: from, lt: to }, vatAmount: { gt: 0 }, brand: VAT_BRAND },
         include: { property: { select: { emirate: true } } },
       }),
       prisma.expense.findMany({
-        where: { date: { gte: from, lt: to }, vatAmount: { gt: 0 }, approvalStatus: { not: "REJECTED" } },
+        where: { date: { gte: from, lt: to }, vatAmount: { gt: 0 }, approvalStatus: { not: "REJECTED" }, property: taxedProperty },
         include: { property: { select: { id: true, name: true } } },
         orderBy: { date: "asc" },
       }),
       prisma.journalEntry.findMany({
-        where: { type: "EXPENSE", date: { gte: from, lt: to }, vatAmount: { gt: 0 } },
+        where: { type: "EXPENSE", date: { gte: from, lt: to }, vatAmount: { gt: 0 }, brand: VAT_BRAND },
         include: { property: { select: { id: true, name: true } } },
       }),
-      prisma.bookingReservation.count({ where: { checkIn: { gte: from, lt: to }, status: { not: "CANCELLED" } } }),
+      prisma.bookingReservation.count({
+        where: {
+          checkIn: { gte: from, lt: to },
+          status: { not: "CANCELLED" },
+          bookingAccount: { unit: { property: taxedProperty } },
+        },
+      }),
       // Bills dated after VAT started that never got a VAT status (created before VAT was switched
       // on, e.g. when the registration was backdated). Open ones can be re-priced; money already
       // received without VAT still owes VAT (the FTA takes it as included in the amount).
@@ -72,6 +81,7 @@ export async function buildVatReturn(from: Date, to: Date) {
             where: {
               vatTreatment: null,
               dueDate: { gte: from > company.vatEffectiveDate ? from : company.vatEffectiveDate, lt: to },
+              lease: { unit: { property: taxedProperty } },
             },
             select: { status: true, amountPaid: true, amount: true, lease: { select: { vatTreatment: true } } },
           })
@@ -241,7 +251,7 @@ export async function buildVatReturn(from: Date, to: Date) {
 /** Active leases whose VAT treatment differs from the usual one for their unit. */
 export async function leasesToReview() {
   const leases = await prisma.lease.findMany({
-    where: { status: "ACTIVE" },
+    where: { status: "ACTIVE", unit: { property: taxedProperty } },
     select: {
       id: true,
       vatTreatment: true,

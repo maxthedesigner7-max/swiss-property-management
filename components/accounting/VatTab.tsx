@@ -194,7 +194,7 @@ export function VatTab() {
           <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">VAT return (VAT 201 layout)</h3>
           <p className="text-xs text-zinc-500 dark:text-zinc-400">
             Figures to enter on EmaraTax for {periodLabel({ from: toIso(data.period.from), to: toIso(data.period.to) })}. Built
-            from issued tax invoices and credit notes.
+            from issued tax invoices and credit notes. Swiss Properties only (Swiss Homes is not VAT registered).
           </p>
         </div>
         <div className="overflow-x-auto">

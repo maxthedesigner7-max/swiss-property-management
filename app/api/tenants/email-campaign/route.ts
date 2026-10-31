@@ -10,7 +10,7 @@ import { getActiveBrand } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";
 import { withErrorHandler } from "@/lib/api-handler";
 const f = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
-const g = process.env.RESEND_FROM_EMAIL ?? "Swiss Properties <noreply@swissproperties.net>";
+const g = process.env.RESEND_FROM_EMAIL ?? "Swiss Properties <noreply@swissproperties.ae>";
 const v = z.object({
   group: z.enum(["all", "overdue", "expiring_30", "expiring_60", "custom"]),
   subject: z.string().min(1).max(200),

@@ -7,7 +7,7 @@ import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { billRowsWithVat, buildPaymentSchedule, installmentsPerYearSchema } from "@/lib/payment-schedule";
 import { getCompany } from "@/lib/company";
-import { rateFor } from "@/lib/vat";
+import { VAT_BRAND, rateFor } from "@/lib/vat";
 import { prisma } from "@/lib/prisma";
 import { withErrorHandler } from "@/lib/api-handler";
 const m = z
@@ -93,8 +93,7 @@ export const POST = withErrorHandler(async function POST(e) {
     return NextResponse.json({ error: l.error.flatten() }, { status: 400 });
   }
   const { startDate, endDate, vatTreatment: requestedTreatment, ...h } = l.data;
-  const vatTreatment = requestedTreatment ?? (h.vatRate > 0 ? "STANDARD" : "EXEMPT");
-  h.vatRate = rateFor(vatTreatment, await getCompany(), h.vatRate);
+  let vatTreatment = requestedTreatment ?? (h.vatRate > 0 ? "STANDARD" : "EXEMPT");
   if (endDate && new Date(startDate) >= new Date(endDate)) {
     return NextResponse.json({ error: "startDate must be before endDate" }, { status: 400 });
   }
@@ -112,6 +111,11 @@ export const POST = withErrorHandler(async function POST(e) {
   if (!g || (w && g.brand !== w)) {
     return NextResponse.json({ error: "Tenant not found" }, { status: 404 });
   }
+  // Only Swiss Properties is VAT registered: Swiss Homes leases never carry VAT.
+  if (f.property.brand !== VAT_BRAND) {
+    vatTreatment = "EXEMPT";
+  }
+  h.vatRate = rateFor(vatTreatment, await getCompany(), h.vatRate);
   if (await prisma.lease.findFirst({ where: { unitId: h.unitId, status: "ACTIVE" } })) {
     return NextResponse.json({ error: "Unit already has an active lease" }, { status: 409 });
   }
@@ -130,7 +134,7 @@ export const POST = withErrorHandler(async function POST(e) {
         { installmentsPerYear: h.installmentsPerYear },
       );
       if (a.length > 0) {
-        await e.payment.createMany({ data: await billRowsWithVat(a, t), skipDuplicates: true });
+        await e.payment.createMany({ data: await billRowsWithVat(a, { ...t, brand: f.property.brand }, e), skipDuplicates: true });
       }
     }
     return t;

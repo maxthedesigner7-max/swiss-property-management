@@ -27,10 +27,10 @@ export const POST = withErrorHandler(async (request) => {
   const leaseIds = [...new Set(rows.map((row) => row.leaseId).filter(Boolean))];
   const leases = await prisma.lease.findMany({
     where: { id: { in: leaseIds }, ...(brand ? { unit: { property: { brand: brand } } } : {}) },
-    select: { id: true, vatTreatment: true, vatRate: true },
+    select: { id: true, vatTreatment: true, vatRate: true, unit: { select: { property: { select: { brand: true } } } } },
   });
   const knownLeaseIds = new Set(leases.map((lease) => lease.id));
-  const leaseById = new Map(leases.map((lease) => [lease.id, lease]));
+  const leaseById = new Map(leases.map((lease) => [lease.id, { ...lease, brand: lease.unit.property.brand }]));
   const company = await getCompany();
   const errors = [];
   const valid = [];

@@ -9,7 +9,7 @@ import { getActiveBrand } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";
 import { withErrorHandler } from "@/lib/api-handler";
 const h = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
-const m = process.env.RESEND_FROM_EMAIL ?? "Swiss Properties <noreply@swissproperties.net>";
+const m = process.env.RESEND_FROM_EMAIL ?? "Swiss Properties <noreply@swissproperties.ae>";
 const v = z.object({
   tenantIds: z.array(z.string()).min(1).max(200),
   subject: z.string().min(1).max(200),

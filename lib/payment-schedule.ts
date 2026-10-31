@@ -1,6 +1,7 @@
-import type { Prisma, PrismaClient, VatTreatment } from "@prisma/client";
+import type { Brand, Prisma, PrismaClient, VatTreatment } from "@prisma/client";
 import { z } from "zod";
 import { getCompany } from "@/lib/company";
+import { prisma } from "@/lib/prisma";
 import { addMonthsUTC } from "@/lib/dates";
 import { vatOnNet, withVat } from "@/lib/vat";
 export const installmentsPerYearSchema = z.union([
@@ -23,21 +24,42 @@ export interface ScheduledLease {
   installmentsPerYear?: number | null;
   vatTreatment?: VatTreatment | null;
   vatRate?: number | null;
+  /** The property's brand; looked up when not given. */
+  brand?: Brand | null;
 }
 
-function leaseVat(lease: ScheduledLease) {
-  return { vatTreatment: lease.vatTreatment ?? "EXEMPT", vatRate: lease.vatRate ?? 0 };
+/** The brand of a lease's property (VAT only applies to one brand). */
+async function brandOfLease(db: Db, leaseId: string): Promise<Brand> {
+  const lease = await db.lease.findUnique({
+    where: { id: leaseId },
+    select: { unit: { select: { property: { select: { brand: true } } } } },
+  });
+  return lease?.unit.property.brand ?? "SWISS_PROPERTIES";
+}
+
+/** The VAT facts of a lease: treatment, rate and its property's brand. */
+export async function leaseVatOf(
+  db: Db,
+  lease: { id: string; vatTreatment?: VatTreatment | null; vatRate?: number | null; brand?: Brand | null },
+) {
+  return {
+    vatTreatment: lease.vatTreatment ?? "EXEMPT",
+    vatRate: lease.vatRate ?? 0,
+    brand: lease.brand ?? (await brandOfLease(db, lease.id)),
+  };
 }
 
 /**
  * New bill rows with VAT added on top of their (net) rent amount, per the lease's VAT
- * treatment and the company's VAT registration. Use for every scheduled bill.
+ * treatment, its brand and the company's VAT registration. Use for every scheduled bill.
+ * Pass the transaction as `db` when the lease was created inside it.
  */
 export async function billRowsWithVat<T extends { amount: number; dueDate: Date }>(
   rows: T[],
-  lease: { vatTreatment?: VatTreatment | null; vatRate?: number | null },
+  lease: { id: string; vatTreatment?: VatTreatment | null; vatRate?: number | null; brand?: Brand | null },
+  db: Db = prisma,
 ) {
-  return withVat(rows, { vatTreatment: lease.vatTreatment ?? "EXEMPT", vatRate: lease.vatRate ?? 0 }, await getCompany());
+  return withVat(rows, await leaseVatOf(db, lease), await getCompany());
 }
 
 // Rent is entered per month; with fewer installments a year each one covers several months.
@@ -96,8 +118,9 @@ export async function reconcileLeaseSchedule(
   }
   let created = 0;
   const company = await getCompany();
+  const vatFacts = await leaseVatOf(db, lease);
   if (toCreate.length > 0) {
-    const rows = withVat(toCreate as (Prisma.PaymentCreateManyInput & { amount: number; dueDate: Date })[], leaseVat(lease), company);
+    const rows = withVat(toCreate as (Prisma.PaymentCreateManyInput & { amount: number; dueDate: Date })[], vatFacts, company);
     created = (await db.payment.createMany({ data: rows, skipDuplicates: true })).count ?? toCreate.length;
   }
   let deleted = 0;
@@ -125,7 +148,7 @@ export async function reconcileLeaseSchedule(
     for (const bill of open) {
       await db.payment.update({
         where: { id: bill.id },
-        data: vatOnNet(installmentAmount, bill.dueDate, leaseVat(lease), company),
+        data: vatOnNet(installmentAmount, bill.dueDate, vatFacts, company),
       });
     }
     restamped = open.length;

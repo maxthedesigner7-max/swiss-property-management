@@ -825,7 +825,9 @@ export function LeaseDetail({ id }) {
                   {" VAT"}
                 </p>
                 <p className="text-sm font-medium">
-                  {x.vatTreatment === "STANDARD"
+                  {x.unit?.property?.brand && x.unit.property.brand !== "SWISS_PROPERTIES"
+                    ? "No VAT (Swiss Homes)"
+                    : x.vatTreatment === "STANDARD"
                     ? `${Math.round((x.vatRate || 0.05) * 1000) / 10}% standard`
                     : x.vatTreatment === "ZERO_RATED"
                       ? "0% zero rated"
@@ -1190,6 +1192,7 @@ export function LeaseDetail({ id }) {
             <DialogTitle>Edit Financial Terms</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
+            {(!x?.unit?.property?.brand || x.unit.property.brand === "SWISS_PROPERTIES") && (
             <div className="space-y-1.5">
               <Label>VAT treatment</Label>
               <Select value={eg} onValueChange={ej}>
@@ -1206,6 +1209,7 @@ export function LeaseDetail({ id }) {
                 Open bills (nothing paid, no tax invoice yet) follow the new treatment. Issued tax invoices never change.
               </p>
             </div>
+            )}
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <Label htmlFor="edit-late-fee-pct">Late Fee (%)</Label>

@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient, PropertyType, UnitType, VatTreatment } from "@prisma/client";
+import type { Brand, Prisma, PrismaClient, PropertyType, UnitType, VatTreatment } from "@prisma/client";
 import type { Company } from "@/lib/company";
 
 /*
@@ -8,7 +8,12 @@ import type { Company } from "@/lib/company";
  * - VAT can only be charged once the company is registered: from its effective date, and
  *   never without a TRN. Before that every bill is outside the VAT system.
  * - Rent on a lease is entered before VAT; the bill total is rent + VAT.
+ * - Only Swiss Properties (the licensed, VAT-registered LLC) charges VAT. Swiss Homes is not a
+ *   separate business: its rent is never taxed, never gets a tax invoice and stays out of the return.
  */
+
+/** The workspace whose rent falls under the company's TRN. */
+export const VAT_BRAND: Brand = "SWISS_PROPERTIES";
 
 type Db = PrismaClient | Prisma.TransactionClient;
 
@@ -60,6 +65,8 @@ export function rateFor(treatment: VatTreatment, company: Pick<Company, "vatStan
 export interface LeaseVat {
   vatTreatment: VatTreatment;
   vatRate?: number | null;
+  /** The brand of the lease's property: only VAT_BRAND is taxed. */
+  brand: Brand;
 }
 
 export interface BillVat {
@@ -75,7 +82,7 @@ export interface BillVat {
 /** VAT added on top of a net (before-VAT) amount, for a bill due on `dueDate`. */
 export function vatOnNet(netAmount: number, dueDate: Date, lease: LeaseVat, company: Company): BillVat {
   const net = round2(netAmount);
-  if (!vatActiveOn(company, dueDate)) {
+  if (lease.brand !== VAT_BRAND || !vatActiveOn(company, dueDate)) {
     return { netAmount: net, vatRate: 0, vatAmount: 0, amount: net, vatTreatment: null };
   }
   const rate = rateFor(lease.vatTreatment, company, lease.vatRate);
@@ -86,7 +93,7 @@ export function vatOnNet(netAmount: number, dueDate: Date, lease: LeaseVat, comp
 /** Splits a total that already includes VAT (amounts typed in by staff are totals). */
 export function vatInTotal(total: number, dueDate: Date, lease: LeaseVat, company: Company): BillVat {
   const amount = round2(total);
-  if (!vatActiveOn(company, dueDate)) {
+  if (lease.brand !== VAT_BRAND || !vatActiveOn(company, dueDate)) {
     return { netAmount: amount, vatRate: 0, vatAmount: 0, amount, vatTreatment: null };
   }
   const rate = rateFor(lease.vatTreatment, company, lease.vatRate);

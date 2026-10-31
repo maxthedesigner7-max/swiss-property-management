@@ -28,6 +28,7 @@ export const GET = withErrorHandler(async (request) => {
       installmentsPerYear: true,
       vatTreatment: true,
       vatRate: true,
+      unit: { select: { property: { select: { brand: true } } } },
       payments: { orderBy: { dueDate: "desc" }, take: 1, select: { dueDate: true } },
     },
   });
@@ -40,7 +41,7 @@ export const GET = withErrorHandler(async (request) => {
       const rows = nextInstallments(lease, latestDueDate, horizon, 12);
       if (rows.length > 0) {
         const created = await prisma.payment.createMany({
-          data: await billRowsWithVat(rows, lease),
+          data: await billRowsWithVat(rows, { ...lease, brand: lease.unit.property.brand }),
           skipDuplicates: true,
         });
         if (created.count > 0) {
