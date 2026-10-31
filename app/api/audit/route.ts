@@ -39,7 +39,8 @@ export const GET = withErrorHandler(async (e) => {
   const [m, w] = await Promise.all([
     prisma.auditLog.findMany({
       where: g,
-      orderBy: { createdAt: "desc" },
+      // id breaks ties so paging never repeats or skips rows that share a value.
+      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
       skip: (R - 1) * v,
       take: v,
     }),

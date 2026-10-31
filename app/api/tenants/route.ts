@@ -71,7 +71,8 @@ export const GET = withErrorHandler(async function GET(e) {
           },
         },
       },
-      orderBy: { lastName: "asc" },
+      // id breaks ties so paging never repeats or skips rows that share a value.
+      orderBy: [{ lastName: "asc" }, { id: "asc" }],
       skip: d,
       take: 50,
     }),

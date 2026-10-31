@@ -32,7 +32,8 @@ export const GET = withErrorHandler(async function GET(e) {
         messages: { orderBy: { createdAt: "desc" }, take: 1 },
         _count: { select: { messages: true } },
       },
-      orderBy: { updatedAt: "desc" },
+      // id breaks ties so paging never repeats or skips rows that share a value.
+      orderBy: [{ updatedAt: "desc" }, { id: "asc" }],
       skip: (n - 1) * 50,
       take: 50,
     }),

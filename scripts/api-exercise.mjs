@@ -900,6 +900,15 @@ section("Q. audit fixes");
   await admin.call("POST", "/api/payments", { leaseId, amount: 100, dueDate: "not-a-date", force: true }, { expect: 400, name: "a payment with an invalid date is rejected" });
   await admin.call("POST", "/api/payments", { leaseId, amount: 1e15, dueDate: day(400), force: true }, { expect: 400, name: "a payment with an impossible amount is rejected" });
 
+  // Paging is stable: many bills share a due date, and the payments list loads page by page.
+  const pageA = (await admin.call("GET", "/api/payments?pageSize=7&page=1")).json?.data ?? [];
+  const pageB = (await admin.call("GET", "/api/payments?pageSize=7&page=2")).json?.data ?? [];
+  const pageAll = (await admin.call("GET", "/api/payments?pageSize=14&page=1")).json?.data ?? [];
+  record(
+    "payment pages don't repeat or skip bills",
+    pageAll.length > 0 && [...pageA, ...pageB].map((x) => x.id).join() === pageAll.map((x) => x.id).join(),
+  );
+
   // The portals' bare addresses lead to their dashboards, not the staff sign-in.
   for (const root of ["/portal", "/owner"]) {
     const r = await fetch(BASE + root, { headers: { "x-real-ip": admin.ip }, redirect: "manual" });

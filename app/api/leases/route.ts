@@ -63,7 +63,8 @@ export const GET = withErrorHandler(async function GET(e) {
         tenant: { select: { id: true, firstName: true, lastName: true, email: true, phone: true } },
         unit: { include: { property: true } },
       },
-      orderBy: { startDate: "desc" },
+      // id breaks ties so paging never repeats or skips rows that share a value.
+      orderBy: [{ startDate: "desc" }, { id: "asc" }],
       skip: (o - 1) * 100,
       take: 100,
     }),

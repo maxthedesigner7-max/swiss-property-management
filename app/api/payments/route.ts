@@ -52,7 +52,8 @@ export const GET = withErrorHandler(async function GET(request) {
     prisma.payment.findMany({
       where: where,
       include: { lease: { include: { tenant: true, unit: { include: { property: true } } } } },
-      orderBy: { dueDate: "desc" },
+      // id breaks ties so paging never repeats or skips rows that share a value.
+      orderBy: [{ dueDate: "desc" }, { id: "asc" }],
       skip: skip,
       take: pageSize,
     }),

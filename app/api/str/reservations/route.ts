@@ -50,7 +50,8 @@ export const GET = withErrorHandler(async function GET(e) {
     prisma.bookingReservation.findMany({
       where: d,
       include: { bookingAccount: { include: { unit: { include: { property: true } } } } },
-      orderBy: { checkIn: "desc" },
+      // id breaks ties so paging never repeats or skips rows that share a value.
+      orderBy: [{ checkIn: "desc" }, { id: "asc" }],
       skip: (l - 1) * 50,
       take: 50,
     }),

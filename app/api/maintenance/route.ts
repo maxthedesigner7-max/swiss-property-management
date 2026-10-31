@@ -39,7 +39,8 @@ export const GET = withErrorHandler(async function GET(e) {
     prisma.maintenanceRequest.findMany({
       where: p,
       include: { unit: { include: { property: true } } },
-      orderBy: { createdAt: "desc" },
+      // id breaks ties so paging never repeats or skips rows that share a value.
+      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
       skip: (d - 1) * 100,
       take: 100,
     }),

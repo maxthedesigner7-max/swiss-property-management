@@ -27,7 +27,8 @@ export const GET = withErrorHandler(async (e) => {
   const [d, u] = await Promise.all([
     prisma.payment.findMany({
       where: { leaseId: { in: l } },
-      orderBy: { dueDate: "desc" },
+      // id breaks ties so paging never repeats or skips bills with the same due date.
+      orderBy: [{ dueDate: "desc" }, { id: "asc" }],
       skip: (i - 1) * 20,
       take: 20,
     }),
