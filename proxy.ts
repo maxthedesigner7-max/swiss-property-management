@@ -13,12 +13,20 @@ function ro(e) {
 let rs = 0;
 const rl = { expensive: 30, mutation: 120, read: 600 };
 const rc = new Set(["GET", "HEAD", "OPTIONS"]);
+// Pages that work without signing in. The password pages must be here: people use them
+// precisely when they can't sign in (they were redirected to the login page before).
 const ru = new Set([
   "/auth/signin",
   "/auth/error",
   "/portal/login",
   "/owner/login",
   "/login",
+  "/forgot-password",
+  "/reset-password",
+  "/portal/forgot-password",
+  "/portal/reset-password",
+  "/owner/forgot-password",
+  "/owner/reset-password",
   "/sw.js",
   "/manifest.json",
 ]);

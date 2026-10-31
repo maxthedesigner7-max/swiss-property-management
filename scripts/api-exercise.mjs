@@ -449,6 +449,10 @@ section("G. notifications, messaging, workspace");
 
 // ------------------------------------------------------------------ H. users, password reset, two-factor login
 section("H. users, password reset, 2FA");
+for (const path of ["/forgot-password", "/reset-password", "/portal/forgot-password", "/portal/reset-password", "/owner/forgot-password", "/owner/reset-password"]) {
+  const response = await fetch(BASE + path, { redirect: "manual", headers: { "x-real-ip": "127.200.1.1" } });
+  record(`${path} opens without signing in`, response.status === 200, `status ${response.status} ${response.headers.get("location") ?? ""}`);
+}
 {
   const managerEmail = `manager${stamp}@example.com`;
   const user = (await admin.call("POST", "/api/users", { name: "API Manager", email: managerEmail, password: "Initial123!", role: "MANAGER" })).json;
@@ -802,6 +806,9 @@ section("P. payment rules");
 
 // ------------------------------------------------------------------ cleanup
 section("cleanup");
+// Leases created with an agent book an "Agent commission" expense; remove the test ones so local
+// P&L figures don't grow with every run.
+await sql(`delete from "JournalEntry" where description like 'Agent commission — API Agent (Api Tester%'`);
 await admin.call("DELETE", `/api/leases/${leaseId}`, undefined, { expect: 409, name: "lease with payments can't be deleted" });
 await sql(`delete from "Property" where id = $1`, [property.id]);
 await sql(`delete from "Tenant" where id = $1`, [tenant.id]);
