@@ -105,7 +105,7 @@ function CZ() {
     <div className="space-y-6">
       <div className="flex items-center gap-3 flex-wrap">
         <Select value={String(r)} onValueChange={(e) => n(Number(e))}>
-          <SelectTrigger className="w-32">
+          <SelectTrigger aria-label="Year" className="w-32">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -117,7 +117,7 @@ function CZ() {
           </SelectContent>
         </Select>
         <Select value={l} onValueChange={s}>
-          <SelectTrigger className="w-56">
+          <SelectTrigger aria-label="Property" className="w-56">
             <SelectValue placeholder="All Properties" />
           </SelectTrigger>
           <SelectContent>
@@ -162,7 +162,7 @@ function CZ() {
               icon={<Scales weight="duotone" />}
               label="Adjustments"
               value={Math.abs(z.totals.adjustments)}
-              format={(value) => `−${formatCurrency(value)}`}
+              format={(value) => (value > 0 ? `−${formatCurrency(value)}` : formatCurrency(0))}
             />
             <StatTile index={4} tone="rose" icon={<Receipt weight="duotone" />} label="Total Expenses" value={z.totals.expenses} format={formatCurrency} />
             <StatTile
@@ -440,7 +440,7 @@ function H() {
         <div className="space-y-1">
           <Label className="text-xs text-muted-foreground">Year</Label>
           <Select value={String(r)} onValueChange={(e) => n(Number(e))} disabled={k}>
-            <SelectTrigger className="w-28">
+            <SelectTrigger aria-label="Year" className="w-28">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -455,7 +455,7 @@ function H() {
         <div className="space-y-1">
           <Label className="text-xs text-muted-foreground">Month</Label>
           <Select value={l} onValueChange={s} disabled={k}>
-            <SelectTrigger className="w-40">
+            <SelectTrigger aria-label="Month" className="w-40">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -469,12 +469,12 @@ function H() {
           </Select>
         </div>
         <div className="space-y-1">
-          <Label className="text-xs text-muted-foreground">From</Label>
-          <Input type="date" value={c} onChange={(e) => d(e.target.value)} className="w-40" />
+          <Label htmlFor="accounting-tabs-from" className="text-xs text-muted-foreground">From</Label>
+          <Input id="accounting-tabs-from" type="date" value={c} onChange={(e) => d(e.target.value)} className="w-40" />
         </div>
         <div className="space-y-1">
-          <Label className="text-xs text-muted-foreground">To</Label>
-          <Input type="date" value={m} onChange={(e) => CP(e.target.value)} className="w-40" />
+          <Label htmlFor="accounting-tabs-to" className="text-xs text-muted-foreground">To</Label>
+          <Input id="accounting-tabs-to" type="date" value={m} onChange={(e) => CP(e.target.value)} className="w-40" />
         </div>
         {(c || m) && (
           <Button
@@ -493,7 +493,7 @@ function H() {
         <div className="space-y-1">
           <Label className="text-xs text-muted-foreground">Property</Label>
           <Select value={u} onValueChange={g}>
-            <SelectTrigger className="w-52">
+            <SelectTrigger aria-label="Property" className="w-52">
               <SelectValue placeholder="All Properties" />
             </SelectTrigger>
             <SelectContent>
@@ -841,7 +841,7 @@ function K() {
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground">Year</Label>
             <Select value={String(r)} onValueChange={(e) => n(Number(e))} disabled={W}>
-              <SelectTrigger className="w-24">
+              <SelectTrigger aria-label="Year" className="w-24">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -856,7 +856,7 @@ function K() {
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground">Month</Label>
             <Select value={l} onValueChange={s} disabled={W}>
-              <SelectTrigger className="w-36">
+              <SelectTrigger aria-label="Month" className="w-36">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -870,12 +870,12 @@ function K() {
             </Select>
           </div>
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground">From</Label>
-            <Input type="date" value={c} onChange={(e) => d(e.target.value)} className="w-36" />
+            <Label htmlFor="accounting-tabs-from-2" className="text-xs text-muted-foreground">From</Label>
+            <Input id="accounting-tabs-from-2" type="date" value={c} onChange={(e) => d(e.target.value)} className="w-36" />
           </div>
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground">To</Label>
-            <Input type="date" value={m} onChange={(e) => CP(e.target.value)} className="w-36" />
+            <Label htmlFor="accounting-tabs-to-2" className="text-xs text-muted-foreground">To</Label>
+            <Input id="accounting-tabs-to-2" type="date" value={m} onChange={(e) => CP(e.target.value)} className="w-36" />
           </div>
           {(c || m) && (
             <Button
@@ -894,7 +894,7 @@ function K() {
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground">Property</Label>
             <Select value={u} onValueChange={g}>
-              <SelectTrigger className="w-48">
+              <SelectTrigger aria-label="Property" className="w-48">
                 <SelectValue placeholder="All Properties" />
               </SelectTrigger>
               <SelectContent>
@@ -910,7 +910,7 @@ function K() {
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground">Type</Label>
             <Select value={K} onValueChange={(e) => q(e)}>
-              <SelectTrigger className="w-32">
+              <SelectTrigger aria-label="Type" className="w-32">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -1063,7 +1063,7 @@ function K() {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center justify-end gap-1">
-                      <Button
+                      <Button aria-label="Edit entry"
                         variant="ghost"
                         size="icon"
                         className="h-7 w-7 text-zinc-400 dark:text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-200"
@@ -1089,7 +1089,7 @@ function K() {
                       >
                         <Pencil className="w-3.5 h-3.5" />
                       </Button>
-                      <Button
+                      <Button aria-label="Delete entry"
                         variant="ghost"
                         size="icon"
                         className="h-7 w-7 text-zinc-400 dark:text-zinc-500 hover:text-red-500 dark:hover:text-red-400"
@@ -1124,8 +1124,8 @@ function K() {
           <div className="space-y-4 py-1">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label>Date</Label>
-                <Input
+                <Label htmlFor="accounting-tabs-date">Date</Label>
+                <Input id="accounting-tabs-date"
                   type="date"
                   value={E.date}
                   onChange={(e) => V((t) => ({ ...t, date: e.target.value }))}
@@ -1137,7 +1137,7 @@ function K() {
                   value={E.type}
                   onValueChange={(e) => V((t) => ({ ...t, type: e, category: "" }))}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Type">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1151,7 +1151,7 @@ function K() {
             <div className="space-y-1.5">
               <Label>Category</Label>
               <Select value={E.category} onValueChange={(e) => V((t) => ({ ...t, category: e }))}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Category">
                   <SelectValue placeholder="Select category" />
                 </SelectTrigger>
                 <SelectContent>
@@ -1164,8 +1164,8 @@ function K() {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label>Description</Label>
-              <Input
+              <Label htmlFor="accounting-tabs-description">Description</Label>
+              <Input id="accounting-tabs-description"
                 placeholder="e.g. Late fee for Unit 3B, June"
                 value={E.description}
                 onChange={(e) => V((t) => ({ ...t, description: e.target.value }))}
@@ -1173,22 +1173,22 @@ function K() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label>
+                <Label htmlFor="accounting-tabs-vendor">
                   {"Vendor "}
                   <span className="text-zinc-400 dark:text-zinc-500 font-normal">optional</span>
                 </Label>
-                <Input
+                <Input id="accounting-tabs-vendor"
                   placeholder="e.g. Al Ain Landscaping LLC"
                   value={E.vendor}
                   onChange={(e) => V((t) => ({ ...t, vendor: e.target.value }))}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>
+                <Label htmlFor="accounting-tabs-billed-to">
                   {"Billed To "}
                   <span className="text-zinc-400 dark:text-zinc-500 font-normal">optional</span>
                 </Label>
-                <Input
+                <Input id="accounting-tabs-billed-to"
                   placeholder="Tenant or payer name"
                   value={E.billedToName}
                   onChange={(e) => V((t) => ({ ...t, billedToName: e.target.value }))}
@@ -1197,8 +1197,8 @@ function K() {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label>Amount (AED)</Label>
-                <Input
+                <Label htmlFor="accounting-tabs-amount">Amount (AED)</Label>
+                <Input id="accounting-tabs-amount"
                   type="number"
                   min={0}
                   step={0.01}
@@ -1208,11 +1208,11 @@ function K() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>
+                <Label htmlFor="accounting-tabs-vat-amount">
                   {"VAT Amount (AED) "}
                   <span className="text-zinc-400 dark:text-zinc-500 font-normal">optional</span>
                 </Label>
-                <Input
+                <Input id="accounting-tabs-vat-amount"
                   type="number"
                   min={0}
                   step={0.01}
@@ -1232,7 +1232,7 @@ function K() {
                   value={E.propertyId || "NONE"}
                   onValueChange={(e) => V((t) => ({ ...t, propertyId: e === "NONE" ? "" : e }))}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Property">
                     <SelectValue placeholder="None" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1246,11 +1246,11 @@ function K() {
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label>
+                <Label htmlFor="accounting-tabs-reference">
                   {"Reference "}
                   <span className="text-zinc-400 dark:text-zinc-500 font-normal">optional</span>
                 </Label>
-                <Input
+                <Input id="accounting-tabs-reference"
                   placeholder="Invoice #, cheque #…"
                   value={E.reference}
                   onChange={(e) => V((t) => ({ ...t, reference: e.target.value }))}
@@ -1258,11 +1258,11 @@ function K() {
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label>
+              <Label htmlFor="accounting-tabs-notes">
                 {"Notes "}
                 <span className="text-zinc-400 dark:text-zinc-500 font-normal">optional</span>
               </Label>
-              <Input
+              <Input id="accounting-tabs-notes"
                 placeholder="Internal notes…"
                 value={E.notes}
                 onChange={(e) => V((t) => ({ ...t, notes: e.target.value }))}
@@ -1509,7 +1509,7 @@ function CEt() {
               <div className="space-y-1.5">
                 <Label>Month</Label>
                 <Select value={s} onValueChange={c}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Month">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1524,7 +1524,7 @@ function CEt() {
               <div className="space-y-1.5">
                 <Label>Year</Label>
                 <Select value={d} onValueChange={i}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Year">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1540,7 +1540,7 @@ function CEt() {
             <div className="space-y-1.5">
               <Label>Property</Label>
               <Select value={o} onValueChange={m}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Property">
                   <SelectValue placeholder="All Properties" />
                 </SelectTrigger>
                 <SelectContent>

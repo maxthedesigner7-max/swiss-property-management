@@ -931,7 +931,7 @@ export function CommandPalette({ defaultOpen = false }: { defaultOpen?: boolean 
               className="h-12 flex-1 bg-transparent text-sm text-zinc-900 placeholder:text-zinc-400 outline-none dark:text-zinc-100"
             />
             {i && (
-              <button
+              <button aria-label="Clear search"
                 onClick={() => s("")}
                 className="rounded-md p-1 text-zinc-400 hover:text-zinc-600"
               >

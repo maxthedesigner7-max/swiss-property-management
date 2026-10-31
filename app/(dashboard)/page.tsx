@@ -5,6 +5,8 @@ import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { getDashboardStats } from "@/lib/dashboard";
 
+export const metadata = { title: "Dashboard" };
+
 /** The dashboard: its hero banner replaces the usual page title bar. */
 async function RootPage() {
   const brand = await getActiveBrand();

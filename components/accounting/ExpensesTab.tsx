@@ -248,7 +248,7 @@ export function ExpensesTab() {
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground">Year</Label>
             <Select value={String(year)} onValueChange={(value) => setYear(Number(value))}>
-              <SelectTrigger className="w-24">
+              <SelectTrigger aria-label="Year" className="w-24">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -263,7 +263,7 @@ export function ExpensesTab() {
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground">Month</Label>
             <Select value={month} onValueChange={setMonth}>
-              <SelectTrigger className="w-36">
+              <SelectTrigger aria-label="Month" className="w-36">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -279,7 +279,7 @@ export function ExpensesTab() {
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground">Property</Label>
             <Select value={propertyFilter} onValueChange={setPropertyFilter}>
-              <SelectTrigger className="w-48">
+              <SelectTrigger aria-label="Property" className="w-48">
                 <SelectValue placeholder="All Properties" />
               </SelectTrigger>
               <SelectContent>
@@ -295,7 +295,7 @@ export function ExpensesTab() {
           <div className="space-y-1">
             <Label className="text-xs text-muted-foreground">Category</Label>
             <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-              <SelectTrigger className="w-40">
+              <SelectTrigger aria-label="Category" className="w-40">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -474,7 +474,7 @@ export function ExpensesTab() {
               <div className="space-y-1.5">
                 <Label>Property</Label>
                 <Select value={form.propertyId} onValueChange={(value) => update({ propertyId: value })}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Property">
                     <SelectValue placeholder="Select property" />
                   </SelectTrigger>
                   <SelectContent>
@@ -487,8 +487,8 @@ export function ExpensesTab() {
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label>Date</Label>
-                <Input type="date" value={form.date} onChange={(event) => update({ date: event.target.value })} />
+                <Label htmlFor="expenses-tab-date">Date</Label>
+                <Input id="expenses-tab-date" type="date" value={form.date} onChange={(event) => update({ date: event.target.value })} />
               </div>
             </div>
             <div className="space-y-1.5">
@@ -497,7 +497,7 @@ export function ExpensesTab() {
                 value={form.category}
                 onValueChange={(value) => update({ category: value as ExpenseCategory })}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label="Category">
                   <SelectValue placeholder="Select category" />
                 </SelectTrigger>
                 <SelectContent>
@@ -510,8 +510,8 @@ export function ExpensesTab() {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label>Description</Label>
-              <Input
+              <Label htmlFor="expenses-tab-description">Description</Label>
+              <Input id="expenses-tab-description"
                 placeholder="e.g. AC compressor replacement, Unit 3B"
                 value={form.description}
                 onChange={(event) => update({ description: event.target.value })}
@@ -519,8 +519,8 @@ export function ExpensesTab() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label>Amount (AED)</Label>
-                <Input
+                <Label htmlFor="expenses-tab-amount">Amount (AED)</Label>
+                <Input id="expenses-tab-amount"
                   type="number"
                   min={0}
                   step={0.01}
@@ -530,11 +530,11 @@ export function ExpensesTab() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>
+                <Label htmlFor="expenses-tab-vat-included">
                   {"VAT included (AED) "}
                   <span className="text-zinc-400 dark:text-zinc-500 font-normal">optional</span>
                 </Label>
-                <Input
+                <Input id="expenses-tab-vat-included"
                   type="number"
                   min={0}
                   step={0.01}
@@ -545,22 +545,22 @@ export function ExpensesTab() {
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label>
+              <Label htmlFor="expenses-tab-vendor">
                 {"Vendor "}
                 <span className="text-zinc-400 dark:text-zinc-500 font-normal">optional</span>
               </Label>
-              <Input
+              <Input id="expenses-tab-vendor"
                 placeholder="e.g. Al Ain Cooling Services LLC"
                 value={form.vendor}
                 onChange={(event) => update({ vendor: event.target.value })}
               />
             </div>
             <div className="space-y-1.5">
-              <Label>
+              <Label htmlFor="expenses-tab-notes">
                 {"Notes "}
                 <span className="text-zinc-400 dark:text-zinc-500 font-normal">optional</span>
               </Label>
-              <Textarea rows={2} value={form.notes} onChange={(event) => update({ notes: event.target.value })} />
+              <Textarea id="expenses-tab-notes" rows={2} value={form.notes} onChange={(event) => update({ notes: event.target.value })} />
             </div>
             {editing && editing.approvalStatus !== "PENDING" && (
               <p className="text-xs text-amber-700 dark:text-amber-400">

@@ -195,7 +195,7 @@ function L() {
               {h.failed > 0 ? `, ${h.failed} failed` : ""}
             </p>
           </div>
-          <button
+          <button aria-label="Dismiss"
             onClick={() => CP(null)}
             className="text-emerald-500 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300"
           >
@@ -278,8 +278,8 @@ function L() {
           <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">Compose Email</h3>
         </div>
         <div className="space-y-1.5">
-          <Label>Subject *</Label>
-          <Input
+          <Label htmlFor="message-center-subject">Subject *</Label>
+          <Input id="message-center-subject"
             placeholder="e.g. Important Notice from Swiss Properties"
             value={i}
             onChange={(e) => c(e.target.value)}
@@ -441,7 +441,7 @@ export function MessageCenter() {
                 <div className="space-y-1.5">
                   <Label>Tenant *</Label>
                   <Select onValueChange={(e) => Z((a) => ({ ...a, tenantId: e }))}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Tenant">
                       <SelectValue placeholder="Select tenant" />
                     </SelectTrigger>
                     <SelectContent>
@@ -454,16 +454,16 @@ export function MessageCenter() {
                   </Select>
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Subject *</Label>
-                  <Input
+                  <Label htmlFor="message-center-subject-2">Subject *</Label>
+                  <Input id="message-center-subject-2"
                     placeholder="e.g. Maintenance update, Lease renewal"
                     value={A.subject}
                     onChange={(e) => Z((a) => ({ ...a, subject: e.target.value }))}
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label>Message *</Label>
-                  <Textarea
+                  <Label htmlFor="message-center-message">Message *</Label>
+                  <Textarea id="message-center-message"
                     rows={4}
                     placeholder="Type your message here…"
                     value={A.body}

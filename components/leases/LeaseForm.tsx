@@ -123,7 +123,7 @@ export function LeaseForm() {
             <div className="space-y-2">
               <Label>Tenant *</Label>
               <Select defaultValue={v} onValueChange={(e) => setValue("tenantId", e)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Tenant">
                   <SelectValue placeholder="Select tenant" />
                 </SelectTrigger>
                 <SelectContent>
@@ -139,7 +139,7 @@ export function LeaseForm() {
             <div className="space-y-2">
               <Label>Unit *</Label>
               <Select defaultValue={b} onValueChange={(e) => setValue("unitId", e)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Unit">
                   <SelectValue placeholder="Select vacant unit" />
                 </SelectTrigger>
                 <SelectContent>
@@ -157,7 +157,7 @@ export function LeaseForm() {
             <div className="space-y-2">
               <Label>Lease Basis *</Label>
               <Select value={S} onValueChange={(e) => C(e)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Lease Basis">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -170,7 +170,7 @@ export function LeaseForm() {
               <div className="space-y-2">
                 <Label>Payment Frequency</Label>
                 <Select value={V} onValueChange={(e) => setValue("installmentsPerYear", e)}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Payment Frequency">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -195,19 +195,19 @@ export function LeaseForm() {
             )}
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Start Date *</Label>
-                <Input type="date" {...register("startDate")} />
+                <Label htmlFor="lease-form-startDate">Start Date *</Label>
+                <Input id="lease-form-startDate" type="date" {...register("startDate")} />
                 {errors.startDate && (
                   <p className="text-xs text-red-500">{errors.startDate.message}</p>
                 )}
               </div>
               <div className="space-y-2">
-                <Label>
+                <Label htmlFor="lease-form-endDate">
                   {S === "yearly"
                     ? "End Date (auto-filled)"
                     : "End Date (leave blank for open-ended)"}
                 </Label>
-                <Input
+                <Input id="lease-form-endDate"
                   type="date"
                   {...register("endDate")}
                   readOnly={S === "yearly"}
@@ -224,15 +224,15 @@ export function LeaseForm() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Monthly Rent (AED) *</Label>
-                <Input type="number" step="0.01" placeholder="1800" {...register("rentAmount")} />
+                <Label htmlFor="lease-form-rentAmount">Monthly Rent (AED) *</Label>
+                <Input id="lease-form-rentAmount" type="number" step="0.01" placeholder="1800" {...register("rentAmount")} />
                 {errors.rentAmount && (
                   <p className="text-xs text-red-500">{errors.rentAmount.message}</p>
                 )}
               </div>
               <div className="space-y-2">
-                <Label>Deposit (AED)</Label>
-                <Input
+                <Label htmlFor="lease-form-depositAmount">Deposit (AED)</Label>
+                <Input id="lease-form-depositAmount"
                   type="number"
                   step="0.01"
                   placeholder="3600"
@@ -244,7 +244,7 @@ export function LeaseForm() {
               <div className="space-y-2">
                 <Label>VAT Rate</Label>
                 <Select defaultValue="0" onValueChange={(e) => setValue("vatRate", e)}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="VAT Rate">
                     <SelectValue placeholder="Select VAT rate" />
                   </SelectTrigger>
                   <SelectContent>

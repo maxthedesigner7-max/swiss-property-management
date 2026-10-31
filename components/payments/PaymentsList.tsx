@@ -395,7 +395,7 @@ export function PaymentsList() {
               Mark Pending
             </Button>
           </div>
-          <Button
+          <Button aria-label="Clear selection"
             size="sm"
             variant="ghost"
             className="h-8 w-8 p-0 text-zinc-500"
@@ -488,7 +488,7 @@ export function PaymentsList() {
             Select all
           </button>
           <Select value={Z} onValueChange={L}>
-            <SelectTrigger className="w-44">
+            <SelectTrigger aria-label="Filter by status" className="w-44">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -500,7 +500,7 @@ export function PaymentsList() {
             </SelectContent>
           </Select>
           <Select value={P} onValueChange={I}>
-            <SelectTrigger className="w-52">
+            <SelectTrigger aria-label="Filter by property" className="w-52">
               <SelectValue placeholder="All Properties" />
             </SelectTrigger>
             <SelectContent>
@@ -513,7 +513,7 @@ export function PaymentsList() {
             </SelectContent>
           </Select>
           <Select value={F} onValueChange={R}>
-            <SelectTrigger className="w-44">
+            <SelectTrigger aria-label="Filter by month" className="w-44">
               <SelectValue placeholder="All Months" />
             </SelectTrigger>
             <SelectContent>
@@ -593,7 +593,7 @@ export function PaymentsList() {
                       key={e.id}
                       className={`flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:flex-nowrap hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors ${B.has(e.id) ? "bg-blue-50 dark:bg-blue-950/30" : ""}`}
                     >
-                      <button
+                      <button role="checkbox" aria-checked={B.has(e.id)} aria-label={`Select payment from ${e.lease.tenant.firstName} ${e.lease.tenant.lastName}, due ${formatDate(e.dueDate)}`}
                         type="button"
                         onClick={(t) => {
                           t.stopPropagation();
@@ -716,7 +716,7 @@ export function PaymentsList() {
                         key={e.id}
                         className={`flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:flex-nowrap hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors ${B.has(e.id) ? "bg-blue-50 dark:bg-blue-950/30" : ""}`}
                       >
-                        <button
+                        <button role="checkbox" aria-checked={B.has(e.id)} aria-label={`Select payment from ${e.lease.tenant.firstName} ${e.lease.tenant.lastName}, due ${formatDate(e.dueDate)}`}
                           type="button"
                           onClick={(t) => {
                             t.stopPropagation();
@@ -794,7 +794,7 @@ export function PaymentsList() {
                                 title="Download receipt"
                                 onClick={(e) => e.stopPropagation()}
                               >
-                                <Button variant="ghost" size="icon" className="h-7 w-7">
+                                <Button aria-label="Download receipt" variant="ghost" size="icon" className="h-7 w-7">
                                   <DownloadSimple size={14} />
                                 </Button>
                               </a>
@@ -849,7 +849,7 @@ export function PaymentsList() {
             <div className="space-y-1.5">
               <Label>Payment Method *</Label>
               <Select value={_X} onValueChange={J}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Payment Method">
                   <SelectValue placeholder="Select method" />
                 </SelectTrigger>
                 <SelectContent>
@@ -864,8 +864,8 @@ export function PaymentsList() {
               )}
             </div>
             <div className="space-y-1.5">
-              <Label>Date Paid</Label>
-              <Input type="date" value={paidOn} onChange={(e) => setPaidOn(e.target.value)} />
+              <Label htmlFor="payments-list-date-paid">Date Paid</Label>
+              <Input id="payments-list-date-paid" type="date" value={paidOn} onChange={(e) => setPaidOn(e.target.value)} />
             </div>
             {ee && (
               <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2">

@@ -159,15 +159,15 @@ export function OwnerDashboard() {
   }
   const { owner, kpis, properties, recentPayments } = d;
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-10">
+    <div className="min-h-screen bg-slate-50 dark:bg-gray-950">
+      <header className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 sticky top-0 z-10">
         <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center">
               <Buildings className="w-4 h-4 text-white" />
             </div>
             <div>
-              <span className="font-semibold text-gray-900 text-sm">
+              <span className="font-semibold text-gray-900 dark:text-gray-100 text-sm">
                 {owner.company ?? `${owner.firstName} ${owner.lastName}`}
               </span>
               <span className="text-xs text-gray-400 ml-2">Investor Portal</span>
@@ -183,7 +183,7 @@ export function OwnerDashboard() {
                 <button
                   key={e.id}
                   onClick={() => $(e.id)}
-                  className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${O === e.id ? "bg-blue-50 text-blue-700" : "text-gray-500 hover:text-gray-800"}`}
+                  className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${O === e.id ? "bg-blue-50 text-blue-700" : "text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"}`}
                 >
                   {e.label}
                 </button>
@@ -191,14 +191,14 @@ export function OwnerDashboard() {
             </nav>
             <button
               onClick={q}
-              className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-red-500 transition-colors"
+              className="flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400 hover:text-red-500 transition-colors"
             >
               <SignOut className="w-4 h-4" />
               Sign Out
             </button>
           </div>
         </div>
-        <div className="sm:hidden flex border-t border-gray-100">
+        <div className="sm:hidden flex border-t border-gray-100 dark:border-gray-800">
           {[
             { id: "dashboard", label: "Portfolio" },
             { id: "documents", label: "Documents" },
@@ -207,7 +207,7 @@ export function OwnerDashboard() {
             <button
               key={e.id}
               onClick={() => $(e.id)}
-              className={`flex-1 py-2.5 text-xs font-medium transition-colors ${O === e.id ? "text-blue-700 border-b-2 border-blue-600" : "text-gray-500"}`}
+              className={`flex-1 py-2.5 text-xs font-medium transition-colors ${O === e.id ? "text-blue-700 border-b-2 border-blue-600" : "text-gray-500 dark:text-gray-400"}`}
             >
               {e.label}
             </button>
@@ -217,27 +217,27 @@ export function OwnerDashboard() {
       <main className="max-w-6xl mx-auto px-4 py-8 space-y-8">
         {O === "documents" && (
           <div>
-            <h2 className="text-xl font-bold text-gray-900 mb-6">Property Documents</h2>
+            <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-6">Property Documents</h2>
             {U ? (
               <div className="animate-pulse space-y-3">
                 {[undefined, undefined, undefined].map((e, t) => (
-                  <div key={t} className="h-14 bg-gray-100 rounded-xl" />
+                  <div key={t} className="h-14 bg-gray-100 dark:bg-gray-800 rounded-xl" />
                 ))}
               </div>
             ) : T.length === 0 ? (
-              <div className="bg-gray-50 rounded-xl border-2 border-dashed border-gray-200 py-16 text-center">
+              <div className="bg-gray-50 dark:bg-gray-800/50 rounded-xl border-2 border-dashed border-gray-200 dark:border-gray-800 py-16 text-center">
                 <FileText className="w-12 h-12 text-gray-300 mx-auto mb-3" />
                 <p className="text-gray-400 font-medium">No documents available</p>
               </div>
             ) : (
-              <div className="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100">
+              <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 divide-y divide-gray-100 dark:divide-gray-800">
                 {T.map((e) => (
                   <div key={e.id} className="flex items-center gap-3 px-4 py-3">
                     <div className="w-9 h-9 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
                       <FileText className="w-4 h-4 text-blue-600" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-900 truncate">{e.name}</p>
+                      <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{e.name}</p>
                       <p className="text-xs text-gray-400">
                         {e.property?.name ?? "—"}
                         {" · "}
@@ -268,13 +268,13 @@ export function OwnerDashboard() {
         {O === "expenses" && (
           <div>
             <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-              <h2 className="text-xl font-bold text-gray-900">Expense Approvals</h2>
-              <div className="flex gap-1 bg-gray-100 rounded-lg p-1">
+              <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">Expense Approvals</h2>
+              <div className="flex gap-1 bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
                 {["PENDING", "APPROVED", "REJECTED"].map((e) => (
                   <button
                     key={e}
                     onClick={() => Y(e)}
-                    className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${G === e ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"}`}
+                    className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${G === e ? "bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 shadow-sm" : "text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"}`}
                   >
                     {e}
                   </button>
@@ -284,11 +284,11 @@ export function OwnerDashboard() {
             {J ? (
               <div className="animate-pulse space-y-3">
                 {[undefined, undefined, undefined].map((e, t) => (
-                  <div key={t} className="h-16 bg-gray-100 rounded-xl" />
+                  <div key={t} className="h-16 bg-gray-100 dark:bg-gray-800 rounded-xl" />
                 ))}
               </div>
             ) : B.length === 0 ? (
-              <div className="bg-gray-50 rounded-xl border-2 border-dashed border-gray-200 py-16 text-center">
+              <div className="bg-gray-50 dark:bg-gray-800/50 rounded-xl border-2 border-dashed border-gray-200 dark:border-gray-800 py-16 text-center">
                 <CheckCircle className="w-12 h-12 text-gray-300 mx-auto mb-3" />
                 <p className="text-gray-400 font-medium">
                   {"No "}
@@ -297,7 +297,7 @@ export function OwnerDashboard() {
                 </p>
               </div>
             ) : (
-              <div className="bg-white rounded-xl border border-gray-200 divide-y divide-gray-100">
+              <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 divide-y divide-gray-100 dark:divide-gray-800">
                 {B.map((e) => (
                   <div key={e.id} className="flex items-center gap-3 px-4 py-3">
                     <div
@@ -312,7 +312,7 @@ export function OwnerDashboard() {
                       )}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-900 truncate">{e.description}</p>
+                      <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{e.description}</p>
                       <p className="text-xs text-gray-400">
                         {e.property.name}
                         {" · "}
@@ -326,7 +326,7 @@ export function OwnerDashboard() {
                         {e.vendor ? ` \xb7 ${e.vendor}` : ""}
                       </p>
                     </div>
-                    <span className="font-semibold text-gray-900 text-sm flex-shrink-0">
+                    <span className="font-semibold text-gray-900 dark:text-gray-100 text-sm flex-shrink-0">
                       {Z(Number(e.amount))}
                     </span>
                     {e.approvalStatus === "PENDING" && (
@@ -354,11 +354,11 @@ export function OwnerDashboard() {
         {O === "dashboard" && (
           <>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
                 {"Welcome back, "}
                 {owner.firstName}
               </h1>
-              <p className="text-gray-500 text-sm mt-1">
+              <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">
                 {new Date().toLocaleDateString("en-AE", {
                   weekday: "long",
                   day: "numeric",
@@ -400,24 +400,24 @@ export function OwnerDashboard() {
                   color: "text-orange-600 bg-orange-50",
                 },
               ].map((e) => (
-                <div key={e.label} className="bg-white rounded-xl border border-gray-200 p-4">
+                <div key={e.label} className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-4">
                   <div className={`inline-flex p-2 rounded-lg mb-3 ${e.color}`}>
                     <e.icon className="w-4 h-4" />
                   </div>
-                  <p className="text-xs text-gray-500">{e.label}</p>
-                  <p className="font-bold text-gray-900 mt-0.5 text-sm leading-tight">{e.value}</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">{e.label}</p>
+                  <p className="font-bold text-gray-900 dark:text-gray-100 mt-0.5 text-sm leading-tight">{e.value}</p>
                 </div>
               ))}
             </div>
             {kpis.totalMonthlyRent > 0 && (
-              <div className="bg-white rounded-xl border border-gray-200 p-5">
+              <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-5">
                 <div className="flex items-center justify-between mb-3">
                   <div>
-                    <h2 className="text-sm font-semibold text-gray-900">Revenue This Month</h2>
+                    <h2 className="text-sm font-semibold text-gray-900 dark:text-gray-100">Revenue This Month</h2>
                     <p className="text-xs text-gray-400 mt-0.5">Collected vs. expected rent</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-xl font-bold text-gray-900">{Z(kpis.collectedThisMonth)}</p>
+                    <p className="text-xl font-bold text-gray-900 dark:text-gray-100">{Z(kpis.collectedThisMonth)}</p>
                     <p className="text-xs text-gray-400">
                       {"of "}
                       {Z(kpis.totalMonthlyRent)}
@@ -425,7 +425,7 @@ export function OwnerDashboard() {
                     </p>
                   </div>
                 </div>
-                <div className="w-full h-2 bg-gray-100 rounded-full overflow-hidden">
+                <div className="w-full h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all ${kpis.collectedThisMonth >= kpis.totalMonthlyRent ? "bg-emerald-500" : kpis.collectedThisMonth / kpis.totalMonthlyRent >= 0.5 ? "bg-blue-500" : "bg-orange-400"}`}
                     style={{
@@ -450,20 +450,20 @@ export function OwnerDashboard() {
               </div>
             )}
             <div>
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">Your Properties</h2>
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Your Properties</h2>
               <div className="space-y-3">
                 {properties.map((e) => (
                   <div
                     key={e.id}
-                    className="bg-white rounded-xl border border-gray-200 overflow-hidden"
+                    className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden"
                   >
                     <div
-                      className="flex items-center justify-between px-5 py-4 cursor-pointer hover:bg-gray-50 transition-colors"
+                      className="flex items-center justify-between px-5 py-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
                       onClick={() => w(H === e.id ? null : e.id)}
                     >
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium text-gray-900">{e.name}</p>
-                        <p className="text-xs text-gray-500">
+                        <p className="font-medium text-gray-900 dark:text-gray-100">{e.name}</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
                           {e.city}
                           {", "}
                           {e.emirate}
@@ -474,8 +474,8 @@ export function OwnerDashboard() {
                       <div className="flex items-center gap-6 flex-shrink-0 text-sm mr-4">
                         <div className="text-right">
                           <p className="text-xs text-gray-400">Occupancy</p>
-                          <p className="font-semibold text-gray-800">{e.occupancyRate}%</p>
-                          <div className="w-16 h-1.5 bg-gray-100 rounded-full mt-1 overflow-hidden">
+                          <p className="font-semibold text-gray-800 dark:text-gray-200">{e.occupancyRate}%</p>
+                          <div className="w-16 h-1.5 bg-gray-100 dark:bg-gray-800 rounded-full mt-1 overflow-hidden">
                             <div
                               className={`h-full rounded-full ${e.occupancyRate >= 80 ? "bg-green-500" : e.occupancyRate >= 50 ? "bg-amber-400" : "bg-red-400"}`}
                               style={{ width: `${e.occupancyRate}%` }}
@@ -484,11 +484,11 @@ export function OwnerDashboard() {
                         </div>
                         <div className="text-right">
                           <p className="text-xs text-gray-400">Monthly Rent</p>
-                          <p className="font-semibold text-gray-800">{Z(e.monthlyRent)}</p>
+                          <p className="font-semibold text-gray-800 dark:text-gray-200">{Z(e.monthlyRent)}</p>
                         </div>
                         <div className="text-right">
                           <p className="text-xs text-gray-400">Your ShareNetwork</p>
-                          <p className="font-semibold text-gray-800">{e.sharePercent}%</p>
+                          <p className="font-semibold text-gray-800 dark:text-gray-200">{e.sharePercent}%</p>
                         </div>
                       </div>
                       {H === e.id ? (
@@ -498,34 +498,34 @@ export function OwnerDashboard() {
                       )}
                     </div>
                     {H === e.id && (
-                      <div className="border-t border-gray-100 p-4">
-                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">
+                      <div className="border-t border-gray-100 dark:border-gray-800 p-4">
+                        <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-3">
                           Units
                         </p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
                           {e.units.map((e) => (
                             <div
                               key={e.id}
-                              className={`rounded-lg p-3 border text-sm ${e.occupied ? "bg-green-50 border-green-200" : "bg-gray-50 border-gray-200"}`}
+                              className={`rounded-lg p-3 border text-sm ${e.occupied ? "bg-green-50 border-green-200" : "bg-gray-50 dark:bg-gray-800/50 border-gray-200 dark:border-gray-800"}`}
                             >
                               <div className="flex items-center justify-between mb-1">
-                                <span className="font-medium text-gray-800">
+                                <span className="font-medium text-gray-800 dark:text-gray-200">
                                   {"Unit "}
                                   {e.unitNumber}
                                 </span>
                                 <span
-                                  className={`text-xs px-1.5 py-0.5 rounded font-medium ${e.occupied ? "bg-green-100 text-green-700" : "bg-gray-200 text-gray-500"}`}
+                                  className={`text-xs px-1.5 py-0.5 rounded font-medium ${e.occupied ? "bg-green-100 text-green-700" : "bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400"}`}
                                 >
                                   {e.occupied ? "Occupied" : "Vacant"}
                                 </span>
                               </div>
                               {e.tenant && (
-                                <p className="text-xs text-gray-600">
+                                <p className="text-xs text-gray-600 dark:text-gray-300">
                                   {e.tenant.firstName} {e.tenant.lastName}
                                 </p>
                               )}
                               {e.rentAmount && (
-                                <p className="text-xs text-gray-500 mt-1">{Z(e.rentAmount)}/year</p>
+                                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">{Z(e.rentAmount)}/year</p>
                               )}
                             </div>
                           ))}
@@ -538,29 +538,29 @@ export function OwnerDashboard() {
             </div>
             {recentPayments.length > 0 && (
               <div>
-                <h2 className="text-lg font-semibold text-gray-900 mb-4">This Month's Payments</h2>
-                <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-                  <div className="divide-y divide-gray-100">
+                <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">This Month's Payments</h2>
+                <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
+                  <div className="divide-y divide-gray-100 dark:divide-gray-800">
                     {recentPayments.map((e) => (
                       <div key={e.id} className="flex items-center justify-between px-5 py-3">
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-gray-800 truncate">{e.tenant}</p>
-                          <p className="text-xs text-gray-500 truncate">{e.unit}</p>
+                          <p className="text-sm font-medium text-gray-800 dark:text-gray-200 truncate">{e.tenant}</p>
+                          <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{e.unit}</p>
                         </div>
                         <div className="flex items-center gap-4 flex-shrink-0 text-sm">
                           <span
-                            className={`text-xs px-2 py-0.5 rounded font-medium ${A[e.status] ?? "bg-gray-100 text-gray-600"}`}
+                            className={`text-xs px-2 py-0.5 rounded font-medium ${A[e.status] ?? "bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300"}`}
                           >
                             {e.status}
                           </span>
-                          <span className="text-gray-500 text-xs">
+                          <span className="text-gray-500 dark:text-gray-400 text-xs">
                             {new Date(e.dueDate).toLocaleDateString("en-AE", {
                               day: "2-digit",
                               month: "short",
                               year: "numeric",
                             })}
                           </span>
-                          <span className="font-semibold text-gray-900">{Z(e.amount)}</span>
+                          <span className="font-semibold text-gray-900 dark:text-gray-100">{Z(e.amount)}</span>
                         </div>
                       </div>
                     ))}
@@ -570,9 +570,9 @@ export function OwnerDashboard() {
             )}
             {properties.length > 0 && (
               <div>
-                <h2 className="text-lg font-semibold text-gray-900 mb-4">Your Payout Summary</h2>
-                <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-                  <div className="divide-y divide-gray-100">
+                <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Your Payout Summary</h2>
+                <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 overflow-hidden">
+                  <div className="divide-y divide-gray-100 dark:divide-gray-800">
                     {properties.map((e) => {
                       const t = Math.round(e.monthlyRent * (e.sharePercent / 100));
                       const l = Math.round(
@@ -586,7 +586,7 @@ export function OwnerDashboard() {
                       return (
                         <div key={e.id} className="flex items-center justify-between px-5 py-4">
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-gray-900 truncate">{e.name}</p>
+                            <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{e.name}</p>
                             <p className="text-xs text-gray-400 mt-0.5">
                               {e.sharePercent}
                               {"% ownership · "}
@@ -595,7 +595,7 @@ export function OwnerDashboard() {
                             </p>
                           </div>
                           <div className="text-right flex-shrink-0">
-                            <p className="text-sm font-bold text-gray-900">
+                            <p className="text-sm font-bold text-gray-900 dark:text-gray-100">
                               {Z(t)}
                               <span className="text-xs text-gray-400 font-normal">
                                 /mo expected
@@ -610,9 +610,9 @@ export function OwnerDashboard() {
                       );
                     })}
                   </div>
-                  <div className="flex items-center justify-between px-5 py-3 bg-gray-50 border-t border-gray-200">
-                    <p className="text-sm font-semibold text-gray-700">Total your share</p>
-                    <p className="text-sm font-bold text-gray-900">
+                  <div className="flex items-center justify-between px-5 py-3 bg-gray-50 dark:bg-gray-800/50 border-t border-gray-200 dark:border-gray-800">
+                    <p className="text-sm font-semibold text-gray-700 dark:text-gray-300">Total your share</p>
+                    <p className="text-sm font-bold text-gray-900 dark:text-gray-100">
                       {Z(
                         properties.reduce(
                           (e, a) => e + Math.round(a.monthlyRent * (a.sharePercent / 100)),
@@ -625,20 +625,20 @@ export function OwnerDashboard() {
                 </div>
               </div>
             )}
-            <div className="bg-white rounded-xl border border-gray-200 p-6">
-              <h2 className="text-base font-semibold text-gray-900 mb-1">
+            <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6">
+              <h2 className="text-base font-semibold text-gray-900 dark:text-gray-100 mb-1">
                 Download Owner Statement
               </h2>
-              <p className="text-sm text-gray-500 mb-4">
+              <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
                 Monthly income & expense report as a PDF.
               </p>
               <div className="flex flex-wrap items-end gap-3">
                 <div>
-                  <label className="text-xs text-gray-500 block mb-1">Property</label>
-                  <select
+                  <label htmlFor="owner-dashboard-property" className="text-xs text-gray-500 dark:text-gray-400 block mb-1">Property</label>
+                  <select id="owner-dashboard-property"
                     value={S}
                     onChange={(e) => D(e.target.value)}
-                    className="h-9 rounded-md border border-gray-300 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-9 rounded-md border border-gray-300 dark:border-gray-700 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     {properties.map((e) => (
                       <option key={e.id} value={e.id}>
@@ -648,11 +648,11 @@ export function OwnerDashboard() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs text-gray-500 block mb-1">Month</label>
-                  <select
+                  <label htmlFor="owner-dashboard-month" className="text-xs text-gray-500 dark:text-gray-400 block mb-1">Month</label>
+                  <select id="owner-dashboard-month"
                     value={F}
                     onChange={(e) => L(e.target.value)}
-                    className="h-9 rounded-md border border-gray-300 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-9 rounded-md border border-gray-300 dark:border-gray-700 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     {E.map((e, t) => (
                       <option key={t + 1} value={String(t + 1)}>
@@ -662,11 +662,11 @@ export function OwnerDashboard() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-xs text-gray-500 block mb-1">Year</label>
-                  <select
+                  <label htmlFor="owner-dashboard-year" className="text-xs text-gray-500 dark:text-gray-400 block mb-1">Year</label>
+                  <select id="owner-dashboard-year"
                     value={C}
                     onChange={(e) => R(e.target.value)}
-                    className="h-9 rounded-md border border-gray-300 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="h-9 rounded-md border border-gray-300 dark:border-gray-700 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     {M.map((e) => (
                       <option key={e} value={String(e)}>

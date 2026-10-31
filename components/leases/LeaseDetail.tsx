@@ -196,37 +196,37 @@ function V({ leaseId, tenantEmail, tenantName }) {
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <Label>Signer Name</Label>
-              <Input
+              <Label htmlFor="lease-detail-signer-name">Signer Name</Label>
+              <Input id="lease-detail-signer-name"
                 value={CP.signerName}
                 onChange={(e) => g((a) => ({ ...a, signerName: e.target.value }))}
               />
             </div>
             <div>
-              <Label>Signer Email</Label>
-              <Input
+              <Label htmlFor="lease-detail-signer-email">Signer Email</Label>
+              <Input id="lease-detail-signer-email"
                 type="email"
                 value={CP.signerEmail}
                 onChange={(e) => g((a) => ({ ...a, signerEmail: e.target.value }))}
               />
             </div>
             <div>
-              <Label>
+              <Label htmlFor="lease-detail-document-url">
                 {"Document URL "}
                 <span className="text-zinc-400 font-normal">(optional — hosted PDF)</span>
               </Label>
-              <Input
+              <Input id="lease-detail-document-url"
                 placeholder="https://..."
                 value={CP.documentUrl}
                 onChange={(e) => g((a) => ({ ...a, documentUrl: e.target.value }))}
               />
             </div>
             <div>
-              <Label>
+              <Label htmlFor="lease-detail-message-to-signer">
                 {"Message to signer "}
                 <span className="text-zinc-400 font-normal">(optional)</span>
               </Label>
-              <Input
+              <Input id="lease-detail-message-to-signer"
                 placeholder="Please review and sign..."
                 value={CP.message}
                 onChange={(e) => g((a) => ({ ...a, message: e.target.value }))}
@@ -327,14 +327,14 @@ function B({ open, onOpenChange, leaseId, defaultAmount, onSuccess }) {
         <form onSubmit={handleSubmit((e) => y(e, false))} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Amount (AED) *</Label>
-              <Input type="number" step="0.01" {...register("amount")} />
+              <Label htmlFor="lease-detail-amount">Amount (AED) *</Label>
+              <Input id="lease-detail-amount" type="number" step="0.01" {...register("amount")} />
               {errors.amount && <p className="text-xs text-red-500">{errors.amount.message}</p>}
             </div>
             <div className="space-y-2">
               <Label>Status *</Label>
               <Select defaultValue="PENDING" onValueChange={(e) => setValue("status", e)}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Status">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -348,8 +348,8 @@ function B({ open, onOpenChange, leaseId, defaultAmount, onSuccess }) {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Due Date *</Label>
-              <Input
+              <Label htmlFor="lease-detail-due-date">Due Date *</Label>
+              <Input id="lease-detail-due-date"
                 type="date"
                 {...v}
                 onChange={(e) => {
@@ -363,14 +363,14 @@ function B({ open, onOpenChange, leaseId, defaultAmount, onSuccess }) {
               {errors.dueDate && <p className="text-xs text-red-500">{errors.dueDate.message}</p>}
             </div>
             <div className="space-y-2">
-              <Label>Paid Date</Label>
-              <Input type="date" {...register("paidDate")} />
+              <Label htmlFor="lease-detail-paidDate">Paid Date</Label>
+              <Input id="lease-detail-paidDate" type="date" {...register("paidDate")} />
             </div>
           </div>
           <div className="space-y-2">
             <Label>Payment Method</Label>
             <Select onValueChange={(e) => setValue("method", e)}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Payment Method">
                 <SelectValue placeholder="Select method" />
               </SelectTrigger>
               <SelectContent>
@@ -382,8 +382,8 @@ function B({ open, onOpenChange, leaseId, defaultAmount, onSuccess }) {
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>Notes</Label>
-            <Textarea placeholder="Optional notes..." {...register("notes")} />
+            <Label htmlFor="lease-detail-notes">Notes</Label>
+            <Textarea id="lease-detail-notes" placeholder="Optional notes..." {...register("notes")} />
           </div>
           {CP && (
             <div className="rounded-md border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/30 px-3 py-2">
@@ -671,12 +671,13 @@ export function LeaseDetail({ id }) {
     .filter((e) => e.status === "PAID")
     .reduce((e, a) => e + Number(a.amount), 0);
   return (
-    <div className="flex-1 p-6 space-y-6 max-w-4xl">
+    <div className="flex-1 p-4 md:p-6 space-y-6 max-w-4xl">
       <Card>
-        <CardContent className="p-6">
-          <div className="flex items-start justify-between">
-            <div>
-              <div className="flex items-center gap-3 mb-3">
+        <CardContent className="p-4 sm:p-6">
+          {/* Stacks on phones: side by side the details overlapped and buttons were cut off. */}
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-3 mb-3">
                 <h2 className="text-xl font-bold">
                   {x.tenant.firstName} {x.tenant.lastName}
                 </h2>
@@ -739,7 +740,7 @@ export function LeaseDetail({ id }) {
             </div>
             <div className="flex flex-col gap-2">
               <Select value={x.status} onValueChange={e1}>
-                <SelectTrigger className="w-40">
+                <SelectTrigger aria-label="Lease status" className="w-40">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -804,8 +805,8 @@ export function LeaseDetail({ id }) {
               </Button>
             </div>
           </div>
-          <div className="mt-6 pt-4 border-t border-zinc-100 dark:border-zinc-800 flex items-start justify-between gap-4">
-            <div className="flex items-center gap-6">
+          <div className="mt-6 pt-4 border-t border-zinc-100 dark:border-zinc-800 flex flex-wrap items-start justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <div>
                 <p className="text-xs text-muted-foreground">Payment Frequency</p>
                 <p className="text-sm font-medium">
@@ -960,13 +961,13 @@ export function LeaseDetail({ id }) {
         </CardContent>
       </Card>
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
           <CardTitle className="text-base flex items-center gap-2">
             <CreditCard className="w-4 h-4" />
             {" Payments ("}
             {x.payments.length})
           </CardTitle>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {!x.endDate && x.status === "ACTIVE" && (
               <Button size="sm" variant="outline" onClick={ae} disabled={A}>
                 {A ? <CircleNotch className="w-4 h-4 animate-spin" /> : <CalendarPlus className="w-4 h-4" />}
@@ -1091,7 +1092,7 @@ export function LeaseDetail({ id }) {
               <div className="space-y-1.5">
                 <Label>Deposit Paid</Label>
                 <Select value={ed} onValueChange={ec}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Deposit Paid">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1186,7 +1187,7 @@ export function LeaseDetail({ id }) {
             <div className="space-y-1.5">
               <Label>VAT Rate</Label>
               <Select value={eg} onValueChange={ej}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="VAT Rate">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

@@ -3,22 +3,25 @@
 import { ArrowLeft, CheckCircle, DownloadSimple } from "@phosphor-icons/react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { BUSINESS_TIME_ZONE } from "@/lib/dates";
 import { formatCurrency, formatDate } from "@/lib/utils";
 export function ReceiptPreview({ payment }) {
   var c;
   const d = `${payment.lease.tenant.firstName} ${payment.lease.tenant.lastName}`;
   const m = payment.lease.unit.property;
-  const o = new Date(payment.lease.startDate).toLocaleDateString("en-AE", {
+  // The month the bill is for (it showed the lease's start month), in UAE time.
+  const o = new Date(payment.dueDate).toLocaleDateString("en-AE", {
     month: "long",
     year: "numeric",
+    timeZone: BUSINESS_TIME_ZONE,
   });
   return (
     <div className="flex-1 p-6">
       <div className="mb-6 flex items-center justify-between">
         <Button variant="ghost" size="sm" asChild={true}>
-          <Link href="/billing">
+          <Link href={`/payments/${payment.id}`}>
             <ArrowLeft className="w-4 h-4" />
-            Back to Billing
+            Back to Payment
           </Link>
         </Button>
         {payment.receiptNumber && (

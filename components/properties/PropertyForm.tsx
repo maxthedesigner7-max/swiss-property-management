@@ -218,7 +218,7 @@ export function PropertyForm({ property, defaultBrand }) {
             <div className="space-y-2">
               <Label htmlFor="type">Type *</Label>
               <Select defaultValue={property?.type} onValueChange={(e) => setValue("type", e)}>
-                <SelectTrigger>
+                <SelectTrigger id="type">
                   <SelectValue placeholder="Select type" />
                 </SelectTrigger>
                 <SelectContent>
@@ -239,7 +239,7 @@ export function PropertyForm({ property, defaultBrand }) {
                 defaultValue={property ? property.brand : (defaultBrand ?? "SWISS_PROPERTIES")}
                 onValueChange={(e) => setValue("brand", e)}
               >
-                <SelectTrigger>
+                <SelectTrigger id="brand">
                   <SelectValue placeholder="Select workspace" />
                 </SelectTrigger>
                 <SelectContent>
@@ -288,7 +288,7 @@ export function PropertyForm({ property, defaultBrand }) {
                   defaultValue={property?.emirate}
                   onValueChange={(e) => setValue("emirate", e)}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Emirate">
                     <SelectValue placeholder="Select emirate" />
                   </SelectTrigger>
                   <SelectContent>
@@ -333,7 +333,7 @@ export function PropertyForm({ property, defaultBrand }) {
                         alt={`Property thumbnail ${t + 1}`}
                         className="w-full h-full object-cover"
                       />
-                      <button
+                      <button aria-label="Remove photo"
                         type="button"
                         onClick={() => {
                           V((a) => a.filter((a) => a !== e));
@@ -350,6 +350,7 @@ export function PropertyForm({ property, defaultBrand }) {
                 <input
                   type="file"
                   id="file-upload"
+                  aria-label="Upload property photos"
                   accept="image/*"
                   multiple={true}
                   disabled={H}

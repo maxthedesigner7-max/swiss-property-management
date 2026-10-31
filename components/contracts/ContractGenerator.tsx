@@ -312,26 +312,26 @@ function CK({ lease, onCollapse }) {
           </DialogHeader>
           <div className="space-y-3">
             <div>
-              <label className="text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1 block">
+              <label htmlFor="contract-generator-full-name" className="text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1 block">
                 Full Name
               </label>
-              <Input
+              <Input id="contract-generator-full-name"
                 value={A}
                 onChange={(e) => R(e.target.value)}
                 placeholder="e.g. Ahmed Al Suwaidi"
               />
             </div>
             <div>
-              <label className="text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1 block">
+              <label htmlFor="contract-generator-nationality" className="text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1 block">
                 Nationality
               </label>
-              <Input value={F} onChange={(e) => T(e.target.value)} placeholder="e.g. UAE" />
+              <Input id="contract-generator-nationality" value={F} onChange={(e) => T(e.target.value)} placeholder="e.g. UAE" />
             </div>
             <div>
-              <label className="text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1 block">
+              <label htmlFor="contract-generator-emirates-id" className="text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1 block">
                 Emirates ID
               </label>
-              <Input
+              <Input id="contract-generator-emirates-id"
                 value={V}
                 onChange={(e) => H(e.target.value)}
                 placeholder="e.g. 784-XXXX-XXXXXXX-X"

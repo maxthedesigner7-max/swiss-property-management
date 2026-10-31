@@ -9,4 +9,4 @@ export default function CollectionsPage() {
     </div>
   );
 }
-export const metadata = { title: "Collections | Swiss Properties" };
+export const metadata = { title: "Collections" };

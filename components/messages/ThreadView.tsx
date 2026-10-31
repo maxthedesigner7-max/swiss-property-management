@@ -88,7 +88,7 @@ export function ThreadView({ threadId }) {
             }
           }}
         />
-        <Button onClick={b} disabled={f || !CP.trim()} className="self-end">
+        <Button aria-label="Send reply" onClick={b} disabled={f || !CP.trim()} className="self-end">
           {f ? (
             <CircleNotch className="w-4 h-4 animate-spin" />
           ) : (

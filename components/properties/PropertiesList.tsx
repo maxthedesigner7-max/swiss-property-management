@@ -183,7 +183,7 @@ function M({ context, fields, values, onChange, onApply }) {
                     >
                       {a.name}
                     </button>
-                    <button
+                    <button aria-label={`Delete saved view ${a.name}`}
                       onClick={() => {
                         var t;
                         let l;
@@ -412,7 +412,7 @@ export function PropertiesList({ initialProperties }) {
         </p>
         <div className="flex items-center gap-2 ml-auto">
           <Select value={V} onValueChange={(e) => Z(e)}>
-            <SelectTrigger className="w-36 h-9 text-sm">
+            <SelectTrigger aria-label="Sort by" className="w-36 h-9 text-sm">
               <SelectValue placeholder="Sort by" />
             </SelectTrigger>
             <SelectContent>
@@ -457,7 +457,7 @@ export function PropertiesList({ initialProperties }) {
           />
         </div>
         <Select value={m} onValueChange={u}>
-          <SelectTrigger className="w-full sm:w-44">
+          <SelectTrigger aria-label="Filter by type" className="w-full sm:w-44">
             <SelectValue placeholder="All Types" />
           </SelectTrigger>
           <SelectContent>
@@ -470,7 +470,7 @@ export function PropertiesList({ initialProperties }) {
           </SelectContent>
         </Select>
         <Select value={b} onValueChange={v}>
-          <SelectTrigger className="w-full sm:w-44">
+          <SelectTrigger aria-label="Filter by emirate" className="w-full sm:w-44">
             <SelectValue placeholder="All Emirates" />
           </SelectTrigger>
           <SelectContent>

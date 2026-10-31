@@ -39,6 +39,14 @@ const i = {
   edit: "Edit",
   import: "Import",
 };
+// Breadcrumb levels that are real pages; others (e.g. /units, /billing) are shown as text.
+const LINKABLE_SECTIONS = new Set([
+  "/calendar", "/messages", "/properties", "/tenants", "/leases", "/contracts", "/payments",
+  "/collections", "/accounting", "/reports", "/audit", "/users", "/account",
+]);
+const isLinkable = (href: string) =>
+  href === "/" || LINKABLE_SECTIONS.has(href) || /^\/(properties|tenants|leases|payments|messages|units)\/[^/]+$/.test(href);
+
 function CC({ className }) {
   const d = (function (e) {
     const a = e.split("/").filter(Boolean);
@@ -64,13 +72,23 @@ function CC({ className }) {
         const s = l === d.length - 1;
         return (
           <span key={e.href} className="flex items-center gap-1">
+            {l > 0 && <CaretRight className="w-3 h-3 text-zinc-300 dark:text-zinc-600 flex-shrink-0" />}
             {l === 0 ? (
-              <House className="w-3 h-3 text-zinc-400" />
-            ) : (
-              <CaretRight className="w-3 h-3 text-zinc-300 dark:text-zinc-600 flex-shrink-0" />
-            )}
-            {s ? (
-              <span className="text-zinc-700 dark:text-zinc-300 font-medium truncate max-w-[160px]">
+              <Link
+                href="/"
+                aria-label="Dashboard"
+                className="text-zinc-500 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+              >
+                <House className="w-3 h-3" />
+              </Link>
+            ) : s || !isLinkable(e.href) ? (
+              <span
+                aria-current={s ? "page" : undefined}
+                className={cn(
+                  "truncate",
+                  s ? "text-zinc-700 dark:text-zinc-300 font-medium max-w-[160px]" : "text-zinc-500 dark:text-zinc-400 max-w-[120px]",
+                )}
+              >
                 {e.label}
               </span>
             ) : (
@@ -78,7 +96,7 @@ function CC({ className }) {
                 href={e.href}
                 className="text-zinc-400 dark:text-zinc-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors truncate max-w-[120px]"
               >
-                {l === 0 ? null : e.label}
+                {e.label}
               </Link>
             )}
           </span>

@@ -176,10 +176,10 @@ export function AuditLogPage() {
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+            <label htmlFor="audit-log-page-entity" className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
               Entity
             </label>
-            <select
+            <select id="audit-log-page-entity"
               value={k}
               onChange={(e) => {
                 z(e.target.value);
@@ -195,10 +195,10 @@ export function AuditLogPage() {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+            <label htmlFor="audit-log-page-action" className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
               Action
             </label>
-            <select
+            <select id="audit-log-page-action"
               value={v}
               onChange={(e) => {
                 y(e.target.value);
@@ -214,10 +214,10 @@ export function AuditLogPage() {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+            <label htmlFor="audit-log-page-from" className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
               From
             </label>
-            <input
+            <input id="audit-log-page-from"
               type="date"
               value={M}
               onChange={(e) => {
@@ -228,10 +228,10 @@ export function AuditLogPage() {
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+            <label htmlFor="audit-log-page-to" className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
               To
             </label>
-            <input
+            <input id="audit-log-page-to"
               type="date"
               value={A}
               onChange={(e) => {

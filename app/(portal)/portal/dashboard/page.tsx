@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PortalDashboard } from "@/components/portal/PortalDashboard";
 import { getPortalSession } from "@/lib/portal-auth";
+
+export const metadata = { title: "My Home" };
 async function DashboardPage() {
   if (!(await getPortalSession())) {
     redirect("/portal/login");

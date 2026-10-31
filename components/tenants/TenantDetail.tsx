@@ -96,11 +96,11 @@ export function TenantDetail({ id }) {
   }
   const q = h.leases.find((e) => e.status === "ACTIVE");
   return (
-    <div className="flex-1 p-6 space-y-6 max-w-4xl">
+    <div className="flex-1 p-4 md:p-6 space-y-6 max-w-4xl">
       <Card>
-        <CardContent className="p-6">
-          <div className="flex items-start justify-between">
-            <div className="flex items-center gap-4">
+        <CardContent className="p-4 sm:p-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="flex min-w-0 items-center gap-4">
               <div className="w-14 h-14 bg-blue-50 dark:bg-blue-950/40 rounded-full flex items-center justify-center text-blue-700 dark:text-blue-400 font-bold text-lg">
                 {getInitials(`${h.firstName} ${h.lastName}`)}
               </div>
@@ -172,7 +172,7 @@ export function TenantDetail({ id }) {
         </CardContent>
       </Card>
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
           <CardTitle className="text-base flex items-center gap-2">
             <FileText className="w-4 h-4" />
             {" Leases"}

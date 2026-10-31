@@ -284,11 +284,11 @@ export function PaymentDetail({ id }) {
       <div className="h-48 bg-zinc-200 dark:bg-zinc-800 rounded-lg" />
     </div>
   ) : C ? (
-    <div className="flex-1 p-6 max-w-2xl space-y-6">
+    <div className="flex-1 p-4 md:p-6 max-w-2xl space-y-6">
       <Card>
-        <CardContent className="p-6 space-y-6">
-          <div className="flex items-start justify-between">
-            <div>
+        <CardContent className="p-4 sm:p-6 space-y-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0">
               <div className="flex items-center gap-3 mb-3">
                 <h2 className="text-xl font-bold">{formatCurrency(Number(C.amount))}</h2>
                 <StatusBadge status={C.status} />
@@ -374,7 +374,7 @@ export function PaymentDetail({ id }) {
                 </Button>
               )}
               <Select value={C.status} onValueChange={ev}>
-                <SelectTrigger className="w-36">
+                <SelectTrigger aria-label="Payment status" className="w-36">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -426,7 +426,7 @@ export function PaymentDetail({ id }) {
         </CardContent>
       </Card>
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
           <CardTitle className="text-base flex items-center gap-2">
             <Warning className="w-4 h-4 text-red-500" />
             {" Late Fees"}
@@ -494,7 +494,7 @@ export function PaymentDetail({ id }) {
                         {" Waive"}
                       </Button>
                     )}
-                    <Button
+                    <Button aria-label="Delete late fee"
                       size="sm"
                       variant="ghost"
                       className="h-7 w-7 p-0 text-red-500 hover:text-red-700"
@@ -516,8 +516,8 @@ export function PaymentDetail({ id }) {
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <Label>Percentage (%)</Label>
-              <Input
+              <Label htmlFor="payment-detail-percentage">Percentage (%)</Label>
+              <Input id="payment-detail-percentage"
                 type="number"
                 min={0.01}
                 step={0.01}
@@ -585,16 +585,16 @@ export function PaymentDetail({ id }) {
               </div>
             )}
             <div className="space-y-1.5">
-              <Label>Waived By *</Label>
-              <Input
+              <Label htmlFor="payment-detail-waived-by">Waived By *</Label>
+              <Input id="payment-detail-waived-by"
                 value={Q}
                 onChange={(e) => Y(e.target.value)}
                 placeholder="Name or employee ID"
               />
             </div>
             <div className="space-y-1.5">
-              <Label>Notes</Label>
-              <Input
+              <Label htmlFor="payment-detail-notes">Notes</Label>
+              <Input id="payment-detail-notes"
                 value={ee}
                 onChange={(e) => ea(e.target.value)}
                 placeholder="Reason for waiving..."
@@ -624,7 +624,7 @@ export function PaymentDetail({ id }) {
             <div className="space-y-1.5">
               <Label>Payment Method *</Label>
               <Select value={M} onValueChange={D}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Payment Method">
                   <SelectValue placeholder="Select method" />
                 </SelectTrigger>
                 <SelectContent>
@@ -636,8 +636,8 @@ export function PaymentDetail({ id }) {
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label>Date Paid</Label>
-              <Input type="date" value={L} onChange={(e) => S(e.target.value)} />
+              <Label htmlFor="payment-detail-date-paid">Date Paid</Label>
+              <Input id="payment-detail-date-paid" type="date" value={L} onChange={(e) => S(e.target.value)} />
             </div>
             {R && (
               <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2">
@@ -678,7 +678,7 @@ export function PaymentDetail({ id }) {
             <div className="space-y-1.5">
               <Label>Payment Method *</Label>
               <Select value={ec} onValueChange={ed}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Payment Method">
                   <SelectValue placeholder="Select method" />
                 </SelectTrigger>
                 <SelectContent>
@@ -728,8 +728,8 @@ export function PaymentDetail({ id }) {
               {" bill. Use Mark Paid once the full amount is in."}
             </p>
             <div className="space-y-1.5">
-              <Label>Amount Received (AED) *</Label>
-              <Input
+              <Label htmlFor="payment-detail-amount-received">Amount Received (AED) *</Label>
+              <Input id="payment-detail-amount-received"
                 type="number"
                 min={0.01}
                 step={0.01}
@@ -738,13 +738,13 @@ export function PaymentDetail({ id }) {
               />
             </div>
             <div className="space-y-1.5">
-              <Label>Date Received</Label>
-              <Input type="date" value={partialDate} onChange={(e) => setPartialDate(e.target.value)} />
+              <Label htmlFor="payment-detail-date-received">Date Received</Label>
+              <Input id="payment-detail-date-received" type="date" value={partialDate} onChange={(e) => setPartialDate(e.target.value)} />
             </div>
             <div className="space-y-1.5">
               <Label>Payment Method *</Label>
               <Select value={partialMethod} onValueChange={setPartialMethod}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Payment Method">
                   <SelectValue placeholder="Select method" />
                 </SelectTrigger>
                 <SelectContent>

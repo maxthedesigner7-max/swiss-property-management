@@ -139,7 +139,7 @@ export function RecordPaymentDialog({ open, onClose, onSuccess }) {
               </p>
             </div>
           </div>
-          <button
+          <button aria-label="Close"
             onClick={() => {
               D();
               onClose();
@@ -192,10 +192,10 @@ export function RecordPaymentDialog({ open, onClose, onSuccess }) {
         ) : (
           <form onSubmit={M} className="px-6 py-5 space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide mb-1.5">
+              <label htmlFor="record-payment-dialog-tenant-lease" className="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide mb-1.5">
                 Tenant / Lease
               </label>
-              <select
+              <select id="record-payment-dialog-tenant-lease"
                 value={d}
                 onChange={(e) => u(e.target.value)}
                 className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -214,10 +214,10 @@ export function RecordPaymentDialog({ open, onClose, onSuccess }) {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide mb-1.5">
+                <label htmlFor="record-payment-dialog-amount" className="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide mb-1.5">
                   Amount (AED)
                 </label>
-                <input
+                <input id="record-payment-dialog-amount"
                   type="number"
                   min="0.01"
                   step="0.01"
@@ -228,10 +228,10 @@ export function RecordPaymentDialog({ open, onClose, onSuccess }) {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide mb-1.5">
+                <label htmlFor="record-payment-dialog-status" className="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide mb-1.5">
                   Status
                 </label>
-                <select
+                <select id="record-payment-dialog-status"
                   value={h}
                   onChange={(e) => CP(e.target.value)}
                   className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -244,10 +244,10 @@ export function RecordPaymentDialog({ open, onClose, onSuccess }) {
             </div>
             {h === "PARTIAL" && (
               <div>
-                <label className="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide mb-1.5">
+                <label htmlFor="record-payment-dialog-amount-received" className="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide mb-1.5">
                   Amount Received (AED)
                 </label>
-                <input
+                <input id="record-payment-dialog-amount-received"
                   type="number"
                   min="0.01"
                   step="0.01"
@@ -270,10 +270,10 @@ export function RecordPaymentDialog({ open, onClose, onSuccess }) {
             )}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide mb-1.5">
+                <label htmlFor="record-payment-dialog-due-date" className="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide mb-1.5">
                   Due Date
                 </label>
-                <input
+                <input id="record-payment-dialog-due-date"
                   type="date"
                   value={f}
                   onChange={(e) => v(e.target.value)}
@@ -282,10 +282,10 @@ export function RecordPaymentDialog({ open, onClose, onSuccess }) {
               </div>
               {(h === "PAID" || h === "PARTIAL") && (
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide mb-1.5">
+                  <label htmlFor="record-payment-dialog-paid-date" className="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide mb-1.5">
                     Paid Date
                   </label>
-                  <input
+                  <input id="record-payment-dialog-paid-date"
                     type="date"
                     value={y}
                     onChange={(e) => j(e.target.value)}
@@ -323,11 +323,11 @@ export function RecordPaymentDialog({ open, onClose, onSuccess }) {
               </div>
             )}
             <div>
-              <label className="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide mb-1.5">
+              <label htmlFor="record-payment-dialog-notes" className="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide mb-1.5">
                 {"Notes "}
                 <span className="font-normal normal-case text-zinc-400">(optional)</span>
               </label>
-              <textarea
+              <textarea id="record-payment-dialog-notes"
                 value={w}
                 onChange={(e) => A(e.target.value)}
                 rows={2}

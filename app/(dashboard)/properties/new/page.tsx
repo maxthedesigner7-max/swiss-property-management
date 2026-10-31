@@ -2,6 +2,8 @@
 import { TopBar } from "@/components/layout/TopBar";
 import { PropertyForm } from "@/components/properties/PropertyForm";
 import { getActiveBrand } from "@/lib/brand";
+
+export const metadata = { title: "Add Property" };
 async function NewPage() {
   const a = await getActiveBrand();
   return (

@@ -5,6 +5,8 @@ import { TopBar } from "@/components/layout/TopBar";
 import { getActiveBrand } from "@/lib/brand";
 import { NOT_PAID_MESSAGE } from "@/lib/pdf/receipt-data";
 import { prisma } from "@/lib/prisma";
+
+export const metadata = { title: "Receipt" };
 async function ReceiptsPage({ params }) {
   const { paymentId } = await params;
   const c = await prisma.payment.findUnique({

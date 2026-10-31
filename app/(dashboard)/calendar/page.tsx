@@ -2,6 +2,8 @@
 import { Suspense } from "react";
 import { CalendarView } from "@/components/calendar/CalendarView";
 import { TopBar } from "@/components/layout/TopBar";
+
+export const metadata = { title: "Calendar" };
 export default function CalendarPage() {
   return (
     <div className="flex flex-col h-full">

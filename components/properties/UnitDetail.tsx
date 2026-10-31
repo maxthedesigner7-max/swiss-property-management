@@ -202,7 +202,7 @@ export function UnitDetail({ id }) {
   ) : M ? (
     <div className="flex-1 p-6 space-y-6 max-w-4xl">
       <div className="flex items-center gap-3">
-        <Button variant="outline" size="sm" onClick={() => o.back()}>
+        <Button aria-label="Back to property" variant="outline" size="sm" onClick={() => o.back()}>
           <ArrowLeft className="w-4 h-4" />
         </Button>
         <Link
@@ -257,7 +257,7 @@ export function UnitDetail({ id }) {
             </div>
             <div className="flex flex-col gap-2">
               <Select value={M.status} onValueChange={eN} disabled={D}>
-                <SelectTrigger className="w-40">
+                <SelectTrigger aria-label="Unit status" className="w-40">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -539,7 +539,7 @@ export function UnitDetail({ id }) {
             <div>
               <Label>Utility Type</Label>
               <Select value={B} onValueChange={U}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Utility Type">
                   <SelectValue placeholder="Select type..." />
                 </SelectTrigger>
                 <SelectContent>
@@ -552,16 +552,16 @@ export function UnitDetail({ id }) {
               </Select>
             </div>
             <div>
-              <Label>Account Number</Label>
-              <Input value={$} onChange={(e) => W(e.target.value)} placeholder="Optional" />
+              <Label htmlFor="unit-detail-account-number">Account Number</Label>
+              <Input id="unit-detail-account-number" value={$} onChange={(e) => W(e.target.value)} placeholder="Optional" />
             </div>
             <div>
-              <Label>Provider Name</Label>
-              <Input value={G} onChange={(e) => _(e.target.value)} placeholder="Optional" />
+              <Label htmlFor="unit-detail-provider-name">Provider Name</Label>
+              <Input id="unit-detail-provider-name" value={G} onChange={(e) => _(e.target.value)} placeholder="Optional" />
             </div>
             <div>
-              <Label>Notes</Label>
-              <Input value={J} onChange={(e) => q(e.target.value)} placeholder="Optional" />
+              <Label htmlFor="unit-detail-notes">Notes</Label>
+              <Input id="unit-detail-notes" value={J} onChange={(e) => q(e.target.value)} placeholder="Optional" />
             </div>
           </div>
           <DialogFooter>
@@ -597,12 +597,12 @@ export function UnitDetail({ id }) {
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <Label>Bill Date</Label>
-              <Input type="date" value={ee} onChange={(e) => ea(e.target.value)} />
+              <Label htmlFor="unit-detail-bill-date">Bill Date</Label>
+              <Input id="unit-detail-bill-date" type="date" value={ee} onChange={(e) => ea(e.target.value)} />
             </div>
             <div>
-              <Label>Amount (AED)</Label>
-              <Input
+              <Label htmlFor="unit-detail-amount">Amount (AED)</Label>
+              <Input id="unit-detail-amount"
                 type="number"
                 min="0"
                 step="0.01"
@@ -612,12 +612,12 @@ export function UnitDetail({ id }) {
               />
             </div>
             <div>
-              <Label>Due Date</Label>
-              <Input type="date" value={en} onChange={(e) => er(e.target.value)} />
+              <Label htmlFor="unit-detail-due-date">Due Date</Label>
+              <Input id="unit-detail-due-date" type="date" value={en} onChange={(e) => er(e.target.value)} />
             </div>
             <div>
-              <Label>Notes</Label>
-              <Input value={es} onChange={(e) => ei(e.target.value)} placeholder="Optional" />
+              <Label htmlFor="unit-detail-notes-2">Notes</Label>
+              <Input id="unit-detail-notes-2" value={es} onChange={(e) => ei(e.target.value)} placeholder="Optional" />
             </div>
           </div>
           <DialogFooter>
@@ -646,8 +646,8 @@ export function UnitDetail({ id }) {
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <Label>Listing Price (AED)</Label>
-              <Input
+              <Label htmlFor="unit-detail-listing-price">Listing Price (AED)</Label>
+              <Input id="unit-detail-listing-price"
                 type="number"
                 min="0"
                 step="0.01"
@@ -657,8 +657,8 @@ export function UnitDetail({ id }) {
               />
             </div>
             <div>
-              <Label>Listing Notes</Label>
-              <Input
+              <Label htmlFor="unit-detail-listing-notes">Listing Notes</Label>
+              <Input id="unit-detail-listing-notes"
                 value={ep}
                 onChange={(e) => ex(e.target.value)}
                 placeholder="e.g. Newly renovated, sea view..."

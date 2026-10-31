@@ -223,7 +223,7 @@ export function LeasesList() {
               Renew Selected
             </Button>
           </div>
-          <Button
+          <Button aria-label="Clear selection"
             size="sm"
             variant="ghost"
             className="h-8 w-8 p-0 text-zinc-500"
@@ -292,7 +292,7 @@ export function LeasesList() {
       </div>
       <div className="flex items-center gap-3 mb-6 flex-wrap justify-between">
         <div className="flex items-center gap-3 flex-wrap">
-          <button
+          <button role="checkbox" aria-checked={ep} aria-label="Select all leases on this page"
             type="button"
             onClick={function () {
               const e = eo.map((e) => e.id);
@@ -308,7 +308,7 @@ export function LeasesList() {
             )}
           </button>
           <Select value={Z} onValueChange={k}>
-            <SelectTrigger className="w-44">
+            <SelectTrigger aria-label="Filter by status" className="w-44">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -319,7 +319,7 @@ export function LeasesList() {
             </SelectContent>
           </Select>
           <Select value={L} onValueChange={z}>
-            <SelectTrigger className="w-52">
+            <SelectTrigger aria-label="Filter by property" className="w-52">
               <SelectValue placeholder="All Properties" />
             </SelectTrigger>
             <SelectContent>
@@ -384,7 +384,7 @@ export function LeasesList() {
                 className={`bg-white dark:bg-zinc-900 border border-l-4 ${c} border-zinc-200 dark:border-zinc-700 rounded-xl hover:shadow-md transition-shadow flex ${d ? "ring-1 ring-blue-300 dark:ring-blue-800" : ""}`}
               >
                 <div className="flex items-start pt-4 pl-4">
-                  <button
+                  <button role="checkbox" aria-checked={d} aria-label={`Select lease of ${e.tenant.firstName} ${e.tenant.lastName}`}
                     type="button"
                     onClick={() => {
                       var a;
@@ -496,7 +496,7 @@ export function LeasesList() {
                         onValueChange={(a) => eh(e.id, a)}
                         disabled={F === e.id}
                       >
-                        <SelectTrigger className="w-36 h-8 text-xs">
+                        <SelectTrigger aria-label="Change lease status" className="w-36 h-8 text-xs">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -531,8 +531,8 @@ export function LeasesList() {
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <Label>Extend by (months)</Label>
-              <Input
+              <Label htmlFor="leases-list-extend-by">Extend by (months)</Label>
+              <Input id="leases-list-extend-by"
                 type="number"
                 min={1}
                 max={24}
@@ -554,8 +554,8 @@ export function LeasesList() {
             </div>
             {!K && (
               <div className="space-y-1.5">
-                <Label>Rent adjustment (%)</Label>
-                <Input
+                <Label htmlFor="leases-list-rent-adjustment">Rent adjustment (%)</Label>
+                <Input id="leases-list-rent-adjustment"
                   type="number"
                   min={-50}
                   max={100}

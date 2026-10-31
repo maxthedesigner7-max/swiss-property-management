@@ -181,7 +181,7 @@ function CF({ userId, currentRole, isSelf, onUpdated }) {
   };
   return (
     <Select value={currentRole} onValueChange={d} disabled={s || isSelf}>
-      <SelectTrigger className="w-32 h-8 text-xs">
+      <SelectTrigger aria-label="Role" className="w-32 h-8 text-xs">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -319,6 +319,7 @@ export function UserManagement() {
                         });
                       }}
                       disabled={t}
+                      aria-label={`Delete user ${e.name}`}
                       title={t ? "Cannot delete your own account" : undefined}
                     >
                       <Trash className="w-4 h-4" />

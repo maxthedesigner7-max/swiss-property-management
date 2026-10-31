@@ -175,7 +175,7 @@ function Z() {
                 onChange={(e) => m(e.target.value)}
                 placeholder="••••••••"
               />
-              <button
+              <button aria-label={j ? "Hide password" : "Show password"}
                 type="button"
                 onClick={() => v((e) => !e)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
@@ -243,16 +243,16 @@ function R() {
       </div>
       <div className="space-y-4 max-w-sm">
         <div className="space-y-1.5">
-          <Label>Company Name</Label>
-          <Input
+          <Label htmlFor="account-settings-company-name">Company Name</Label>
+          <Input id="account-settings-company-name"
             value={e}
             readOnly={true}
             className="bg-zinc-50 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 cursor-not-allowed"
           />
         </div>
         <div className="space-y-1.5">
-          <Label>Company Address</Label>
-          <Input
+          <Label htmlFor="account-settings-company-address">Company Address</Label>
+          <Input id="account-settings-company-address"
             value={r}
             readOnly={true}
             className="bg-zinc-50 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 cursor-not-allowed"
@@ -370,14 +370,14 @@ function F() {
       </div>
       {n && (
         <div className="grid grid-cols-3 gap-3">
-          {l.map(({ value, label, icon, desc }) => (
+          {l.map(({ value, label, icon: Icon, desc }) => (
             <button
               key={value}
               type="button"
               onClick={() => setTheme(value)}
               className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all text-center ${theme === value ? "border-blue-500 bg-blue-50 dark:bg-blue-950/20" : "border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700"}`}
             >
-              <s
+              <Icon
                 className={`w-6 h-6 ${theme === value ? "text-blue-600 dark:text-blue-400" : "text-zinc-400"}`}
               />
               <div>
@@ -557,7 +557,7 @@ function I() {
                   <div className="flex-1 bg-zinc-50 dark:bg-zinc-950 rounded-lg border border-zinc-200 dark:border-zinc-800 px-3 py-2 font-mono text-xs text-zinc-700 dark:text-zinc-300 break-all">
                     {o ? c : "•".repeat(c.length)}
                   </div>
-                  <button
+                  <button aria-label={o ? "Hide password" : "Show password"}
                     onClick={() => u((e) => !e)}
                     className="p-2 text-zinc-400 hover:text-zinc-600"
                   >
@@ -718,18 +718,21 @@ export function AccountSettings() {
   };
   const s = M.find((t) => t.id === e);
   return (
-    <div className="flex-1 p-6 max-w-5xl">
-      <div className="flex gap-8">
-        <div className="w-52 flex-shrink-0">
-          <nav className="space-y-1">
-            {M.map(({ id, label, icon }) => (
+    <div className="flex-1 p-4 md:p-6 max-w-5xl">
+      {/* Phones: the section menu becomes a scrollable row above the form (side by side it
+          squeezed the form to a sliver). */}
+      <div className="flex flex-col gap-5 md:flex-row md:gap-8">
+        <div className="-mx-4 overflow-x-auto px-4 md:mx-0 md:w-52 md:flex-shrink-0 md:overflow-visible md:px-0">
+          <nav aria-label="Account sections" className="flex gap-1 md:block md:space-y-1">
+            {M.map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
                 type="button"
                 onClick={() => t(id)}
-                className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-left transition-colors ${e === id ? "bg-blue-50 text-blue-700 dark:bg-blue-950/20 dark:text-blue-400" : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-900"}`}
+                aria-current={e === id ? "page" : undefined}
+                className={`flex shrink-0 items-center gap-2.5 whitespace-nowrap px-3 py-2.5 rounded-lg text-sm font-medium text-left transition-colors md:w-full ${e === id ? "bg-blue-50 text-blue-700 dark:bg-blue-950/20 dark:text-blue-400" : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-900"}`}
               >
-                <s
+                <Icon
                   className={`w-4 h-4 flex-shrink-0 ${e === id ? "text-blue-600 dark:text-blue-400" : "text-zinc-400"}`}
                 />
                 {label}

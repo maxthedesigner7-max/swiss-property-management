@@ -5,6 +5,8 @@ import { WorkspacePicker } from "@/components/workspace/WorkspacePicker";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";
+
+export const metadata = { title: "Choose Workspace" };
 async function l(a) {
   const [b, c, d] = await Promise.all([
     prisma.property.count({ where: { brand: a } }),

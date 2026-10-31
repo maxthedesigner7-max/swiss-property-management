@@ -284,7 +284,7 @@ export function TenantsList() {
         </button>
       </div>
       <div className="flex items-center gap-3 mb-6 flex-wrap">
-        <button
+        <button role="checkbox" aria-checked={ei.length > 0 && ei.every((e) => I.has(e.id))} aria-label="Select all tenants"
           type="button"
           onClick={function () {
             const e = ei.map((e) => e.id);
@@ -309,7 +309,7 @@ export function TenantsList() {
           />
         </div>
         <Select value={L} onValueChange={k}>
-          <SelectTrigger className="w-44">
+          <SelectTrigger aria-label="Filter tenants" className="w-44">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -377,7 +377,7 @@ export function TenantsList() {
                 key={e.id}
                 className={`relative bg-white dark:bg-zinc-900 border rounded-xl hover:shadow-md hover:border-zinc-300 dark:hover:border-zinc-600 transition-all flex flex-col ${d ? "border-blue-400 ring-1 ring-blue-200 dark:ring-blue-800" : "border-zinc-200 dark:border-zinc-700"}`}
               >
-                <button
+                <button role="checkbox" aria-checked={d} aria-label={`Select ${e.firstName} ${e.lastName}`}
                   type="button"
                   onClick={() => {
                     var a;
@@ -472,7 +472,7 @@ export function TenantsList() {
                 {Y.sent > 0 && Y.failed > 0 && " · "}
                 {Y.failed > 0 && `${Y.failed} failed`}
               </span>
-              <button
+              <button aria-label="Dismiss"
                 type="button"
                 onClick={() => ee(null)}
                 className="ml-1 opacity-60 hover:opacity-100 transition-opacity"
@@ -591,10 +591,10 @@ export function TenantsList() {
             <>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+                  <label htmlFor="tenants-list-subject" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
                     Subject
                   </label>
-                  <Input
+                  <Input id="tenants-list-subject"
                     placeholder="Email subject..."
                     value={B}
                     onChange={(e) => $(e.target.value)}
@@ -602,10 +602,10 @@ export function TenantsList() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
+                  <label htmlFor="tenants-list-message" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300 mb-1">
                     Message
                   </label>
-                  <textarea
+                  <textarea id="tenants-list-message"
                     className="w-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
                     rows={8}
                     placeholder="Write your message here..."

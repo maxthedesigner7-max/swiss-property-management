@@ -101,21 +101,21 @@ function CW({ open, onOpenChange, propertyId, onSuccess }) {
         <form onSubmit={handleSubmit(m)} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Unit Number *</Label>
-              <Input placeholder="e.g. 1A" {...register("unitNumber")} />
+              <Label htmlFor="property-detail-unitNumber">Unit Number *</Label>
+              <Input id="property-detail-unitNumber" placeholder="e.g. 1A" {...register("unitNumber")} />
               {errors.unitNumber && (
                 <p className="text-xs text-red-500">{errors.unitNumber.message}</p>
               )}
             </div>
             <div className="space-y-2">
-              <Label>Floor</Label>
-              <Input type="number" placeholder="0" {...register("floor")} />
+              <Label htmlFor="property-detail-floor">Floor</Label>
+              <Input id="property-detail-floor" type="number" placeholder="0" {...register("floor")} />
             </div>
           </div>
           <div className="space-y-2">
             <Label>Unit Type *</Label>
             <Select onValueChange={(e) => setValue("type", e)}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Unit Type">
                 <SelectValue placeholder="Select type" />
               </SelectTrigger>
               <SelectContent>
@@ -138,12 +138,12 @@ function CW({ open, onOpenChange, propertyId, onSuccess }) {
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Size (m²)</Label>
-              <Input type="number" step="0.1" placeholder="65" {...register("sizeSqm")} />
+              <Label htmlFor="property-detail-sizeSqm">Size (m²)</Label>
+              <Input id="property-detail-sizeSqm" type="number" step="0.1" placeholder="65" {...register("sizeSqm")} />
             </div>
             <div className="space-y-2">
-              <Label>Monthly Rent (AED) *</Label>
-              <Input type="number" step="0.01" placeholder="1800" {...register("rentAmount")} />
+              <Label htmlFor="property-detail-rentAmount">Monthly Rent (AED) *</Label>
+              <Input id="property-detail-rentAmount" type="number" step="0.01" placeholder="1800" {...register("rentAmount")} />
               {errors.rentAmount && (
                 <p className="text-xs text-red-500">{errors.rentAmount.message}</p>
               )}

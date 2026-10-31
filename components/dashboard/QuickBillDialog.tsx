@@ -117,7 +117,7 @@ export function QuickBillDialog({ open, onClose, onSuccess }) {
               </p>
             </div>
           </div>
-          <button
+          <button aria-label="Close"
             onClick={() => {
               M();
               onClose();
@@ -227,10 +227,10 @@ export function QuickBillDialog({ open, onClose, onSuccess }) {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide mb-1.5">
+                <label htmlFor="quick-bill-dialog-category" className="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide mb-1.5">
                   Category
                 </label>
-                <select
+                <select id="quick-bill-dialog-category"
                   value={o}
                   onChange={(e) => d(e.target.value)}
                   className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -244,10 +244,10 @@ export function QuickBillDialog({ open, onClose, onSuccess }) {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide mb-1.5">
+                <label htmlFor="quick-bill-dialog-amount" className="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide mb-1.5">
                   Amount (AED)
                 </label>
-                <input
+                <input id="quick-bill-dialog-amount"
                   type="number"
                   min="0.01"
                   step="0.01"
@@ -260,11 +260,11 @@ export function QuickBillDialog({ open, onClose, onSuccess }) {
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide mb-1.5">
+                <label htmlFor="quick-bill-dialog-field" className="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide mb-1.5">
                   {s === "EXPENSE" ? "Vendor" : "Billed To"}{" "}
                   <span className="font-normal normal-case text-zinc-400">(optional)</span>
                 </label>
-                <input
+                <input id="quick-bill-dialog-field"
                   type="text"
                   value={u}
                   onChange={(e) => m(e.target.value)}
@@ -273,11 +273,11 @@ export function QuickBillDialog({ open, onClose, onSuccess }) {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide mb-1.5">
+                <label htmlFor="quick-bill-dialog-property" className="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide mb-1.5">
                   {"Property "}
                   <span className="font-normal normal-case text-zinc-400">(optional)</span>
                 </label>
-                <select
+                <select id="quick-bill-dialog-property"
                   value={x}
                   onChange={(e) => CP(e.target.value)}
                   className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -292,10 +292,10 @@ export function QuickBillDialog({ open, onClose, onSuccess }) {
               </div>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide mb-1.5">
+              <label htmlFor="quick-bill-dialog-description" className="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide mb-1.5">
                 Description
               </label>
-              <input
+              <input id="quick-bill-dialog-description"
                 type="text"
                 value={f}
                 onChange={(e) => y(e.target.value)}
@@ -304,10 +304,10 @@ export function QuickBillDialog({ open, onClose, onSuccess }) {
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide mb-1.5">
+              <label htmlFor="quick-bill-dialog-date" className="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wide mb-1.5">
                 Date
               </label>
-              <input
+              <input id="quick-bill-dialog-date"
                 type="date"
                 value={j}
                 onChange={(e) => z(e.target.value)}

@@ -2,6 +2,8 @@
 import { Suspense } from "react";
 import { TopBar } from "@/components/layout/TopBar";
 import { ReportsContent } from "@/components/reports/ReportsContent";
+
+export const metadata = { title: "Reports" };
 export default function ReportsPage() {
   return (
     <div className="flex flex-col h-full">

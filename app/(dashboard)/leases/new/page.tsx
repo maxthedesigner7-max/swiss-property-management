@@ -2,6 +2,8 @@
 import { Suspense } from "react";
 import { TopBar } from "@/components/layout/TopBar";
 import { LeaseForm } from "@/components/leases/LeaseForm";
+
+export const metadata = { title: "New Lease" };
 export default function NewPage() {
   return (
     <div className="flex flex-col h-full">

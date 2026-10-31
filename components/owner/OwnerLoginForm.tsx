@@ -41,12 +41,12 @@ export function OwnerLoginForm() {
         <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-600 mb-4">
           <Buildings className="w-7 h-7 text-white" />
         </div>
-        <h1 className="text-2xl font-bold text-gray-900">Investor Portal</h1>
-        <p className="text-sm text-gray-500 mt-1">Swiss Properties Management</p>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Investor Portal</h1>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">Swiss Properties Management</p>
       </div>
       <form
         onSubmit={x}
-        className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 space-y-4"
+        className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-200 dark:border-gray-800 shadow-sm p-6 space-y-4"
       >
         <div>
           <Label htmlFor="email">Email address</Label>
@@ -74,7 +74,7 @@ export function OwnerLoginForm() {
             />
             <button
               type="button"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
               onClick={() => Z((e) => !e)}
               tabIndex={-1}
               aria-label={A ? "Hide password" : "Show password"}

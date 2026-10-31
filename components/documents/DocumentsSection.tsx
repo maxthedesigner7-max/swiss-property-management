@@ -2,6 +2,7 @@
 import {
   ArrowSquareOut,
   CheckSquare,
+  File,
   FileText,
   Image,
   Paperclip,
@@ -45,7 +46,7 @@ function A({ type }) {
     case "INSPECTION":
       return <CheckSquare className={t} />;
     default:
-      return <p className={t} />;
+      return <File className={t} />;
   }
 }
 function M({ onSubmit, onCancel, saving }) {

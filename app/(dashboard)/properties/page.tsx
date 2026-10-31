@@ -4,6 +4,8 @@ import { TopBar } from "@/components/layout/TopBar";
 import { PropertiesList } from "@/components/properties/PropertiesList";
 import { getActiveBrand } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";
+
+export const metadata = { title: "Properties" };
 async function PropertiesPage() {
   const a = await getActiveBrand();
   if (!a) {

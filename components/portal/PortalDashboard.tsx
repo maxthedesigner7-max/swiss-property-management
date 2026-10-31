@@ -100,7 +100,7 @@ function W() {
           </button>
         )}
       </div>
-      <button
+      <button aria-label="Dismiss"
         onClick={() => o(true)}
         className="text-gray-400 hover:text-gray-600 transition-colors flex-shrink-0"
       >
@@ -205,7 +205,7 @@ function CX() {
       >
         {n ? "..." : "Turn off"}
       </button>
-      <button onClick={m} className="text-green-400 hover:text-green-700 flex-shrink-0 ml-1">
+      <button aria-label="Dismiss" onClick={m} className="text-green-400 hover:text-green-700 flex-shrink-0 ml-1">
         <X className="w-4 h-4" />
       </button>
     </div>
@@ -227,7 +227,7 @@ function CX() {
           {n ? "Enabling..." : "Enable Notifications"}
         </button>
       </div>
-      <button onClick={m} className="text-gray-400 hover:text-gray-600 flex-shrink-0">
+      <button aria-label="Dismiss" onClick={m} className="text-gray-400 hover:text-gray-600 flex-shrink-0">
         <X className="w-4 h-4" />
       </button>
     </div>
@@ -254,6 +254,8 @@ const Q = {
     unpaid: "Unpaid",
     due: "Due",
     paidOn: "Paid",
+    paymentReceived: "Thank you, your card payment went through. It can take a minute to show as paid.",
+    dismiss: "Dismiss",
     nextDue: "Next due",
     nextPaymentDue: "Next Payment Due",
     viewAll: "View all",
@@ -333,6 +335,8 @@ const Q = {
     unpaid: "غير مدفوع",
     due: "تاريخ الاستحقاق",
     paidOn: "تاريخ الدفع",
+    paymentReceived: "شكراً لك، تمت عملية الدفع بالبطاقة بنجاح. قد يستغرق ظهورها كمدفوعة دقيقة واحدة.",
+    dismiss: "إغلاق",
     nextDue: "الاستحقاق القادم",
     nextPaymentDue: "الدفعة القادمة",
     viewAll: "عرض الكل",
@@ -1139,7 +1143,7 @@ function CEj({ requestId }) {
       </p>
       <div className="flex gap-1 mb-2">
         {[1, 2, 3, 4, 5].map((e) => (
-          <button
+          <button aria-label={`${e} star${e === 1 ? "" : "s"}`}
             key={e}
             onClick={() => s(e)}
             className={`text-xl transition-colors ${e <= r ? "text-amber-500" : "text-gray-300"}`}
@@ -1294,8 +1298,8 @@ function CEv({ requests, onAdd }) {
         <CardContent>
           <form onSubmit={A} className="space-y-4">
             <div className="space-y-2">
-              <Label>{t("issueTitle")}</Label>
-              <Input
+              <Label htmlFor="portal-dashboard-field">{t("issueTitle")}</Label>
+              <Input id="portal-dashboard-field"
                 placeholder={t("issueTitlePlaceholder")}
                 value={l}
                 onChange={(e) => n(e.target.value)}
@@ -1304,8 +1308,8 @@ function CEv({ requests, onAdd }) {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>{t("category")}</Label>
-                <select
+                <Label htmlFor="portal-dashboard-field-2">{t("category")}</Label>
+                <select id="portal-dashboard-field-2"
                   value={i}
                   onChange={(e) => c(e.target.value)}
                   className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring dark:bg-gray-800 dark:border-gray-600 dark:text-gray-100"
@@ -1320,8 +1324,8 @@ function CEv({ requests, onAdd }) {
                 </select>
               </div>
               <div className="space-y-2">
-                <Label>{t("priority")}</Label>
-                <select
+                <Label htmlFor="portal-dashboard-field-3">{t("priority")}</Label>
+                <select id="portal-dashboard-field-3"
                   value={u}
                   onChange={(e) => g(e.target.value)}
                   className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring dark:bg-gray-800 dark:border-gray-600 dark:text-gray-100"
@@ -1335,8 +1339,8 @@ function CEv({ requests, onAdd }) {
               </div>
             </div>
             <div className="space-y-2">
-              <Label>{t("description")}</Label>
-              <Textarea
+              <Label htmlFor="portal-dashboard-field-4">{t("description")}</Label>
+              <Textarea id="portal-dashboard-field-4"
                 placeholder={t("descriptionPlaceholder")}
                 value={m}
                 onChange={(e) => x(e.target.value)}
@@ -1550,16 +1554,17 @@ function CEk() {
         <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">Change Password</p>
       </div>
       <div className="space-y-2">
-        <Label className="text-xs">Current Password</Label>
+        <Label htmlFor="portal-current-password" className="text-xs">Current Password</Label>
         <div className="relative">
           <Input
+            id="portal-current-password"
             type={d ? "text" : "password"}
             value={e}
             onChange={(e) => r(e.target.value)}
             className="pr-9"
             required={true}
           />
-          <button
+          <button aria-label={d ? "Hide password" : "Show password"}
             type="button"
             onClick={() => o((e) => !e)}
             className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
@@ -1570,16 +1575,17 @@ function CEk() {
         </div>
       </div>
       <div className="space-y-2">
-        <Label className="text-xs">New Password</Label>
+        <Label htmlFor="portal-new-password" className="text-xs">New Password</Label>
         <div className="relative">
           <Input
+            id="portal-new-password"
             type={c ? "text" : "password"}
             value={s}
             onChange={(e) => l(e.target.value)}
             className="pr-9"
             required={true}
           />
-          <button
+          <button aria-label={c ? "Hide password" : "Show password"}
             type="button"
             onClick={() => m((e) => !e)}
             className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
@@ -1590,8 +1596,8 @@ function CEk() {
         </div>
       </div>
       <div className="space-y-2">
-        <Label className="text-xs">Confirm New Password</Label>
-        <Input type="password" value={n} onChange={(e) => i(e.target.value)} required={true} />
+        <Label htmlFor="portal-dashboard-confirm-new-password" className="text-xs">Confirm New Password</Label>
+        <Input id="portal-dashboard-confirm-new-password" type="password" value={n} onChange={(e) => i(e.target.value)} required={true} />
       </div>
       {g && (
         <p className="text-xs text-green-600 bg-green-50 border border-green-200 rounded-md px-3 py-2">
@@ -1735,11 +1741,11 @@ function CEE() {
             Give your property manager formal notice of your move-out date.
           </p>
           <div className="space-y-1.5">
-            <Label className="text-xs">
+            <Label htmlFor="portal-dashboard-intended-move-out-date" className="text-xs">
               {"Intended Move-Out Date "}
               <span className="text-red-500">*</span>
             </Label>
-            <Input
+            <Input id="portal-dashboard-intended-move-out-date"
               type="date"
               value={e}
               onChange={(e) => r(e.target.value)}
@@ -1749,8 +1755,8 @@ function CEE() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs">Reason (optional)</Label>
-            <Textarea
+            <Label htmlFor="portal-dashboard-reason" className="text-xs">Reason (optional)</Label>
+            <Textarea id="portal-dashboard-reason"
               placeholder="e.g. relocating for work, lease not renewed…"
               value={s}
               onChange={(e) => l(e.target.value)}
@@ -1819,16 +1825,16 @@ function CEC({ tenant }) {
             <p className="text-sm text-gray-700 dark:text-gray-200">{tenant.email ?? "—"}</p>
           </div>
           <div className="space-y-2">
-            <Label>{t("phoneNumber")}</Label>
-            <Input
+            <Label htmlFor="portal-dashboard-field-5">{t("phoneNumber")}</Label>
+            <Input id="portal-dashboard-field-5"
               value={s}
               onChange={(e) => l(e.target.value)}
               placeholder={t("phonePlaceholder")}
             />
           </div>
           <div className="space-y-2">
-            <Label>{t("emergencyContact")}</Label>
-            <Input
+            <Label htmlFor="portal-dashboard-field-6">{t("emergencyContact")}</Label>
+            <Input id="portal-dashboard-field-6"
               value={n}
               onChange={(e) => i(e.target.value)}
               placeholder={t("emergencyPlaceholder")}
@@ -1920,7 +1926,7 @@ function CEH({ onUnreadCleared }) {
   ) : u ? (
     <Card>
       <CardHeader className="flex flex-row items-center gap-3 pb-3">
-        <button
+        <button aria-label="Back"
           onClick={() => d(null)}
           className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
         >
@@ -1963,7 +1969,7 @@ function CEH({ onUnreadCleared }) {
             rows={2}
             className="flex-1 text-sm border dark:border-gray-700 rounded-xl px-3 py-2 resize-none focus:outline-none focus:ring-2 focus:ring-amber-500 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400"
           />
-          <button
+          <button aria-label="Send message"
             type="submit"
             disabled={m || !o.trim()}
             className="self-end w-10 h-10 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-40 text-white flex items-center justify-center transition-colors"
@@ -2017,6 +2023,8 @@ function CEH({ onUnreadCleared }) {
     </div>
   );
 }
+const PORTAL_TABS = ["overview", "payments", "maintenance", "documents", "messages", "profile"];
+
 function CES() {
   const e = useRouter();
   const { t, dir, locale, toggle } = ea();
@@ -2025,6 +2033,25 @@ function CES() {
   const [y, f] = useState([]);
   const [j, N] = useState("overview");
   const [w, k] = useState(0);
+  const [paidNotice, setPaidNotice] = useState(false);
+  // Links into the portal can name a tab: card payments return with ?tab=payments&paid=1,
+  // notifications link to ?tab=payments / ?tab=maintenance. Read it once on load...
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get("tab");
+    if (tab && PORTAL_TABS.includes(tab)) {
+      N(tab);
+    }
+    if (params.get("paid") === "1") {
+      setPaidNotice(true);
+    }
+  }, []);
+  // ...then keep the address in step with the open tab, so a reload or a shared link
+  // reopens it (and the one-off "paid" flag isn't shown twice).
+  useEffect(() => {
+    const url = j === "overview" ? window.location.pathname : `${window.location.pathname}?tab=${j}`;
+    window.history.replaceState(window.history.state, "", url);
+  }, [j]);
   const [A, E] = useState(false);
   useEffect(() => {
     try {
@@ -2174,6 +2201,21 @@ function CES() {
           <CX />
         </div>
         <main className="max-w-3xl mx-auto px-6 py-6">
+          {paidNotice && (
+            <div
+              role="status"
+              className="mb-4 flex items-start justify-between gap-3 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-900 dark:bg-green-950/40 dark:text-green-300"
+            >
+              <span>{t("paymentReceived")}</span>
+              <button
+                type="button"
+                onClick={() => setPaidNotice(false)}
+                className="shrink-0 font-medium underline underline-offset-2"
+              >
+                {t("dismiss")}
+              </button>
+            </div>
+          )}
           {S || j !== "overview" ? (
             <>
               {j === "overview" && S && <CEh tenant={u} lease={S} onSwitchTab={N} />}

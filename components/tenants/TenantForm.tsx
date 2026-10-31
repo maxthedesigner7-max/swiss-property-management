@@ -189,15 +189,15 @@ export function TenantForm({ tenant }) {
           <form onSubmit={handleSubmit(R)} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>First Name *</Label>
-                <Input placeholder="Ahmed" {...register("firstName")} />
+                <Label htmlFor="tenant-form-firstName">First Name *</Label>
+                <Input id="tenant-form-firstName" placeholder="Ahmed" {...register("firstName")} />
                 {errors.firstName && (
                   <p className="text-xs text-red-500">{errors.firstName.message}</p>
                 )}
               </div>
               <div className="space-y-2">
-                <Label>Last Name *</Label>
-                <Input placeholder="Al Mansoori" {...register("lastName")} />
+                <Label htmlFor="tenant-form-lastName">Last Name *</Label>
+                <Input id="tenant-form-lastName" placeholder="Al Mansoori" {...register("lastName")} />
                 {errors.lastName && (
                   <p className="text-xs text-red-500">{errors.lastName.message}</p>
                 )}
@@ -205,23 +205,23 @@ export function TenantForm({ tenant }) {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Email</Label>
-                <Input type="email" placeholder="ahmed@email.com" {...register("email")} />
+                <Label htmlFor="tenant-form-email">Email</Label>
+                <Input id="tenant-form-email" type="email" placeholder="ahmed@email.com" {...register("email")} />
                 {errors.email && <p className="text-xs text-red-500">{errors.email.message}</p>}
               </div>
               <div className="space-y-2">
-                <Label>Phone</Label>
-                <Input placeholder="+971 50 123 4567" {...register("phone")} />
+                <Label htmlFor="tenant-form-phone">Phone</Label>
+                <Input id="tenant-form-phone" placeholder="+971 50 123 4567" {...register("phone")} />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Date of Birth</Label>
-                <Input type="date" {...register("dateOfBirth")} />
+                <Label htmlFor="tenant-form-dateOfBirth">Date of Birth</Label>
+                <Input id="tenant-form-dateOfBirth" type="date" {...register("dateOfBirth")} />
               </div>
               <div className="space-y-2">
-                <Label>Nationality</Label>
-                <select
+                <Label htmlFor="tenant-form-nationality">Nationality</Label>
+                <select id="tenant-form-nationality"
                   {...register("nationality")}
                   className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-zinc-900 dark:border-zinc-700 dark:text-zinc-100"
                 >
@@ -236,12 +236,12 @@ export function TenantForm({ tenant }) {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Emirates ID No</Label>
-                <Input placeholder="784-XXXX-XXXXXXX-X" {...register("emiratesId")} />
+                <Label htmlFor="tenant-form-emiratesId">Emirates ID No</Label>
+                <Input id="tenant-form-emiratesId" placeholder="784-XXXX-XXXXXXX-X" {...register("emiratesId")} />
               </div>
               <div className="space-y-2">
-                <Label>Emirates ID Copy</Label>
-                <input
+                <Label htmlFor="tenant-form-emirates-id-copy">Emirates ID Copy</Label>
+                <input id="tenant-form-emirates-id-copy"
                   ref={y}
                   type="file"
                   accept=".pdf,.jpg,.jpeg,.png,.webp"
@@ -254,7 +254,7 @@ export function TenantForm({ tenant }) {
                     <span className="text-xs text-emerald-700 dark:text-emerald-400 truncate flex-1">
                       {_z ?? L ?? "Uploaded"}
                     </span>
-                    <button
+                    <button aria-label="Remove Emirates ID copy"
                       type="button"
                       onClick={() => {
                         C(null);
@@ -303,12 +303,12 @@ export function TenantForm({ tenant }) {
               </div>
             </div>
             <div className="space-y-2">
-              <Label>Emergency Contact</Label>
-              <Input placeholder="Name and phone number" {...register("emergencyContact")} />
+              <Label htmlFor="tenant-form-emergencyContact">Emergency Contact</Label>
+              <Input id="tenant-form-emergencyContact" placeholder="Name and phone number" {...register("emergencyContact")} />
             </div>
             <div className="space-y-2">
-              <Label>Notes</Label>
-              <Textarea placeholder="Additional notes..." {...register("notes")} />
+              <Label htmlFor="tenant-form-notes">Notes</Label>
+              <Textarea id="tenant-form-notes" placeholder="Additional notes..." {...register("notes")} />
             </div>
             <div className="flex gap-3 pt-2">
               <Button type="submit" disabled={isSubmitting}>

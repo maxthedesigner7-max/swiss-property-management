@@ -1,6 +1,8 @@
 // Reconstructed from the production build (module 62549).
 import { TopBar } from "@/components/layout/TopBar";
 import { PropertyEditClient } from "@/components/properties/PropertyEditClient";
+
+export const metadata = { title: "Edit Property" };
 async function EditPage({ params }) {
   const { id } = await params;
   return (

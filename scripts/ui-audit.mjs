@@ -1,6 +1,7 @@
-// Browser checks for the UI bugs found in the 2026-10-31 audit, against a LOCAL instance
-// (default http://localhost:3100): Account → Company tab renders, an uploaded property photo
-// displays, and the tenant portal's quick-action tiles show icons. Restores what it changes.
+// Browser checks for the UI bugs found in the 2026-10-31 audits, against a LOCAL instance
+// (default http://localhost:3100): Account → Company tab, property photos, portal icons and tab
+// links, receipt period, breadcrumbs, tab titles, screen-reader names (axe), phone layouts and
+// the owner portal in dark mode. Restores what it changes.
 //   set -a; . ./.env.local; set +a; node scripts/ui-audit.mjs
 import { createRequire } from "node:module";
 import { chromium } from "playwright";
@@ -88,9 +89,94 @@ try {
   const icons = await tile.locator("svg").count();
   const strike = await tile.locator("s").count();
   record("portal quick-action tiles show icons", icons > 0 && strike === 0, `svg: ${icons}, <s>: ${strike}`);
+  // Card payments return to ?tab=payments&paid=1; notifications link to tabs too.
+  await portal.goto(BASE + "/portal/dashboard?tab=payments&paid=1");
+  await portal.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {});
+  const onPayments = await portal.getByText("Payment History").first().isVisible().catch(() => false);
+  const notice = await portal.getByRole("status").filter({ hasText: /card payment went through/i }).count();
+  record("a portal link opens the named tab and confirms a card payment", onPayments && notice === 1, `payments tab: ${onPayments}, notice: ${notice}`);
+  record("the one-off paid flag is dropped from the address", !portal.url().includes("paid=1"), portal.url());
   await portalContext.close();
 } finally {
   await db.query(`update "Tenant" set "portalPassword" = $1 where id = $2`, [tenant.portalPassword, tenant.id]);
+}
+
+// Receipt page: the period is the bill's month (it showed the lease's start month).
+const [receiptBill] = (await db.query(`select id, "dueDate" from "Payment" where status = 'PAID' order by "dueDate" desc limit 1`)).rows;
+await page.goto(`${BASE}/billing/receipts/${receiptBill.id}`);
+await settle();
+const period = await page.locator("text=Period").locator("xpath=following-sibling::*[1]").first().innerText().catch(() => "");
+const billMonth = new Date(receiptBill.dueDate).toLocaleDateString("en-AE", { month: "long", year: "numeric", timeZone: "Asia/Dubai" });
+record("receipt period is the bill's month", period.trim() === billMonth, `${period} vs ${billMonth}`);
+const deadCrumbs = await page.locator('nav[aria-label="Breadcrumb"] a[href="/billing"], nav[aria-label="Breadcrumb"] a[href="/billing/receipts"]').count();
+record("breadcrumbs don't link to pages that don't exist", deadCrumbs === 0, `dead links: ${deadCrumbs}`);
+
+// Accounting: no "−AED 0.00" when there are no adjustments.
+await page.goto(BASE + "/accounting");
+await settle();
+record("no negative zero on Accounting", (await page.locator("text=/−AED 0\\.00/").count()) === 0);
+
+// Every page has its own tab title.
+const titles = new Set();
+for (const p of ["/", "/payments", "/tenants", "/leases", "/accounting"]) {
+  await page.goto(BASE + p);
+  titles.add(await page.title());
+}
+record("pages have distinct tab titles", titles.size === 5, [...titles].join(" / "));
+
+// Screen-reader names for buttons, links, fields and dropdowns on the busiest pages.
+const axeSource = require("node:fs").readFileSync(new URL("../node_modules/axe-core/axe.min.js", import.meta.url), "utf8");
+for (const p of ["/payments", "/leases", "/tenants", "/properties/new", "/users"]) {
+  await page.goto(BASE + p);
+  await settle();
+  await page.addScriptTag({ content: axeSource });
+  const unnamed = await page.evaluate(async () =>
+    (await window.axe.run(document, { runOnly: ["button-name", "link-name", "label", "select-name"] })).violations.reduce((n, v) => n + v.nodes.length, 0),
+  );
+  record(`${p}: every control has a name`, unnamed === 0, `${unnamed} unnamed`);
+}
+
+// Phone layouts that were squeezed or cut off.
+const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, extraHTTPHeaders: { "x-real-ip": randomIp() } });
+await phone.context().addCookies(await context.cookies());
+await phone.goto(BASE + "/account");
+await phone.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {});
+const nameBox = await phone.locator("input").first().boundingBox();
+record("phone: Account Settings form uses the screen width", (nameBox?.width ?? 0) > 250, `input width ${nameBox?.width}`);
+const [phoneLease] = (await db.query(`select id from "Lease" where status = 'ACTIVE' order by "createdAt" limit 1`)).rows;
+await phone.goto(`${BASE}/leases/${phoneLease.id}`);
+await phone.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {});
+const cutOff = await phone.evaluate(() =>
+  [...document.querySelectorAll("main button")].filter((b) => { const r = b.getBoundingClientRect(); return r.width > 0 && r.right > window.innerWidth + 1; }).length,
+);
+record("phone: no Lease Details buttons cut off", cutOff === 0, `${cutOff} cut off`);
+await phone.close();
+
+// Owner portal in dark mode: page and text follow the theme (text used to vanish).
+const ownerId = "uiauditowner";
+const ownerHash = await require("bcryptjs").hash("UiAuditPass123", 10);
+await db.query(`delete from "OwnerProperty" where "ownerId" = $1`, [ownerId]);
+await db.query(`delete from "PropertyOwner" where id = $1`, [ownerId]);
+await db.query(`insert into "PropertyOwner" (id, "firstName", "lastName", email, "portalPassword", "updatedAt") values ($1, 'Ui', 'Audit', 'ui-audit-owner@example.test', $2, now())`, [ownerId, ownerHash]);
+await db.query(`insert into "OwnerProperty" (id, "ownerId", "propertyId", "sharePercent") values ('uiauditop', $1, $2, 100)`, [ownerId, prop.id]);
+try {
+  const darkContext = await browser.newContext({ colorScheme: "dark", extraHTTPHeaders: { "x-real-ip": randomIp() } });
+  await darkContext.addInitScript(() => { try { localStorage.setItem("theme", "dark"); } catch {} });
+  const owner = await darkContext.newPage();
+  await owner.request.post(BASE + "/api/owner/login", { data: { email: "ui-audit-owner@example.test", password: "UiAuditPass123" } });
+  await owner.goto(BASE + "/owner/dashboard");
+  await owner.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {});
+  const lum = await owner.evaluate(() => {
+    const L = (c) => { const [r, g, b] = c.match(/[\d.]+/g).map(Number); return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; };
+    let el = document.querySelector("h1, h2"); const text = L(getComputedStyle(el).color);
+    let bg = el; while (bg && /rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(bg).backgroundColor)) bg = bg.parentElement;
+    return { text, bg: L(getComputedStyle(bg ?? document.body).backgroundColor) };
+  });
+  record("owner portal is readable in dark mode", lum.bg < 0.3 && lum.text > 0.6, JSON.stringify(lum));
+  await darkContext.close();
+} finally {
+  await db.query(`delete from "OwnerProperty" where "ownerId" = $1`, [ownerId]);
+  await db.query(`delete from "PropertyOwner" where id = $1`, [ownerId]);
 }
 
 record("no page errors", pageErrors.length === 0, pageErrors.join(" | "));

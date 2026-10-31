@@ -1,6 +1,8 @@
 // Reconstructed from the production build (module 34510).
 import { TopBar } from "@/components/layout/TopBar";
 import { LeaseDetail } from "@/components/leases/LeaseDetail";
+
+export const metadata = { title: "Lease Details" };
 async function LeasesPage({ params }) {
   const { id } = await params;
   return (

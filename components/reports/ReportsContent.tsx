@@ -106,10 +106,10 @@ function CP() {
             </div>
           </div>
           <div>
-            <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">
+            <label htmlFor="reports-content-group-by" className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1.5">
               Group By
             </label>
-            <select
+            <select id="reports-content-group-by"
               value={d}
               onChange={(e) => CP(e.target.value)}
               className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 py-2 text-sm bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -123,10 +123,10 @@ function CP() {
             <div className="mt-3 space-y-2">
               {F.length > 0 && (
                 <div>
-                  <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+                  <label htmlFor="reports-content-status" className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
                     Status
                   </label>
-                  <select
+                  <select id="reports-content-status"
                     value={j}
                     onChange={(e) => v(e.target.value)}
                     className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 py-1.5 text-sm bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -144,10 +144,10 @@ function CP() {
           </div>
           <div className="space-y-2">
             <div>
-              <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+              <label htmlFor="reports-content-date-from" className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
                 Date From
               </label>
-              <input
+              <input id="reports-content-date-from"
                 type="date"
                 value={h}
                 onChange={(e) => b(e.target.value)}
@@ -155,10 +155,10 @@ function CP() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+              <label htmlFor="reports-content-date-to" className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
                 Date To
               </label>
-              <input
+              <input id="reports-content-date-to"
                 type="date"
                 value={g}
                 onChange={(e) => f(e.target.value)}
@@ -166,10 +166,10 @@ function CP() {
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
+              <label htmlFor="reports-content-row-limit" className="block text-xs font-medium text-zinc-500 dark:text-zinc-400 mb-1">
                 Row Limit
               </label>
-              <input
+              <input id="reports-content-row-limit"
                 type="number"
                 value={N}
                 min={10}
@@ -408,7 +408,7 @@ export function ReportsContent() {
                     Property
                   </label>
                   <Select value={m} onValueChange={x}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Property">
                       <SelectValue placeholder="All Properties" />
                     </SelectTrigger>
                     <SelectContent>
@@ -426,7 +426,7 @@ export function ReportsContent() {
                     Month
                   </label>
                   <Select value={u} onValueChange={N}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Month">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -443,7 +443,7 @@ export function ReportsContent() {
                     Year
                   </label>
                   <Select value={k} onValueChange={z}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Year">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
