@@ -113,7 +113,7 @@ export function WorkspacePicker({ swissProperties, swissHomes, currentBrand }) {
         <div className="flex items-center gap-3">
           <ThemeToggle />
           <Avatar className="h-8 w-8">
-            <AvatarFallback className="bg-linear-to-br from-blue-500 to-indigo-600 text-white text-xs font-semibold">
+            <AvatarFallback className="bg-slate-700 text-white text-xs font-semibold dark:bg-slate-600">
               {getInitials(data?.user?.name ?? "User")}
             </AvatarFallback>
           </Avatar>

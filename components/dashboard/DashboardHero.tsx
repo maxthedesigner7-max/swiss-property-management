@@ -37,16 +37,17 @@ function QuickAction({
 }) {
   const body = (
     <>
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/15 ring-1 ring-white/20 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-zinc-100 text-zinc-600 ring-1 ring-inset ring-zinc-200 dark:bg-white/[0.06] dark:text-zinc-300 dark:ring-white/10">
         {icon}
       </span>
       <span className="min-w-0">
-        <span className="block text-sm font-semibold">{label}</span>
-        <span className="block truncate text-xs text-blue-100/70">{hint}</span>
+        <span className="block text-sm font-semibold text-zinc-900 dark:text-zinc-100">{label}</span>
+        <span className="block truncate text-xs text-zinc-500 dark:text-zinc-400">{hint}</span>
       </span>
     </>
   );
-  const className = "dash-glass group flex items-center gap-3 rounded-2xl p-3 text-left text-white";
+  const className =
+    "flex items-center gap-3 rounded-xl border border-[var(--dash-card-border)] bg-[var(--dash-card)] p-3 text-left transition-colors hover:border-zinc-300 hover:bg-zinc-50 dark:hover:border-white/15 dark:hover:bg-white/[0.04]";
   return href ? (
     <Link href={href} className={className}>
       {body}
@@ -58,7 +59,10 @@ function QuickAction({
   );
 }
 
-/** The banner the dashboard leads with: greeting, this month's rent collection, and quick actions. */
+/**
+ * The card the dashboard leads with: greeting, this month's rent collection, and quick actions.
+ * Formal look (2026-11-01): a plain card like the rest of the page — no gradient, glows or grid.
+ */
 export function DashboardHero({
   userName,
   collected,
@@ -76,27 +80,23 @@ export function DashboardHero({
   const firstName = userName?.trim().split(/\s+/)[0];
   const share = Math.min(100, percentOf(collected, expected));
   const remaining = Math.max(0, expected - collected);
-  const iconClass = "h-5 w-5";
+  const iconClass = "h-[18px] w-[18px]";
   return (
-    <section className="dash-hero dash-enter p-5 sm:p-8 lg:p-10" style={{ "--i": 0 } as CSSProperties}>
-      <span aria-hidden="true" className="dash-hero-glow -left-20 -top-28 h-72 w-72 bg-sky-400/35" />
-      <span aria-hidden="true" className="dash-hero-glow -bottom-36 -right-20 h-80 w-80 bg-fuchsia-500/25 [animation-delay:-6s]" />
-      <span aria-hidden="true" className="dash-hero-glow -top-32 right-1/3 h-64 w-64 bg-violet-500/30 [animation-delay:-11s]" />
-
+    <section className="dash-card dash-welcome dash-enter p-5 sm:p-7" style={{ "--i": 0 } as CSSProperties}>
       <div className="min-w-0">
-        <p className="text-sm text-blue-100/75">{clock?.date ?? " "}</p>
-        <p className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">{clock?.date ?? " "}</p>
+        <p className="mt-1 text-2xl font-semibold tracking-tight text-zinc-900 sm:text-[1.75rem] dark:text-zinc-50">
           {clock?.greeting ?? "Welcome back"}
           {firstName ? `, ${firstName}` : ""}
         </p>
       </div>
 
-      <div className="mt-7 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+      <div className="mt-6 flex flex-col gap-8 border-t border-[var(--dash-card-border)] pt-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium text-blue-100/80">Rent collected this month</p>
-          <p className="mt-1 flex items-baseline gap-2">
-            <span className="text-lg font-medium text-blue-100/70 sm:text-xl">AED</span>
-            <AnimatedNumber value={collected} format={wholeNumber} className="text-5xl font-semibold tracking-tight sm:text-6xl" />
+          <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Rent collected this month</p>
+          <p className="mt-1 flex items-baseline gap-2 text-zinc-900 dark:text-zinc-50">
+            <span className="text-base font-medium text-zinc-500 sm:text-lg dark:text-zinc-400">AED</span>
+            <AnimatedNumber value={collected} format={wholeNumber} className="text-4xl font-semibold tracking-tight sm:text-5xl" />
           </p>
           <div className="mt-5 max-w-md">
             <div
@@ -109,19 +109,19 @@ export function DashboardHero({
             >
               {share > 0 && <span style={{ width: `${share}%` }} />}
             </div>
-            <div className="mt-2.5 flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm text-blue-100/80">
+            <div className="mt-2.5 flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm text-zinc-600 dark:text-zinc-400">
               <span>
-                <strong className="font-semibold text-white">{share}%</strong> of AED {wholeNumber(expected)} expected
+                <strong className="font-semibold text-zinc-900 dark:text-zinc-100">{share}%</strong> of AED {wholeNumber(expected)} expected
               </span>
               <span>{remaining > 0 ? `AED ${wholeNumber(remaining)} to go` : "Target reached"}</span>
             </div>
           </div>
         </div>
         <div className="grid w-full grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:w-[400px] lg:shrink-0">
-          <QuickAction href="/tenants/new" icon={<UserPlus className={iconClass} weight="duotone" />} label="New Tenant" hint="Add a tenant profile" />
-          <QuickAction href="/leases/new" icon={<FileText className={iconClass} weight="duotone" />} label="New Lease" hint="Start a tenancy" />
-          <QuickAction onClick={onRecordPayment} icon={<CreditCard className={iconClass} weight="duotone" />} label="Record Payment" hint="Log rent received" />
-          <QuickAction onClick={onQuickBill} icon={<Receipt className={iconClass} weight="duotone" />} label="Quick Bill" hint="Invoice or bill" />
+          <QuickAction href="/tenants/new" icon={<UserPlus className={iconClass} />} label="New Tenant" hint="Add a tenant profile" />
+          <QuickAction href="/leases/new" icon={<FileText className={iconClass} />} label="New Lease" hint="Start a tenancy" />
+          <QuickAction onClick={onRecordPayment} icon={<CreditCard className={iconClass} />} label="Record Payment" hint="Log rent received" />
+          <QuickAction onClick={onQuickBill} icon={<Receipt className={iconClass} />} label="Quick Bill" hint="Invoice or bill" />
         </div>
       </div>
     </section>

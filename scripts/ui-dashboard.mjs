@@ -44,7 +44,7 @@ async function open(viewport, options = {}) {
 // Desktop
 {
   const { context, page, errors } = await open({ width: 1440, height: 1000 });
-  const hero = page.locator("section.dash-hero");
+  const hero = page.locator("section.dash-welcome");
   await page.waitForTimeout(1600); // count-up and entrance animations
   const heroText = (await hero.innerText()).replace(/\s+/g, " ");
   const expectedHero = Math.round(stats.collectedThisMonth).toLocaleString("en-US");
@@ -96,7 +96,7 @@ async function open(viewport, options = {}) {
 {
   const { context, page, errors } = await open({ width: 1280, height: 900 }, { reducedMotion: "reduce" });
   await page.waitForTimeout(150);
-  const heroText = (await page.locator("section.dash-hero").innerText()).replace(/\s+/g, " ");
+  const heroText = (await page.locator("section.dash-welcome").innerText()).replace(/\s+/g, " ");
   record("reduced motion shows the final figure at once", heroText.includes(Math.round(stats.collectedThisMonth).toLocaleString("en-US")), heroText.slice(0, 120));
   record("no page errors with reduced motion", errors.length === 0, errors.join(" | "));
   await context.close();

@@ -898,7 +898,7 @@ export function LeaseDetail({ id }) {
                     e$(true);
                   }
                 }}
-                className="bg-violet-600 hover:bg-violet-700 text-white shrink-0"
+                className="shrink-0"
               >
                 Process Refund
               </Button>
@@ -948,7 +948,7 @@ export function LeaseDetail({ id }) {
                   eO(null);
                   ek(true);
                 }}
-                className="bg-amber-600 hover:bg-amber-700 text-white shrink-0"
+                className="shrink-0"
               >
                 Pay Commission
               </Button>
@@ -1172,7 +1172,6 @@ export function LeaseDetail({ id }) {
             <Button
               onClick={e4}
               disabled={X || !U || !J}
-              className="bg-blue-600 hover:bg-blue-700 text-white"
             >
               {X ? (
                 <>
@@ -1335,7 +1334,6 @@ export function LeaseDetail({ id }) {
                         }
                       })(e)
                     }
-                    className={eU === e ? "bg-violet-600 hover:bg-violet-700 text-white" : ""}
                   >
                     {e === "FULL" ? "Full" : e === "PARTIAL" ? "Partial" : "Withheld"}
                   </Button>
@@ -1378,7 +1376,6 @@ export function LeaseDetail({ id }) {
             <Button
               onClick={e5}
               disabled={eW || eJ === ""}
-              className="bg-violet-600 hover:bg-violet-700 text-white"
             >
               {eW ? (
                 <>
@@ -1446,7 +1443,6 @@ export function LeaseDetail({ id }) {
             <Button
               onClick={e9}
               disabled={eI || !eM}
-              className="bg-amber-600 hover:bg-amber-700 text-white"
             >
               {eI ? (
                 <>

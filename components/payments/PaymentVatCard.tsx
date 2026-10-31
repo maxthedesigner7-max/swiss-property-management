@@ -296,7 +296,7 @@ export function PaymentVatCard({
             <Button variant="outline" onClick={() => setCreditOpen(false)}>
               Cancel
             </Button>
-            <Button onClick={issueCredit} disabled={crediting} className="bg-red-600 hover:bg-red-700">
+            <Button variant="destructive" onClick={issueCredit} disabled={crediting}>
               {crediting ? "Issuing…" : "Issue credit note"}
             </Button>
           </DialogFooter>

@@ -220,7 +220,7 @@ export function CompanySettingsPanel() {
 
       <Card className="p-6">
         <div className="mb-5 flex items-start gap-3">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-linear-to-br from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-500/30">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-zinc-100 text-zinc-600 ring-1 ring-inset ring-zinc-200 dark:bg-white/[0.06] dark:text-zinc-300 dark:ring-white/10">
             <Buildings className="h-[18px] w-[18px]" />
           </span>
           <div>
@@ -257,7 +257,7 @@ export function CompanySettingsPanel() {
 
       <Card className="p-6">
         <div className="mb-5 flex items-start gap-3">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-linear-to-br from-emerald-400 to-teal-600 text-white shadow-lg shadow-emerald-500/30">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-zinc-100 text-zinc-600 ring-1 ring-inset ring-zinc-200 dark:bg-white/[0.06] dark:text-zinc-300 dark:ring-white/10">
             <Receipt className="h-[18px] w-[18px]" />
           </span>
           <div className="flex-1">

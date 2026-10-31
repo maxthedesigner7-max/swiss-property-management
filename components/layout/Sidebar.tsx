@@ -87,14 +87,13 @@ function NavLink({ item, active, collapsed }) {
       className={cn(
         "flex items-center gap-3 h-10 [@media(max-height:860px)_and_(min-height:781px)]:h-9 [@media(max-height:780px)_and_(min-height:731px)]:h-8 [@media(max-height:730px)]:h-[30px] rounded-lg text-[15px] font-medium transition-all duration-150",
         collapsed ? "justify-center w-10 mx-auto" : "px-3",
-        !collapsed && !active && "hover:translate-x-0.5",
         active
-          ? "bg-linear-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/25 dark:shadow-blue-950/60"
+          ? "relative bg-zinc-100 text-zinc-900 font-semibold before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-full before:bg-primary dark:bg-white/[0.08] dark:text-zinc-50"
           : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-200",
       )}
     >
       <ItemIcon
-        className={cn("w-5 h-5 flex-shrink-0", active ? "text-white" : "text-zinc-400 dark:text-zinc-500")}
+        className={cn("w-5 h-5 flex-shrink-0", active ? "text-primary" : "text-zinc-400 dark:text-zinc-500")}
         weight="duotone"
       />
       {!collapsed && <span className="truncate">{item.label}</span>}

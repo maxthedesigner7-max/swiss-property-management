@@ -208,7 +208,7 @@ export function LeasesList() {
           <div className="flex items-center gap-2 flex-1 flex-wrap">
             <Button
               size="sm"
-              className="gap-1.5 bg-blue-600 hover:bg-blue-700 text-white h-8 text-xs"
+              className="gap-1.5 h-8 text-xs"
               onClick={function () {
                 if (U.size !== 0) {
                   G(12);
@@ -577,7 +577,7 @@ export function LeasesList() {
             <Button variant="outline" onClick={em} disabled={Y}>
               Cancel
             </Button>
-            <Button onClick={eu} disabled={Y} className="bg-blue-600 hover:bg-blue-700 text-white">
+            <Button onClick={eu} disabled={Y}>
               {Y ? (
                 <>
                   <CircleNotch className="w-4 h-4 animate-spin" />

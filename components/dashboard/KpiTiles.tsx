@@ -20,12 +20,9 @@ import { cn, formatCurrencyCompact } from "@/lib/utils";
 type Tone = "blue" | "rose" | "violet" | "amber";
 type Status = "good" | "warning" | "critical";
 
-const TONE_CLASSES: Record<Tone, string> = {
-  blue: "from-blue-500 to-indigo-600 shadow-blue-500/30",
-  rose: "from-rose-500 to-red-600 shadow-rose-500/30",
-  violet: "from-violet-500 to-fuchsia-600 shadow-violet-500/30",
-  amber: "from-amber-400 to-orange-500 shadow-amber-500/30",
-};
+// Formal look: every icon chip is the same quiet grey; colour is kept for status only.
+const NEUTRAL_CHIP = "bg-zinc-100 text-zinc-600 ring-1 ring-inset ring-zinc-200 dark:bg-white/[0.06] dark:text-zinc-300 dark:ring-white/10";
+const TONE_CLASSES: Record<Tone, string> = { blue: NEUTRAL_CHIP, rose: NEUTRAL_CHIP, violet: NEUTRAL_CHIP, amber: NEUTRAL_CHIP };
 
 const STATUS_CLASSES: Record<Status, string> = {
   good: "bg-emerald-50 text-emerald-700 ring-emerald-600/15 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-400/20",
@@ -79,7 +76,7 @@ function KpiTile({
   return (
     <DashCard interactive className="dash-enter flex flex-col p-5" style={{ "--i": index } as CSSProperties}>
       <div className="flex items-center gap-3">
-        <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-linear-to-br text-white shadow-lg", TONE_CLASSES[tone])}>
+        <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl", TONE_CLASSES[tone])}>
           {icon}
         </span>
         <h2 className="truncate text-sm font-medium text-zinc-500 dark:text-zinc-400">{label}</h2>
@@ -99,7 +96,7 @@ function KpiTile({
 }
 
 const RING_CLASSES: Record<Status, { track: string; fill: string }> = {
-  good: { track: "stroke-blue-100 dark:stroke-blue-500/15", fill: "stroke-blue-500" },
+  good: { track: "stroke-zinc-200 dark:stroke-white/10", fill: "stroke-primary" },
   warning: { track: "stroke-amber-100 dark:stroke-amber-500/15", fill: "stroke-amber-500" },
   critical: { track: "stroke-red-100 dark:stroke-red-500/15", fill: "stroke-red-500" },
 };

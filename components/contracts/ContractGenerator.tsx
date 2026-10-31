@@ -197,7 +197,7 @@ function CK({ lease, onCollapse }) {
           </div>
           <Button
             size="sm"
-            className="bg-amber-500 hover:bg-amber-600 text-white gap-1.5 w-full"
+            className="gap-1.5 w-full"
             onClick={() => {
               try {
                 const e = localStorage.getItem(j);
@@ -242,7 +242,7 @@ function CK({ lease, onCollapse }) {
           </div>
           <Button
             size="sm"
-            className="bg-blue-600 hover:bg-blue-700 text-white gap-1.5 w-full"
+            className="gap-1.5 w-full"
             onClick={() => X("yearly")}
             disabled={w}
           >
@@ -343,7 +343,7 @@ function CK({ lease, onCollapse }) {
               Cancel
             </Button>
             <Button
-              className="bg-amber-500 hover:bg-amber-600 text-white gap-1.5"
+              className="gap-1.5"
               onClick={U}
               disabled={m}
             >

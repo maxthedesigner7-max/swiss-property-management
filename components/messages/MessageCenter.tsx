@@ -331,7 +331,6 @@ function L() {
           <Button
             onClick={E}
             disabled={m || !i.trim() || !d.trim() || k === 0}
-            className="bg-blue-600 hover:bg-blue-700 text-white"
           >
             {m ? (
               <>

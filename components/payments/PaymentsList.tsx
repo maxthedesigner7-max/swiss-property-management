@@ -361,7 +361,7 @@ export function PaymentsList() {
           <div className="flex items-center gap-2 flex-1 flex-wrap">
             <Button
               size="sm"
-              className="gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white h-8 text-xs"
+              className="gap-1.5 h-8 text-xs"
               disabled={q}
               onClick={function () {
                 if (B.size !== 0) {
@@ -572,7 +572,7 @@ export function PaymentsList() {
                     {ew.map((e) => (
                       <span
                         key={e.key}
-                        className="text-[10px] text-red-700/70 dark:text-red-400/70 flex items-center gap-1"
+                        className="text-[10px] text-red-700 dark:text-red-300 flex items-center gap-1"
                       >
                         <span className={`w-1.5 h-1.5 rounded-sm ${D[e.key]}`} />
                         {y[e.key]}
@@ -887,7 +887,6 @@ export function PaymentsList() {
             <Button
               onClick={eM}
               disabled={Y || !_X || !paidOn}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white"
             >
               {Y ? (
                 <>

@@ -234,29 +234,6 @@ function C({ property }) {
   const d = property.units
     .filter((e) => e.status === "OCCUPIED")
     .reduce((e, t) => e + Number(t.rentAmount), 0);
-  const m = (function (e) {
-    switch (e) {
-      case "VILLA":
-        return "from-emerald-400 to-emerald-600";
-      case "APARTMENT":
-      case "STUDIO":
-      case "PENTHOUSE":
-      case "DUPLEX":
-        return "from-blue-400 to-blue-600";
-      case "OFFICE":
-        return "from-purple-400 to-purple-600";
-      case "RETAIL":
-        return "from-orange-400 to-orange-600";
-      case "MIXED_USE":
-        return "from-indigo-400 to-indigo-600";
-      case "TOWNHOUSE":
-        return "from-teal-400 to-teal-600";
-      case "WAREHOUSE":
-        return "from-amber-400 to-amber-600";
-      default:
-        return "from-zinc-400 to-zinc-600";
-    }
-  })(property.type);
   return (
     <div className="bg-white dark:bg-zinc-900 rounded-xl shadow-sm border border-zinc-100 dark:border-zinc-700 overflow-hidden flex flex-col hover:shadow-md transition-shadow duration-200">
       <div className="relative h-24 bg-zinc-100 flex-shrink-0 overflow-hidden">
@@ -270,8 +247,8 @@ function C({ property }) {
             <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
           </>
         ) : (
-          <div className={`w-full h-full bg-gradient-to-br ${m} flex items-center justify-center`}>
-            <Buildings className="w-10 h-10 text-white/80" />
+          <div className="w-full h-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center">
+            <Buildings className="w-10 h-10 text-zinc-400 dark:text-zinc-500" />
           </div>
         )}
         <div className="absolute top-3 right-3 z-10">

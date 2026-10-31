@@ -6,14 +6,16 @@ import { cn } from "@/lib/utils";
 
 export type StatTone = "blue" | "emerald" | "rose" | "amber" | "violet" | "sky" | "zinc";
 
+// Formal look (2026-11-01): one quiet grey chip for every tone; colour is kept for status badges.
+const NEUTRAL_CHIP = "bg-zinc-100 text-zinc-600 ring-1 ring-inset ring-zinc-200 dark:bg-white/[0.06] dark:text-zinc-300 dark:ring-white/10";
 const TONE_CLASSES: Record<StatTone, string> = {
-  blue: "from-blue-500 to-indigo-600 shadow-blue-500/30",
-  emerald: "from-emerald-400 to-teal-600 shadow-emerald-500/30",
-  rose: "from-rose-500 to-red-600 shadow-rose-500/30",
-  amber: "from-amber-400 to-orange-500 shadow-amber-500/30",
-  violet: "from-violet-500 to-fuchsia-600 shadow-violet-500/30",
-  sky: "from-sky-400 to-cyan-600 shadow-sky-500/30",
-  zinc: "from-zinc-400 to-zinc-600 shadow-zinc-500/25",
+  blue: NEUTRAL_CHIP,
+  emerald: NEUTRAL_CHIP,
+  rose: NEUTRAL_CHIP,
+  amber: NEUTRAL_CHIP,
+  violet: NEUTRAL_CHIP,
+  sky: NEUTRAL_CHIP,
+  zinc: NEUTRAL_CHIP,
 };
 
 /**
@@ -50,7 +52,7 @@ export function StatTile({
       <div className="flex items-start justify-between gap-2">
         <span
           className={cn(
-            "grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-linear-to-br text-white shadow-lg [&_svg]:h-[18px] [&_svg]:w-[18px]",
+            "grid h-9 w-9 shrink-0 place-items-center rounded-xl [&_svg]:h-[18px] [&_svg]:w-[18px]",
             TONE_CLASSES[tone],
           )}
         >

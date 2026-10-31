@@ -8,9 +8,9 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-linear-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/20 hover:-translate-y-px hover:shadow-lg hover:shadow-blue-600/30 hover:brightness-110",
+          "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90",
         destructive:
-          "bg-linear-to-r from-red-500 to-rose-600 text-white shadow-md shadow-red-600/20 hover:-translate-y-px hover:shadow-lg hover:shadow-red-600/30 hover:brightness-110",
+          "bg-red-700 text-white shadow-sm hover:bg-red-800",
         outline:
           "border border-zinc-200 bg-[var(--dash-card)] text-zinc-700 shadow-sm hover:border-zinc-300 hover:bg-zinc-50 hover:text-zinc-900 dark:border-white/10 dark:text-zinc-200 dark:hover:bg-white/5 dark:hover:text-zinc-50",
         secondary: "bg-zinc-100 text-zinc-800 hover:bg-zinc-200 dark:bg-white/10 dark:text-zinc-100 dark:hover:bg-white/15",

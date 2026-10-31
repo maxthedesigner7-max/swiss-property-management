@@ -370,7 +370,7 @@ export function PaymentDetail({ id }) {
             </div>
             <div className="flex flex-col gap-2">
               {C.status !== "PAID" && (
-                <Button size="sm" onClick={eg} className="bg-emerald-600 hover:bg-emerald-700">
+                <Button size="sm" onClick={eg}>
                   <Check className="w-4 h-4" />
                   {" Mark Paid"}
                 </Button>
@@ -566,7 +566,6 @@ export function PaymentDetail({ id }) {
             <Button
               onClick={ey}
               disabled={W || !U || 0 >= Number(U)}
-              className="bg-blue-600 hover:bg-blue-700 text-white"
             >
               {W ? (
                 <>
@@ -623,7 +622,6 @@ export function PaymentDetail({ id }) {
             <Button
               onClick={eE}
               disabled={et || !Q}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white"
             >
               {et ? "Waiving..." : "Waive Fee"}
             </Button>
@@ -667,7 +665,6 @@ export function PaymentDetail({ id }) {
             <Button
               onClick={ef}
               disabled={k || !M}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white"
             >
               {k ? (
                 <>
@@ -717,7 +714,6 @@ export function PaymentDetail({ id }) {
             <Button
               onClick={eb}
               disabled={eo || !ec}
-              className="bg-blue-600 hover:bg-blue-700 text-white"
             >
               {eo ? (
                 <>
@@ -783,7 +779,6 @@ export function PaymentDetail({ id }) {
             <Button
               onClick={savePartial}
               disabled={partialSaving || !partialAmount || !partialMethod || !partialDate}
-              className="bg-blue-600 hover:bg-blue-700 text-white"
             >
               {partialSaving ? (
                 <>
