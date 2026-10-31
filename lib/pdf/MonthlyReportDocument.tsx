@@ -1,7 +1,7 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import { type Company, companyFooter } from "@/lib/company";
 import path from "path";
-const LOGO_PATH = path.join(process.cwd(), "public", "logo.png");
+const LOGO_PATH = path.join(process.cwd(), "public", "logo_cropped.png");
 const BLUE = "#2563eb";
 const BLUE_DARK = "#1e40af";
 const TEXT_DARK = "#111827";

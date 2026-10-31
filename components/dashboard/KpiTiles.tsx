@@ -20,9 +20,9 @@ import { cn, formatCurrencyCompact } from "@/lib/utils";
 type Tone = "blue" | "rose" | "violet" | "amber";
 type Status = "good" | "warning" | "critical";
 
-// Formal look: every icon chip is the same quiet grey; colour is kept for status only.
-const NEUTRAL_CHIP = "bg-zinc-100 text-zinc-600 ring-1 ring-inset ring-zinc-200 dark:bg-white/[0.06] dark:text-zinc-300 dark:ring-white/10";
-const TONE_CLASSES: Record<Tone, string> = { blue: NEUTRAL_CHIP, rose: NEUTRAL_CHIP, violet: NEUTRAL_CHIP, amber: NEUTRAL_CHIP };
+// One accent for every icon chip (no mixed colours); status colours stay on the badges.
+const ACCENT_CHIP = "bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-100 dark:bg-blue-500/10 dark:text-blue-300 dark:ring-blue-400/20";
+const TONE_CLASSES: Record<Tone, string> = { blue: ACCENT_CHIP, rose: ACCENT_CHIP, violet: ACCENT_CHIP, amber: ACCENT_CHIP };
 
 const STATUS_CLASSES: Record<Status, string> = {
   good: "bg-emerald-50 text-emerald-700 ring-emerald-600/15 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-400/20",
@@ -97,8 +97,9 @@ function KpiTile({
 
 const RING_CLASSES: Record<Status, { track: string; fill: string }> = {
   good: { track: "stroke-zinc-200 dark:stroke-white/10", fill: "stroke-primary" },
-  warning: { track: "stroke-amber-100 dark:stroke-amber-500/15", fill: "stroke-amber-500" },
-  critical: { track: "stroke-red-100 dark:stroke-red-500/15", fill: "stroke-red-500" },
+  // One accent colour for the ring; the badge beside it says whether occupancy is on target.
+  warning: { track: "stroke-zinc-200 dark:stroke-white/10", fill: "stroke-primary" },
+  critical: { track: "stroke-zinc-200 dark:stroke-white/10", fill: "stroke-primary" },
 };
 
 /** A meter ring: the fill sweeps in after mount and carries severity; the track is the same hue, lighter. */
@@ -185,7 +186,7 @@ export function PortfolioTile({ index, stats }: { index: number; stats: Dashboar
   const otherUnits = Math.max(0, totalUnits - occupiedUnits - vacantUnits);
   const parts = [
     { label: "Occupied", count: occupiedUnits, color: "var(--viz-series-1)" },
-    { label: "Vacant", count: vacantUnits, color: "var(--viz-series-2)" },
+    { label: "Vacant", count: vacantUnits, color: "var(--viz-series-1-soft)" },
     { label: "Other", count: otherUnits, color: "var(--viz-age-current)" },
   ].filter((part) => part.count > 0);
   return (

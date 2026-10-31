@@ -22,22 +22,28 @@ function useViewerClock() {
   return clock;
 }
 
+// Every quick action uses the one accent colour (no mixed colours).
+const ACCENT_CHIP = "bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-100 dark:bg-blue-500/10 dark:text-blue-300 dark:ring-blue-400/20";
+const ACTION_TINTS = { blue: ACCENT_CHIP, emerald: ACCENT_CHIP, violet: ACCENT_CHIP, amber: ACCENT_CHIP };
+
 function QuickAction({
   icon,
   label,
   hint,
   href,
   onClick,
+  tint,
 }: {
   icon: ReactNode;
   label: string;
   hint: string;
   href?: string;
   onClick?: () => void;
+  tint: keyof typeof ACTION_TINTS;
 }) {
   const body = (
     <>
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-zinc-100 text-zinc-600 ring-1 ring-inset ring-zinc-200 dark:bg-white/[0.06] dark:text-zinc-300 dark:ring-white/10">
+      <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${ACTION_TINTS[tint]}`}>
         {icon}
       </span>
       <span className="min-w-0">
@@ -118,10 +124,10 @@ export function DashboardHero({
           </div>
         </div>
         <div className="grid w-full grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:w-[400px] lg:shrink-0">
-          <QuickAction href="/tenants/new" icon={<UserPlus className={iconClass} />} label="New Tenant" hint="Add a tenant profile" />
-          <QuickAction href="/leases/new" icon={<FileText className={iconClass} />} label="New Lease" hint="Start a tenancy" />
-          <QuickAction onClick={onRecordPayment} icon={<CreditCard className={iconClass} />} label="Record Payment" hint="Log rent received" />
-          <QuickAction onClick={onQuickBill} icon={<Receipt className={iconClass} />} label="Quick Bill" hint="Invoice or bill" />
+          <QuickAction href="/tenants/new" icon={<UserPlus className={iconClass} />} label="New Tenant" tint="blue" hint="Add a tenant profile" />
+          <QuickAction href="/leases/new" icon={<FileText className={iconClass} />} label="New Lease" tint="violet" hint="Start a tenancy" />
+          <QuickAction onClick={onRecordPayment} icon={<CreditCard className={iconClass} />} label="Record Payment" tint="emerald" hint="Log rent received" />
+          <QuickAction onClick={onQuickBill} icon={<Receipt className={iconClass} />} label="Quick Bill" tint="amber" hint="Invoice or bill" />
         </div>
       </div>
     </section>

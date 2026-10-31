@@ -1,6 +1,6 @@
-import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
-import path from "path";
-import { type Company, companyFooter, formatTrn } from "@/lib/company";
+import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { type Company, formatTrn } from "@/lib/company";
+import { BRAND, DocFooter, Letterhead, PAGE_PADDING, formatMoney } from "@/lib/pdf/brand";
 
 /*
  * Tax invoice / tax credit note (UAE VAT Executive Regulation, Art. 59 and 60):
@@ -9,17 +9,19 @@ import { type Company, companyFooter, formatTrn } from "@/lib/company";
  * total in AED. A credit note also names the invoice it corrects and why.
  */
 
-const LOGO_PATH = path.join(process.cwd(), "public", "logo.png");
-const BLUE = "#2563eb";
-const BLUE_DARK = "#1e40af";
-const RED = "#b91c1c";
-const TEXT_DARK = "#111827";
+// Same letterhead and colours as receipts and contracts (lib/pdf/brand.tsx).
+const BLUE = BRAND.orangeDark;
+const BLUE_DARK = BRAND.ink;
+const RED = BRAND.red;
+const TEXT_DARK = BRAND.ink;
 const TEXT = "#374151";
 const TEXT_MUTED = "#6b7280";
 const BORDER = "#e5e7eb";
 
 const styles = StyleSheet.create({
-  page: { fontFamily: "Helvetica", fontSize: 9.5, color: TEXT_DARK, backgroundColor: "#ffffff", paddingBottom: 90 },
+  page: { fontFamily: "Helvetica", fontSize: 9.5, color: TEXT_DARK, backgroundColor: "#ffffff", ...PAGE_PADDING },
+  titleRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 6 },
+  metaBox: { borderWidth: 1, borderColor: BORDER, borderRadius: 6, paddingVertical: 4, paddingHorizontal: 8 },
   topBar: { height: 6 },
   header: {
     flexDirection: "row",
@@ -37,7 +39,7 @@ const styles = StyleSheet.create({
   metaRow: { flexDirection: "row", marginTop: 4 },
   metaLabel: { fontSize: 8, color: TEXT_MUTED, fontFamily: "Helvetica-Bold", width: 92, textAlign: "right", marginRight: 8 },
   metaValue: { fontSize: 9, fontFamily: "Helvetica-Bold", minWidth: 110, textAlign: "right" },
-  body: { paddingHorizontal: 40, paddingTop: 18 },
+  body: { paddingTop: 10 },
   parties: { flexDirection: "row", gap: 14, marginBottom: 16 },
   party: { flex: 1, borderWidth: 1, borderColor: BORDER, borderRadius: 6, padding: 12, backgroundColor: "#f9fafb" },
   partyTitle: { fontSize: 7.5, fontFamily: "Helvetica-Bold", color: BLUE, letterSpacing: 0.8, marginBottom: 6 },
@@ -45,8 +47,8 @@ const styles = StyleSheet.create({
   partyLine: { fontSize: 8.5, color: TEXT, marginBottom: 2, lineHeight: 1.35 },
   partyTrn: { fontSize: 8.5, fontFamily: "Helvetica-Bold", marginTop: 3 },
   table: { borderWidth: 1, borderColor: BORDER, borderRadius: 6, marginBottom: 14 },
-  tableHead: { flexDirection: "row", backgroundColor: "#eff6ff", borderBottomWidth: 1, borderBottomColor: BORDER },
-  th: { fontSize: 7.5, fontFamily: "Helvetica-Bold", color: BLUE_DARK, paddingVertical: 6, paddingHorizontal: 8 },
+  tableHead: { flexDirection: "row", backgroundColor: BRAND.ink },
+  th: { fontSize: 7.5, fontFamily: "Helvetica-Bold", color: "#ffffff", paddingVertical: 7, paddingHorizontal: 8, letterSpacing: 0.5 },
   tr: { flexDirection: "row" },
   td: { fontSize: 9, paddingVertical: 8, paddingHorizontal: 8, color: TEXT },
   colDesc: { flex: 1 },
@@ -109,8 +111,7 @@ function longDate(iso: string | null | undefined) {
 
 export function TaxDocument({ data, company }: { data: TaxDocumentData; company: Company }) {
   const isCredit = data.kind === "CREDIT_NOTE";
-  const accent = isCredit ? RED : BLUE;
-  const footer = companyFooter(company);
+  const accent = isCredit ? RED : BRAND.ink;
   const sign = isCredit ? -1 : 1;
   const ratePct = `${Math.round(data.line.rate * 1000) / 10}%`;
   const period =
@@ -118,11 +119,15 @@ export function TaxDocument({ data, company }: { data: TaxDocumentData; company:
   return (
     <Document title={`${isCredit ? "Tax Credit Note" : "Tax Invoice"} ${data.number}`} author={company.legalName}>
       <Page size="A4" style={styles.page}>
-        <View style={[styles.topBar, { backgroundColor: accent }]} />
-        <View style={styles.header}>
-          <Image src={LOGO_PATH} style={styles.logo} />
-          <View style={styles.headerRight}>
-            <Text style={[styles.title, { color: accent }]}>{isCredit ? "TAX CREDIT NOTE" : "TAX INVOICE"}</Text>
+        <Letterhead company={company} />
+        <View style={styles.titleRow}>
+          <View>
+            <Text style={[styles.title, { color: accent, fontSize: 22, letterSpacing: 1.5 }]}>{isCredit ? "TAX CREDIT NOTE" : "TAX INVOICE"}</Text>
+            <Text style={{ fontSize: 9, color: TEXT_MUTED, marginTop: 3 }}>
+              {isCredit ? "Reduces a tax invoice issued earlier" : "UAE VAT tax invoice"}
+            </Text>
+          </View>
+          <View style={styles.metaBox}>
             <View style={styles.metaRow}>
               <Text style={styles.metaLabel}>{isCredit ? "CREDIT NOTE NO." : "INVOICE NO."}</Text>
               <Text style={styles.metaValue}>{data.number}</Text>
@@ -187,10 +192,10 @@ export function TaxDocument({ data, company }: { data: TaxDocumentData; company:
                   <Text style={{ fontSize: 8, color: TEXT_MUTED, marginTop: 2 }}>Zero-rated supply</Text>
                 ) : null}
               </View>
-              <Text style={[styles.td, styles.colNum]}>{(sign * data.line.net).toFixed(2)}</Text>
+              <Text style={[styles.td, styles.colNum]}>{formatMoney(sign * data.line.net)}</Text>
               <Text style={[styles.td, styles.colRate]}>{ratePct}</Text>
-              <Text style={[styles.td, styles.colNum]}>{(sign * data.line.vat).toFixed(2)}</Text>
-              <Text style={[styles.td, styles.colNum]}>{(sign * data.line.total).toFixed(2)}</Text>
+              <Text style={[styles.td, styles.colNum]}>{formatMoney(sign * data.line.vat)}</Text>
+              <Text style={[styles.td, styles.colNum]}>{formatMoney(sign * data.line.total)}</Text>
             </View>
           </View>
           <View style={styles.totals}>
@@ -225,21 +230,7 @@ export function TaxDocument({ data, company }: { data: TaxDocumentData; company:
             <Text style={styles.noteText}>All amounts are in UAE Dirhams (AED).</Text>
           </View>
         </View>
-        <View style={styles.footer} fixed={true}>
-          <View style={styles.footerContent}>
-            <View>
-              <Text style={styles.footerName}>{footer.name}</Text>
-              <Text style={styles.footerLine}>{footer.address}</Text>
-              <Text style={styles.footerLine}>{footer.contactLine}</Text>
-              <Text style={styles.footerLine}>{footer.website}</Text>
-            </View>
-            <View style={styles.footerRight}>
-              <Text style={styles.footerLine}>TRN {formatTrn(data.supplier.trn)}</Text>
-              <Text style={[styles.footerLine, { color: accent, fontFamily: "Helvetica-Bold" }]}>{data.number}</Text>
-            </View>
-          </View>
-          <View style={[styles.footerBar, { backgroundColor: accent }]} />
-        </View>
+        <DocFooter company={company} reference={data.number} />
       </Page>
     </Document>
   );

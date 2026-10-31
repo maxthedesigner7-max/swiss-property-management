@@ -27,6 +27,8 @@ const NAV_GROUPS = [
   {
     id: "overview",
     label: "Overview",
+    // Menu icons are black like the menu text (user 2026-11-01: black menu font, no mixed colours).
+    iconClass: "text-zinc-950 dark:text-zinc-300",
     items: [
       { label: "Dashboard", href: "/", icon: SquaresFour },
       { label: "Calendar", href: "/calendar", icon: CalendarDots },
@@ -36,6 +38,7 @@ const NAV_GROUPS = [
   {
     id: "portfolio",
     label: "Portfolio",
+    iconClass: "text-zinc-950 dark:text-zinc-300",
     items: [
       { label: "Properties", href: "/properties", icon: Buildings },
       { label: "Tenants", href: "/tenants", icon: Users },
@@ -46,6 +49,7 @@ const NAV_GROUPS = [
   {
     id: "finance",
     label: "Finance",
+    iconClass: "text-zinc-950 dark:text-zinc-300",
     items: [
       { label: "Payments", href: "/payments", icon: CreditCard },
       { label: "Accounting", href: "/accounting", icon: Calculator },
@@ -55,6 +59,7 @@ const NAV_GROUPS = [
   {
     id: "admin",
     label: "Admin",
+    iconClass: "text-zinc-950 dark:text-zinc-300",
     items: [
       { label: "Audit Log", href: "/audit", icon: ClipboardText },
       { label: "Users", href: "/users", icon: UserGear },
@@ -76,7 +81,7 @@ const isActive = (href, pathname) =>
 // Rows are 40px; on shorter screens they step down (36, 32, 30px) so the whole menu still fits
 // without scrolling down to 1280×720 (checked by scripts/ui-layout.mjs). The height ranges don't
 // overlap because Tailwind doesn't guarantee the order of arbitrary media variants.
-function NavLink({ item, active, collapsed }) {
+function NavLink({ item, active, collapsed, iconClass }) {
   const ItemIcon = item.icon;
   return (
     <Link
@@ -87,13 +92,15 @@ function NavLink({ item, active, collapsed }) {
       className={cn(
         "flex items-center gap-3 h-10 [@media(max-height:860px)_and_(min-height:781px)]:h-9 [@media(max-height:780px)_and_(min-height:731px)]:h-8 [@media(max-height:730px)]:h-[30px] rounded-lg text-[15px] font-medium transition-all duration-150",
         collapsed ? "justify-center w-10 mx-auto" : "px-3",
+        // Black menu text on the light menu (light text in dark mode); the current page gets a
+        // light blue background and a blue bar.
         active
-          ? "relative bg-zinc-100 text-zinc-900 font-semibold before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-full before:bg-primary dark:bg-white/[0.08] dark:text-zinc-50"
-          : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-200",
+          ? "relative bg-blue-50 text-zinc-950 font-semibold ring-1 ring-inset ring-blue-100 before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-full before:bg-primary dark:bg-blue-500/10 dark:text-white dark:ring-blue-400/15"
+          : "text-zinc-950 hover:bg-zinc-200/60 hover:text-black dark:text-zinc-200 dark:hover:bg-zinc-900 dark:hover:text-white",
       )}
     >
       <ItemIcon
-        className={cn("w-5 h-5 flex-shrink-0", active ? "text-primary" : "text-zinc-400 dark:text-zinc-500")}
+        className={cn("w-5 h-5 flex-shrink-0", active ? "text-primary dark:text-blue-300" : iconClass)}
         weight="duotone"
       />
       {!collapsed && <span className="truncate">{item.label}</span>}
@@ -148,7 +155,7 @@ function SidebarNav({ collapsed }) {
                   type="button"
                   onClick={() => toggleGroup(group.id)}
                   aria-expanded={groupOpen}
-                  className="group w-full flex items-center px-3 h-7 [@media(max-height:780px)]:h-6 mb-0.5 rounded-md text-xs font-semibold uppercase tracking-wider text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300 transition-colors"
+                  className="group w-full flex items-center px-3 h-7 [@media(max-height:780px)]:h-6 mb-0.5 rounded-md text-xs font-semibold uppercase tracking-wider text-zinc-950 hover:text-black dark:text-zinc-300 dark:hover:text-white transition-colors"
                 >
                   <span className="flex-1 text-left">{group.label}</span>
                   <CaretDown
@@ -162,7 +169,7 @@ function SidebarNav({ collapsed }) {
               {groupOpen && (
                 <div className="space-y-0.5">
                   {group.items.map((item) => (
-                    <NavLink key={item.href} item={item} active={isActive(item.href, pathname)} collapsed={collapsed} />
+                    <NavLink key={item.href} item={item} active={isActive(item.href, pathname)} collapsed={collapsed} iconClass={group.iconClass} />
                   ))}
                 </div>
               )}
@@ -176,11 +183,11 @@ function SidebarNav({ collapsed }) {
           title={collapsed ? "Sign Out" : undefined}
           aria-label={collapsed ? "Sign Out" : undefined}
           className={cn(
-            "flex items-center gap-3 h-10 [@media(max-height:860px)_and_(min-height:781px)]:h-9 [@media(max-height:780px)_and_(min-height:731px)]:h-8 [@media(max-height:730px)]:h-[30px] rounded-lg text-[15px] font-medium text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:text-zinc-500 dark:hover:bg-zinc-900 dark:hover:text-zinc-300 transition-colors",
+            "flex items-center gap-3 h-10 [@media(max-height:860px)_and_(min-height:781px)]:h-9 [@media(max-height:780px)_and_(min-height:731px)]:h-8 [@media(max-height:730px)]:h-[30px] rounded-lg text-[15px] font-medium text-zinc-950 hover:bg-zinc-200/60 hover:text-black dark:text-zinc-200 dark:hover:bg-zinc-900 dark:hover:text-white transition-colors",
             collapsed ? "justify-center w-10 mx-auto" : "w-full px-3",
           )}
         >
-          <SignOut className="w-5 h-5 flex-shrink-0 text-zinc-400" weight="duotone" />
+          <SignOut className="w-5 h-5 flex-shrink-0 text-zinc-950 dark:text-zinc-300" weight="duotone" />
           {!collapsed && <span>Sign Out</span>}
         </button>
       </div>
@@ -208,7 +215,7 @@ export function Sidebar() {
           "w-6 h-6 rounded-full flex items-center justify-center",
           "bg-white dark:bg-zinc-900",
           "border border-zinc-200 dark:border-zinc-800",
-          "text-zinc-400 hover:text-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800",
+          "text-zinc-600 hover:text-zinc-900 hover:bg-zinc-50 dark:text-zinc-400 dark:hover:bg-zinc-800",
           "shadow-sm transition-colors",
         )}
       >
@@ -260,12 +267,12 @@ export function MobileSidebar() {
         )}
       >
         <div className="flex items-center justify-between h-14 px-4 border-b border-zinc-200 dark:border-zinc-800 shrink-0">
-          <span className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Menu</span>
+          <span className="text-sm font-semibold text-zinc-950 dark:text-zinc-200">Menu</span>
           <button
             type="button"
             onClick={() => setOpen(false)}
             aria-label="Close menu"
-            className="p-2 -mr-2 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition-colors"
+            className="p-2 -mr-2 rounded-lg text-zinc-950 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-900 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>

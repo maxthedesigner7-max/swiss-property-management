@@ -6,16 +6,16 @@ import { cn } from "@/lib/utils";
 
 export type StatTone = "blue" | "emerald" | "rose" | "amber" | "violet" | "sky" | "zinc";
 
-// Formal look (2026-11-01): one quiet grey chip for every tone; colour is kept for status badges.
-const NEUTRAL_CHIP = "bg-zinc-100 text-zinc-600 ring-1 ring-inset ring-zinc-200 dark:bg-white/[0.06] dark:text-zinc-300 dark:ring-white/10";
+// One accent for every icon chip (user 2026-11-01: no mixed colours); status colours live on badges.
+const ACCENT_CHIP = "bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-100 dark:bg-blue-500/10 dark:text-blue-300 dark:ring-blue-400/20";
 const TONE_CLASSES: Record<StatTone, string> = {
-  blue: NEUTRAL_CHIP,
-  emerald: NEUTRAL_CHIP,
-  rose: NEUTRAL_CHIP,
-  amber: NEUTRAL_CHIP,
-  violet: NEUTRAL_CHIP,
-  sky: NEUTRAL_CHIP,
-  zinc: NEUTRAL_CHIP,
+  blue: ACCENT_CHIP,
+  emerald: ACCENT_CHIP,
+  rose: ACCENT_CHIP,
+  amber: ACCENT_CHIP,
+  violet: ACCENT_CHIP,
+  sky: ACCENT_CHIP,
+  zinc: ACCENT_CHIP,
 };
 
 /**

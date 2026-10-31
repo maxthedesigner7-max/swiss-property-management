@@ -215,6 +215,7 @@ select:focus {
   --dash-card-shadow-hover: 0 1px 2px rgb(16 24 40 / 0.05), 0 8px 20px -12px rgb(16 24 40 / 0.16);
   --dash-spot: transparent;
   --viz-series-1: #2a78d6;
+  --viz-series-1-soft: #9cc0ec;
   --viz-series-2: #eb6834;
   --viz-series-3: #1baf7a;
   --viz-ink: #3f3f46;
@@ -236,6 +237,7 @@ select:focus {
   --dash-card-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 10px 24px -14px rgb(0 0 0 / 0.8);
   --dash-spot: transparent;
   --viz-series-1: #3987e5;
+  --viz-series-1-soft: #2f4f78;
   --viz-series-2: #d95926;
   --viz-series-3: #199e70;
   --viz-ink: #e4e4e7;

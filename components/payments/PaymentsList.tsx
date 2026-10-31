@@ -55,15 +55,9 @@ function E(e) {
   const r = String(t.getMonth() + 1).padStart(2, "0");
   return `${a}-${r}`;
 }
+// Tenant initials: one accent colour for everyone (no per-letter colours).
 function V(e) {
-  const t = (e[0] ?? "a").toLowerCase();
-  return t >= "a" && t <= "f"
-    ? "bg-blue-100 text-blue-700"
-    : t >= "g" && t <= "m"
-      ? "bg-green-100 text-green-700"
-      : t >= "n" && t <= "s"
-        ? "bg-orange-100 text-orange-700"
-        : "bg-purple-100 text-purple-700";
+  return "bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300";
 }
 function A(e) {
   return e === "PAID"

@@ -1,67 +1,52 @@
-import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
-import path from "path";
+import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import { amountInWordsAED } from "@/lib/amount-in-words";
-const LETTERHEAD_PATH = path.join(process.cwd(), "public", "hosting-contract-letterhead.png");
-const RED = "#FF0000";
-const BLACK = "#000000";
+import type { Company } from "@/lib/company";
+import { BRAND, DocFooter, Letterhead, PAGE_PADDING, Watermark } from "@/lib/pdf/brand";
+
+/*
+ * Monthly hosting contract on the company letterhead (the same letterhead as receipts and
+ * tenancy contracts, with contact details from Account > Company & VAT). The clause wording is
+ * the company's own and is kept as written; clauses are numbered in order.
+ */
+
+const RED = BRAND.red;
 const styles = StyleSheet.create({
-  page: {
-    fontFamily: "Times-Roman",
-    fontSize: 9,
-    color: BLACK,
-    paddingTop: 118,
-    paddingBottom: 60,
-    paddingHorizontal: 38,
-    lineHeight: 1.3,
-  },
-  background: { position: "absolute", top: 0, left: 0, width: 595.28, height: 841.89 },
-  infoTable: { flexDirection: "row", borderWidth: 1, borderColor: BLACK, marginBottom: 6 },
-  infoCell: { flex: 1, borderRightWidth: 1, borderRightColor: BLACK, padding: 5 },
-  infoCellLast: { flex: 1, padding: 5 },
-  infoLabel: { fontFamily: "Times-Bold", fontSize: 8.5 },
-  infoValue: { fontSize: 8.5, marginTop: 5 },
-  sectionHeading: {
-    textAlign: "center",
-    fontFamily: "Times-Bold",
-    fontSize: 10.5,
-    color: "#ED7D31",
-    textDecoration: "underline",
-    marginBottom: 5,
-  },
-  partiesRow: { flexDirection: "row", gap: 10 },
-  partyCol: { flex: 1 },
-  partyHeader: { fontFamily: "Times-Bold", fontSize: 8.7, marginBottom: 2 },
-  partyTable: { borderWidth: 1, borderColor: BLACK },
-  partyRow: { borderTopWidth: 1, borderTopColor: BLACK, paddingHorizontal: 4, paddingVertical: 2.5 },
-  partyRowFirst: { paddingHorizontal: 4, paddingVertical: 2.5 },
-  partyText: { fontSize: 8.5 },
-  bold: { fontFamily: "Times-Bold" },
-  clauseBlock: { marginTop: 3 },
-  clauseTitle: { fontFamily: "Times-Bold", fontSize: 9, marginBottom: 1 },
-  bulletRow: { flexDirection: "row", paddingLeft: 16, marginBottom: 0.5, paddingRight: 4 },
-  bullet: { width: 10, fontSize: 8.7 },
-  bulletText: { flex: 1, fontSize: 8.7, lineHeight: 1.22 },
-  noticeHeading: { fontFamily: "Times-Bold", fontSize: 9.5, marginTop: 4, marginBottom: 1 },
-  sigSection: { marginTop: 6 },
-  sigRule: { borderTopWidth: 1, borderTopColor: BLACK, marginBottom: 4 },
-  sigHeading: {
-    textAlign: "center",
-    fontFamily: "Times-Bold",
-    fontSize: 10.5,
-    textDecoration: "underline",
-    marginBottom: 8,
-  },
-  sigRow: { flexDirection: "row", gap: 40 },
-  sigCol: { flex: 1, alignItems: "center" },
-  sigPartyLabel: { fontFamily: "Times-Bold", fontSize: 9, marginBottom: 10 },
-  sigBox: {
-    alignSelf: "stretch",
-    borderTopWidth: 1,
-    borderTopColor: BLACK,
-    paddingTop: 3,
-    alignItems: "center",
-  },
-  sigCaption: { fontFamily: "Times-Bold", fontSize: 8 },
+  page: { fontFamily: "Helvetica", fontSize: 9, color: BRAND.ink, backgroundColor: "#ffffff", ...PAGE_PADDING },
+  titleRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 12 },
+  title: { fontSize: 19, fontFamily: "Helvetica-Bold", letterSpacing: 1.5 },
+  subtitle: { fontSize: 8.5, color: BRAND.muted, marginTop: 3 },
+  refLabel: { fontSize: 7, fontFamily: "Helvetica-Bold", color: BRAND.muted, letterSpacing: 0.8, textAlign: "right" },
+  refValue: { fontSize: 10, fontFamily: "Helvetica-Bold", textAlign: "right" },
+  infoTable: { flexDirection: "row", borderWidth: 1, borderColor: BRAND.border, borderRadius: 6, marginBottom: 12 },
+  infoCell: { flex: 1, borderRightWidth: 1, borderRightColor: BRAND.border, paddingVertical: 7, paddingHorizontal: 10 },
+  infoCellLast: { flex: 1.3, paddingVertical: 7, paddingHorizontal: 10 },
+  infoLabel: { fontFamily: "Helvetica-Bold", fontSize: 7, color: BRAND.muted, letterSpacing: 0.6 },
+  infoValue: { fontSize: 9.5, fontFamily: "Helvetica-Bold", marginTop: 3 },
+  sectionHead: { flexDirection: "row", alignItems: "center", marginBottom: 7, marginTop: 4 },
+  sectionTitle: { fontSize: 10, fontFamily: "Helvetica-Bold", letterSpacing: 1, color: BRAND.ink },
+  sectionRule: { flex: 1, height: 0.8, backgroundColor: BRAND.orangeLine, marginLeft: 10 },
+  sectionMark: { width: 4, height: 12, backgroundColor: BRAND.orange, marginRight: 7, borderRadius: 1 },
+  partiesRow: { flexDirection: "row", gap: 12, marginBottom: 12 },
+  partyCol: { flex: 1, borderWidth: 1, borderColor: BRAND.border, borderRadius: 6, overflow: "hidden" },
+  partyHeader: { backgroundColor: BRAND.ink, color: "#ffffff", fontFamily: "Helvetica-Bold", fontSize: 8, letterSpacing: 1, paddingVertical: 6, paddingHorizontal: 10 },
+  partyRow: { flexDirection: "row", borderTopWidth: 1, borderTopColor: BRAND.border },
+  partyLabel: { width: 92, fontSize: 7.5, fontFamily: "Helvetica-Bold", color: BRAND.muted, backgroundColor: BRAND.panel, paddingVertical: 5, paddingHorizontal: 10 },
+  partyValue: { flex: 1, fontSize: 9, paddingVertical: 5, paddingHorizontal: 10 },
+  clauseBlock: { marginBottom: 6 },
+  clauseTitle: { fontFamily: "Helvetica-Bold", fontSize: 9.5, marginBottom: 2 },
+  clauseNo: { color: BRAND.orangeDark },
+  bulletRow: { flexDirection: "row", paddingLeft: 14, marginBottom: 1.5, paddingRight: 4 },
+  bullet: { width: 10, fontSize: 9, color: BRAND.orange },
+  bulletText: { flex: 1, fontSize: 9, lineHeight: 1.4, color: BRAND.text },
+  notice: { marginTop: 6, backgroundColor: "#FEF2F2", borderLeftWidth: 3, borderLeftColor: RED, borderRadius: 4, padding: 9 },
+  noticeHeading: { fontFamily: "Helvetica-Bold", fontSize: 8.5, color: RED, letterSpacing: 0.8, marginBottom: 3 },
+  sigSection: { marginTop: 14 },
+  sigRow: { flexDirection: "row", gap: 14 },
+  sigCol: { flex: 1, borderWidth: 1, borderColor: BRAND.border, borderRadius: 6, padding: 10 },
+  sigPartyLabel: { fontFamily: "Helvetica-Bold", fontSize: 7.5, color: BRAND.orangeDark, letterSpacing: 0.8 },
+  sigName: { fontSize: 9.5, fontFamily: "Helvetica-Bold", marginTop: 3, minHeight: 14 },
+  sigLine: { borderBottomWidth: 1, borderBottomColor: BRAND.ink, height: 34, marginBottom: 3 },
+  sigCaption: { fontSize: 7.5, color: BRAND.muted },
 });
 function formatShortDate(date) {
   return new Date(date).toLocaleDateString("en-AE", {
@@ -200,94 +185,76 @@ const PAYMENT_NOTES = [
   "In case of payment delay, penalties may apply and the security deposit shall not be refunded.",
   "If payment delay and No response call or message The First Party reserves the right to FEWA, INTERNET, AC Cooling off, Smart Door Lock Password Change.",
 ];
-export function HostingContractDocument({ data }: { data: HostingContractData }) {
+export function HostingContractDocument({ data, company }: { data: HostingContractData; company: Company }) {
   const propertyLabel = `${data.propertyName} / ${data.unitNumber}`;
   const periodLabel = `${formatShortDate(data.hostingPeriodStart)} - ${data.hostingPeriodEnd ? formatShortDate(data.hostingPeriodEnd) : "Ongoing"}`;
+  const party = (title: string, rows: [string, string][]) => (
+    <View style={styles.partyCol}>
+      <Text style={styles.partyHeader}>{title}</Text>
+      {rows.map(([label, value]) => (
+        <View key={label} style={styles.partyRow}>
+          <Text style={styles.partyLabel}>{label}</Text>
+          <Text style={styles.partyValue}>{value}</Text>
+        </View>
+      ))}
+    </View>
+  );
+  const section = (title: string) => (
+    <View style={styles.sectionHead} minPresenceAhead={50}>
+      <View style={styles.sectionMark} />
+      <Text style={styles.sectionTitle}>{title}</Text>
+      <View style={styles.sectionRule} />
+    </View>
+  );
   return (
-    <Document title={`Hosting Contract — ${data.guest.fullName}`} author="Swiss Properties LLC">
+    <Document title={`Hosting Contract — ${data.guest.fullName}`} author={company.legalName}>
       <Page size="A4" style={styles.page}>
-        <Image src={LETTERHEAD_PATH} style={styles.background} fixed={true} />
+        <Watermark />
+        <Letterhead company={company} />
+        <View style={styles.titleRow}>
+          <View>
+            <Text style={styles.title}>HOSTING CONTRACT</Text>
+            <Text style={styles.subtitle}>Monthly hosting agreement</Text>
+          </View>
+          <View>
+            <Text style={styles.refLabel}>CONTRACT NO.</Text>
+            <Text style={styles.refValue}>{data.contractRef}</Text>
+          </View>
+        </View>
         <View style={styles.infoTable}>
           <View style={styles.infoCell}>
-            <Text style={styles.infoLabel}>Contract Date</Text>
+            <Text style={styles.infoLabel}>CONTRACT DATE</Text>
             <Text style={styles.infoValue}>{formatShortDate(data.contractDate)}</Text>
           </View>
           <View style={styles.infoCell}>
-            <Text style={styles.infoLabel}>Hosting Period</Text>
+            <Text style={styles.infoLabel}>HOSTING PERIOD</Text>
             <Text style={styles.infoValue}>{periodLabel}</Text>
           </View>
           <View style={styles.infoCellLast}>
-            <Text style={styles.infoLabel}>Tower name / Apartment No.</Text>
+            <Text style={styles.infoLabel}>TOWER NAME / APARTMENT NO.</Text>
             <Text style={styles.infoValue}>{propertyLabel}</Text>
           </View>
         </View>
-        <Text style={styles.sectionHeading}>PARTIES TO THE AGREEMENT</Text>
-        <View style={styles.partiesRow}>
-          <View style={styles.partyCol}>
-            <Text style={styles.partyHeader}>FIRST PARTY (HOST)</Text>
-            <View style={styles.partyTable}>
-              <View style={styles.partyRowFirst}>
-                <Text style={styles.partyText}>
-                  <Text style={styles.bold}>{"Full Name: "}</Text>
-                  {orDash(data.host.fullName)}
-                </Text>
-              </View>
-              <View style={styles.partyRow}>
-                <Text style={styles.partyText}>
-                  <Text style={styles.bold}>{"Nationality: "}</Text>
-                  {orDash(data.host.nationality)}
-                </Text>
-              </View>
-              <View style={styles.partyRow}>
-                <Text style={styles.partyText}>
-                  <Text style={styles.bold}>{"Emirates ID: "}</Text>
-                  {orDash(data.host.emiratesId)}
-                </Text>
-              </View>
-              <View style={styles.partyRow}>
-                <Text style={styles.partyText}>
-                  <Text style={styles.bold}>{"Contract Number: "}</Text>
-                  {data.contractRef}
-                </Text>
-              </View>
-            </View>
-          </View>
-          <View style={styles.partyCol}>
-            <Text style={styles.partyHeader}>SECOND PARTY (GUEST)</Text>
-            <View style={styles.partyTable}>
-              <View style={styles.partyRowFirst}>
-                <Text style={styles.partyText}>
-                  <Text style={styles.bold}>{"Full Name: "}</Text>
-                  {orDash(data.guest.fullName)}
-                </Text>
-              </View>
-              <View style={styles.partyRow}>
-                <Text style={styles.partyText}>
-                  <Text style={styles.bold}>{"Nationality: "}</Text>
-                  {orDash(data.guest.nationality)}
-                </Text>
-              </View>
-              <View style={styles.partyRow}>
-                <Text style={styles.partyText}>
-                  <Text style={styles.bold}>{"Passport No/ EID: "}</Text>
-                  {orDash(data.guest.passportOrEid)}
-                </Text>
-              </View>
-              <View style={styles.partyRow}>
-                <Text style={styles.partyText}>
-                  <Text style={styles.bold}>{"Contract Number: "}</Text>
-                  {data.contractRef}
-                </Text>
-              </View>
-            </View>
-          </View>
+        {section("PARTIES TO THE AGREEMENT")}
+        <View style={styles.partiesRow} wrap={false}>
+          {party("FIRST PARTY (HOST)", [
+            ["Full Name", orDash(data.host.fullName)],
+            ["Nationality", orDash(data.host.nationality)],
+            ["Emirates ID", orDash(data.host.emiratesId)],
+            ["Contract Number", data.contractRef],
+          ])}
+          {party("SECOND PARTY (GUEST)", [
+            ["Full Name", orDash(data.guest.fullName)],
+            ["Nationality", orDash(data.guest.nationality)],
+            ["Passport No / EID", orDash(data.guest.passportOrEid)],
+            ["Contract Number", data.contractRef],
+          ])}
         </View>
-        <Text style={[styles.sectionHeading, { marginTop: 8 }]}>TERMS & CONDITIONS</Text>
-        {CLAUSES.map((clause) => (
-          <View key={clause.num} style={styles.clauseBlock} wrap={false}>
+        {section("TERMS & CONDITIONS")}
+        {CLAUSES.map((clause, index) => (
+          <View key={clause.title} style={styles.clauseBlock} wrap={false}>
             <Text style={styles.clauseTitle}>
-              {clause.num}
-              {". "}
+              <Text style={styles.clauseNo}>{index + 1}. </Text>
               {clause.title}
             </Text>
             {clause.bullets(data).map((bullet, bulletIndex) => (
@@ -298,33 +265,34 @@ export function HostingContractDocument({ data }: { data: HostingContractData })
             ))}
           </View>
         ))}
-        <View wrap={false}>
+        <View style={styles.notice} wrap={false}>
           <Text style={styles.noticeHeading}>IMPORTANT NOTICE</Text>
           {PAYMENT_NOTES.map((note, index) => (
-            <View key={index} style={styles.bulletRow}>
+            <View key={index} style={[styles.bulletRow, { paddingLeft: 0 }]}>
               <Text style={[styles.bullet, { color: RED }]}>•</Text>
               <Text style={[styles.bulletText, { color: RED }]}>{note}</Text>
             </View>
           ))}
         </View>
         <View style={styles.sigSection} wrap={false}>
-          <View style={styles.sigRule} />
-          <Text style={styles.sigHeading}>SIGNATURES</Text>
+          {section("SIGNATURES")}
           <View style={styles.sigRow}>
-            <View style={styles.sigCol}>
-              <Text style={styles.sigPartyLabel}>FIRST PARTY (HOST)</Text>
-              <View style={styles.sigBox}>
+            {(
+              [
+                ["FIRST PARTY (HOST)", data.host.fullName || company.legalName],
+                ["SECOND PARTY (GUEST)", data.guest.fullName],
+              ] as [string, string][]
+            ).map(([role, name]) => (
+              <View key={role} style={styles.sigCol}>
+                <Text style={styles.sigPartyLabel}>{role}</Text>
+                <Text style={styles.sigName}>{name}</Text>
+                <View style={styles.sigLine} />
                 <Text style={styles.sigCaption}>Signature & Date</Text>
               </View>
-            </View>
-            <View style={styles.sigCol}>
-              <Text style={styles.sigPartyLabel}>SECOND PARTY (GUEST)</Text>
-              <View style={styles.sigBox}>
-                <Text style={styles.sigCaption}>Signature & Date</Text>
-              </View>
-            </View>
+            ))}
           </View>
         </View>
+        <DocFooter company={company} reference={data.contractRef} />
       </Page>
     </Document>
   );

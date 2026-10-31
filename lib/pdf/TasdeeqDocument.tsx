@@ -1,6 +1,6 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import path from "path";
-const LOGO_PATH = path.join(process.cwd(), "public", "logo.png");
+const LOGO_PATH = path.join(process.cwd(), "public", "logo_cropped.png");
 const GREEN = "#059669";
 const GREEN_DARK = "#065f46";
 const GREEN_LIGHT = "#ecfdf5";

@@ -1,7 +1,7 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import path from "path";
 import { balanceOf, receivedOf, sumMoney } from "@/lib/payments";
-const LOGO_PATH = path.join(process.cwd(), "public", "logo.png");
+const LOGO_PATH = path.join(process.cwd(), "public", "logo_cropped.png");
 const BLUE = "#2563eb";
 const BLUE_LIGHT = "#eff6ff";
 const TEXT_DARK = "#111827";

@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 
 /** What the app uses until an admin saves Account > Company. */
 export const DEFAULT_COMPANY = {
-  legalName: process.env.COMPANY_NAME ?? "Swiss Properties Management LLC",
+  legalName: process.env.COMPANY_NAME ?? "Swiss Properties L.L.C",
   address: process.env.COMPANY_ADDRESS ?? "Al Ammar bin Yasir St, Al Rashidiya 1, Ajman, United Arab Emirates",
   phone: "+971 55 187 2442",
   email: "info@swissproperties.ae",

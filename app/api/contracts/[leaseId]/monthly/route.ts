@@ -7,6 +7,7 @@ import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { HostingContractDocument } from "@/lib/pdf/HostingContractDocument";
 import { prisma } from "@/lib/prisma";
+import { getCompany } from "@/lib/company";
 import { withErrorHandler } from "@/lib/api-handler";
 export const GET = withErrorHandler(async function GET(e, { params }) {
   if (!(await getServerSession(authOptions))) {
@@ -45,7 +46,7 @@ export const GET = withErrorHandler(async function GET(e, { params }) {
     rentAmount: Number(u.rentAmount),
     depositAmount: u.depositAmount ? Number(u.depositAmount) : null,
   };
-  const x = React.createElement(HostingContractDocument, { data: m });
+  const x = React.createElement(HostingContractDocument, { data: m, company: await getCompany() }) as never;
   const f = await renderToBuffer(x);
   return new NextResponse(new Uint8Array(f), {
     headers: {

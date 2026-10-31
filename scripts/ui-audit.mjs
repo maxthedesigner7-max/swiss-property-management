@@ -101,13 +101,13 @@ try {
   await db.query(`update "Tenant" set "portalPassword" = $1 where id = $2`, [tenant.portalPassword, tenant.id]);
 }
 
-// Receipt page: the period is the bill's month (it showed the lease's start month).
+// Receipt page: the period starts on the bill's due date (it once showed the lease's start month).
 const [receiptBill] = (await db.query(`select id, "dueDate" from "Payment" where status = 'PAID' order by "dueDate" desc limit 1`)).rows;
 await page.goto(`${BASE}/billing/receipts/${receiptBill.id}`);
 await settle();
-const period = await page.locator("text=Period").locator("xpath=following-sibling::*[1]").first().innerText().catch(() => "");
-const billMonth = new Date(receiptBill.dueDate).toLocaleDateString("en-AE", { month: "long", year: "numeric", timeZone: "Asia/Dubai" });
-record("receipt period is the bill's month", period.trim() === billMonth, `${period} vs ${billMonth}`);
+const period = await page.locator("article table tbody tr td").nth(2).innerText().catch(() => "");
+const billDay = new Date(receiptBill.dueDate).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Dubai" });
+record("receipt period starts on the bill's due date", period.trim().startsWith(billDay), `${period} vs ${billDay}`);
 const deadCrumbs = await page.locator('nav[aria-label="Breadcrumb"] a[href="/billing"], nav[aria-label="Breadcrumb"] a[href="/billing/receipts"]').count();
 record("breadcrumbs don't link to pages that don't exist", deadCrumbs === 0, `dead links: ${deadCrumbs}`);
 

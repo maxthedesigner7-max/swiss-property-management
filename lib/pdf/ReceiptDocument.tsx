@@ -1,382 +1,248 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
-import path from "path";
-import { type Company, companyFooter, formatTrn } from "@/lib/company";
-const LOGO_PATH = path.join(process.cwd(), "public", "logo.png");
-const BLUE = "#2563eb";
-const BLUE_DARK = "#1e40af";
-const TEXT_DARK = "#111827";
-const TEXT = "#374151";
-const TEXT_MUTED = "#6b7280";
-const BORDER = "#e5e7eb";
-const WHITE = "#ffffff";
-const styles = StyleSheet.create({
-  page: { fontFamily: "Helvetica", fontSize: 10, color: TEXT_DARK, backgroundColor: WHITE },
-  topBar: { backgroundColor: BLUE, height: 6 },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: 44,
-    paddingTop: 20,
-    paddingBottom: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: BORDER,
-  },
-  logo: { width: 180, height: 144, objectFit: "contain" },
-  headerRight: { alignItems: "flex-end" },
-  receiptLabel: { fontSize: 20, fontFamily: "Helvetica-Bold", color: BLUE, letterSpacing: 1 },
-  receiptSubLabel: { fontSize: 9, color: TEXT_MUTED, marginTop: 2, letterSpacing: 0.5 },
-  receiptMetaBox: { marginTop: 10, alignItems: "flex-end" },
-  receiptMetaRow: { flexDirection: "row", gap: 8, marginTop: 3 },
-  receiptMetaLabel: {
-    fontSize: 8,
-    color: TEXT_MUTED,
-    fontFamily: "Helvetica-Bold",
-    textTransform: "uppercase",
-    width: 80,
-    textAlign: "right",
-  },
-  receiptMetaValue: {
-    fontSize: 9,
-    color: TEXT_DARK,
-    fontFamily: "Helvetica-Bold",
-    minWidth: 120,
-    textAlign: "right",
-  },
-  body: { paddingHorizontal: 44, paddingTop: 24 },
-  amountHero: {
-    backgroundColor: BLUE,
-    borderRadius: 8,
-    paddingVertical: 20,
-    paddingHorizontal: 24,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 24,
-  },
-  amountHeroLabel: {
-    color: "#bfdbfe",
-    fontSize: 9,
-    fontFamily: "Helvetica-Bold",
-    textTransform: "uppercase",
-    letterSpacing: 0.8,
-  },
-  amountHeroValue: { color: WHITE, fontSize: 26, fontFamily: "Helvetica-Bold" },
-  paidStampWrap: { alignItems: "flex-end" },
-  paidStamp: {
-    backgroundColor: "#16a34a",
-    borderRadius: 4,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-  },
-  paidStampText: { color: WHITE, fontSize: 11, fontFamily: "Helvetica-Bold", letterSpacing: 2 },
-  grid: { flexDirection: "row", gap: 16, marginBottom: 20 },
-  gridCol: {
-    flex: 1,
-    backgroundColor: "#f9fafb",
-    borderRadius: 6,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: BORDER,
-  },
-  gridColTitle: {
-    fontSize: 8,
-    fontFamily: "Helvetica-Bold",
-    color: BLUE,
-    textTransform: "uppercase",
-    letterSpacing: 0.8,
-    marginBottom: 10,
-    paddingBottom: 6,
-    borderBottomWidth: 1,
-    borderBottomColor: BORDER,
-  },
-  gridRow: { flexDirection: "row", marginBottom: 6 },
-  gridLabel: {
-    width: 90,
-    fontSize: 8,
-    color: TEXT_MUTED,
-    fontFamily: "Helvetica-Bold",
-    textTransform: "uppercase",
-  },
-  gridValue: { flex: 1, fontSize: 9, color: TEXT },
-  detailSection: {
-    backgroundColor: "#eff6ff",
-    borderRadius: 6,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: "#bfdbfe",
-    marginBottom: 20,
-  },
-  detailSectionTitle: {
-    fontSize: 8,
-    fontFamily: "Helvetica-Bold",
-    color: BLUE_DARK,
-    textTransform: "uppercase",
-    letterSpacing: 0.8,
-    marginBottom: 10,
-    paddingBottom: 6,
-    borderBottomWidth: 1,
-    borderBottomColor: "#bfdbfe",
-  },
-  detailRow: { flexDirection: "row", marginBottom: 6 },
-  detailLabel: {
-    width: 120,
-    fontSize: 8,
-    color: BLUE_DARK,
-    fontFamily: "Helvetica-Bold",
-    textTransform: "uppercase",
-  },
-  detailValue: { flex: 1, fontSize: 9, color: TEXT },
-  notesBox: { borderWidth: 1, borderColor: BORDER, borderRadius: 6, padding: 12, marginBottom: 20 },
-  notesTitle: {
-    fontSize: 8,
-    fontFamily: "Helvetica-Bold",
-    color: TEXT_MUTED,
-    textTransform: "uppercase",
-    letterSpacing: 0.8,
-    marginBottom: 6,
-  },
-  notesText: { fontSize: 9, color: TEXT, lineHeight: 1.5 },
-  footer: { position: "absolute", bottom: 0, left: 0, right: 0 },
-  footerContent: {
-    marginHorizontal: 44,
-    borderTopWidth: 1,
-    borderTopColor: BORDER,
-    paddingVertical: 12,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    gap: 12,
-  },
-  footerLogo: { width: 90, height: 36, objectFit: "contain" },
-  footerCompany: { flex: 1 },
-  footerCompanyName: { fontSize: 8, fontFamily: "Helvetica-Bold", color: BLUE, marginBottom: 2 },
-  footerLine: { fontSize: 7.5, color: TEXT_MUTED, marginBottom: 1 },
-  footerRight: { alignItems: "flex-end" },
-  footerRightText: { fontSize: 7.5, color: TEXT_MUTED, textAlign: "right", marginBottom: 1 },
-  footerRef: {
-    fontSize: 8,
-    color: BLUE,
-    fontFamily: "Helvetica-Bold",
-    textAlign: "right",
-    marginTop: 3,
-  },
-  footerBottomBar: { backgroundColor: BLUE, height: 4 },
-  watermark: {
-    position: "absolute",
-    top: 280,
-    left: 80,
-    right: 80,
-    opacity: 0.06,
-    transform: "rotate(-30deg)",
-  },
-  watermarkText: {
-    fontSize: 90,
-    fontFamily: "Helvetica-Bold",
-    color: "#000000",
-    textAlign: "center",
-  },
+import { type Company, formatTrn } from "@/lib/company";
+import { BRAND, DocFooter, Letterhead, PAGE_PADDING, formatAed, formatMoney, longDate, shortDate } from "@/lib/pdf/brand";
+import type { ReceiptData } from "@/lib/pdf/receipt-data";
+
+/*
+ * Payment receipt laid out like a real one: letterhead, receipt number and date, who paid,
+ * what for (property, unit, period), net / VAT / total, amount in words, how and when it
+ * was paid, a PAID stamp, signature and stamp boxes, and a QR code with the receipt details.
+ */
+
+const s = StyleSheet.create({
+  page: { fontFamily: "Helvetica", fontSize: 9.5, color: BRAND.ink, backgroundColor: "#ffffff", ...PAGE_PADDING },
+  titleRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 16 },
+  title: { fontSize: 22, fontFamily: "Helvetica-Bold", letterSpacing: 1.5, color: BRAND.ink },
+  subtitle: { fontSize: 9, color: BRAND.muted, marginTop: 3 },
+  meta: { borderWidth: 1, borderColor: BRAND.border, borderRadius: 6, width: 236 },
+  metaRow: { flexDirection: "row", borderBottomWidth: 1, borderBottomColor: BRAND.border },
+  metaRowLast: { flexDirection: "row" },
+  metaLabel: { width: 82, fontSize: 7.5, fontFamily: "Helvetica-Bold", color: BRAND.muted, paddingVertical: 6, paddingHorizontal: 8, backgroundColor: BRAND.panel, letterSpacing: 0.4 },
+  metaValue: { width: 154, fontSize: 9, fontFamily: "Helvetica-Bold", paddingVertical: 6, paddingHorizontal: 8, textAlign: "right" },
+  paidPill: { alignSelf: "flex-end", backgroundColor: BRAND.greenSoft, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 },
+  paidPillText: { fontSize: 8, fontFamily: "Helvetica-Bold", color: BRAND.green, letterSpacing: 1 },
+  parties: { flexDirection: "row", gap: 12, marginBottom: 16 },
+  party: { flex: 1, borderWidth: 1, borderColor: BRAND.border, borderRadius: 6, padding: 11, borderTopWidth: 3, borderTopColor: BRAND.orange },
+  partyLabel: { fontSize: 7.5, fontFamily: "Helvetica-Bold", color: BRAND.orangeDark, letterSpacing: 1, marginBottom: 6 },
+  partyName: { fontSize: 11, fontFamily: "Helvetica-Bold", marginBottom: 3 },
+  partyLine: { fontSize: 8.5, color: BRAND.text, marginBottom: 2, lineHeight: 1.35 },
+  table: { borderWidth: 1, borderColor: BRAND.border, borderRadius: 6, overflow: "hidden" },
+  thead: { flexDirection: "row", backgroundColor: BRAND.ink },
+  th: { fontSize: 7.5, fontFamily: "Helvetica-Bold", color: "#ffffff", paddingVertical: 7, paddingHorizontal: 10, letterSpacing: 0.6 },
+  tr: { flexDirection: "row", borderTopWidth: 1, borderTopColor: BRAND.border },
+  td: { fontSize: 9.5, paddingVertical: 10, paddingHorizontal: 10, color: BRAND.ink },
+  tdSub: { fontSize: 8, color: BRAND.muted, marginTop: 2 },
+  cNo: { width: 30 },
+  cDesc: { flex: 1 },
+  cPeriod: { width: 150 },
+  cAmount: { width: 100, textAlign: "right" },
+  summary: { flexDirection: "row", marginTop: 12, gap: 14, alignItems: "flex-start" },
+  words: { flex: 1, backgroundColor: BRAND.orangeSoft, borderRadius: 6, padding: 11, borderLeftWidth: 3, borderLeftColor: BRAND.orange },
+  wordsLabel: { fontSize: 7.5, fontFamily: "Helvetica-Bold", color: BRAND.orangeDark, letterSpacing: 0.8, marginBottom: 4 },
+  wordsText: { fontSize: 9.5, fontFamily: "Helvetica-Oblique", color: BRAND.ink, lineHeight: 1.4 },
+  totals: { width: 230 },
+  totalRow: { flexDirection: "row", justifyContent: "space-between", paddingVertical: 4, paddingHorizontal: 4 },
+  totalLabel: { fontSize: 9, color: BRAND.muted },
+  totalValue: { fontSize: 9.5, fontFamily: "Helvetica-Bold" },
+  grand: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", backgroundColor: BRAND.ink, borderRadius: 5, paddingVertical: 9, paddingHorizontal: 10, marginTop: 4, borderLeftWidth: 4, borderLeftColor: BRAND.orange },
+  grandLabel: { fontSize: 8.5, fontFamily: "Helvetica-Bold", color: "#ffffff", letterSpacing: 0.8 },
+  grandValue: { fontSize: 13, fontFamily: "Helvetica-Bold", color: "#ffffff" },
+  details: { flexDirection: "row", borderWidth: 1, borderColor: BRAND.border, borderRadius: 6, marginTop: 16 },
+  detailCell: { flex: 1, paddingVertical: 8, paddingHorizontal: 10, borderRightWidth: 1, borderRightColor: BRAND.border },
+  detailCellLast: { flex: 1, paddingVertical: 8, paddingHorizontal: 10 },
+  detailLabel: { fontSize: 7, fontFamily: "Helvetica-Bold", color: BRAND.muted, letterSpacing: 0.6, marginBottom: 3 },
+  detailValue: { fontSize: 9, fontFamily: "Helvetica-Bold" },
+  notes: { marginTop: 12, borderWidth: 1, borderColor: BRAND.border, borderRadius: 6, padding: 10 },
+  bottom: { flexDirection: "row", marginTop: 20, alignItems: "flex-end", gap: 18 },
+  qrBox: { alignItems: "center", width: 86 },
+  qr: { width: 74, height: 74 },
+  qrCaption: { fontSize: 6.5, color: BRAND.muted, marginTop: 4, textAlign: "center" },
+  sign: { flex: 1 },
+  signLine: { borderBottomWidth: 1, borderBottomColor: BRAND.ink, height: 40, marginBottom: 4 },
+  signLabel: { fontSize: 8, color: BRAND.muted },
+  signName: { fontSize: 8.5, fontFamily: "Helvetica-Bold", marginTop: 1 },
+  stampCircle: { width: 92, height: 92, borderRadius: 46, borderWidth: 1, borderColor: "#C9CDD2", borderStyle: "dashed", alignItems: "center", justifyContent: "center" },
+  stampText: { fontSize: 7, color: BRAND.muted, textAlign: "center" },
+  paidStamp: { position: "absolute", left: 120, top: -2, borderWidth: 2.5, borderColor: BRAND.green, borderRadius: 6, paddingHorizontal: 12, paddingVertical: 4, transform: "rotate(-9deg)", opacity: 0.8 },
+  paidStampText: { fontSize: 19, fontFamily: "Helvetica-Bold", color: BRAND.green, letterSpacing: 3, textAlign: "center" },
+  paidStampSub: { fontSize: 6.5, fontFamily: "Helvetica-Bold", color: BRAND.green, textAlign: "center", letterSpacing: 1 },
+  footnote: { fontSize: 7.5, color: BRAND.muted, marginTop: 12, textAlign: "center" },
 });
-function formatAed(amount) {
-  return new Intl.NumberFormat("en-AE", {
-    style: "currency",
-    currency: "AED",
-    minimumFractionDigits: 2,
-  }).format(amount);
-}
-function formatLongDate(date) {
-  return date
-    ? new Date(date).toLocaleDateString("en-AE", { day: "2-digit", month: "long", year: "numeric" })
-    : "—";
-}
-export function ReceiptDocument({ payment, company }: { payment: any; company: Company }) {
-  var method;
-  const tenantName = `${payment.lease.tenant.firstName} ${payment.lease.tenant.lastName}`;
-  const property = payment.lease.unit.property;
-  const isPaid = payment.status === "PAID" || !!payment.paidDate;
-  const receiptDate = formatLongDate(payment.receiptGeneratedAt ?? payment.paidDate ?? new Date());
-  const dueDate = formatLongDate(payment.dueDate);
-  const paidDate = formatLongDate(payment.paidDate);
-  const emirate = property.emirate ?? "Ajman";
-  const address = `${property.street}, ${emirate}, UAE`;
-  // The VAT actually charged on this bill; the receipt never adds VAT of its own.
-  const total = Number(payment.amount);
-  const vatAmount = Number(payment.vatAmount ?? 0);
-  const netAmount = Number(payment.netAmount ?? total);
-  const vatRate = payment.vatRate ?? 0;
-  const hasVat = vatAmount > 0 && Boolean(company.trn);
-  const footer = companyFooter(company);
+
+export function ReceiptDocument({ payment, company }: { payment: ReceiptData; company: Company }) {
+  const tenant = payment.lease.tenant;
+  const tenantName = tenant.companyName || `${tenant.firstName} ${tenant.lastName}`;
+  const unit = payment.lease.unit;
+  const property = unit.property;
+  const hasVat = payment.vatAmount > 0 && Boolean(company.trn);
+  const ratePct = `${Math.round(payment.vatRate * 1000) / 10}%`;
+  const rentLabel =
+    payment.periodMonths === 1 ? "Monthly rent" : payment.periodMonths === 12 ? "Annual rent" : `Rent — ${payment.periodMonths} months`;
+  // Street, city and emirate without repeats ("Dubai, Dubai").
+  const address = [property.street, property.city, property.emirate]
+    .filter((part, index, parts) => part && parts.findIndex((other) => other?.toLowerCase() === part.toLowerCase()) === index)
+    .join(", ");
   return (
-    <Document
-      title={`Receipt ${payment.receiptNumber ?? ""} — ${tenantName}`}
-      author={company.legalName}
-      creator="Swiss Properties Management System"
-    >
-      <Page size="A4" style={styles.page}>
-        <View style={styles.topBar} />
-        <View style={styles.header}>
-          <Image src={LOGO_PATH} style={styles.logo} />
-          <View style={styles.headerRight}>
-            <Text style={styles.receiptLabel}>PAYMENT RECEIPT</Text>
-            <Text style={styles.receiptSubLabel}>OFFICIAL DOCUMENT</Text>
-            <View style={styles.receiptMetaBox}>
-              <View style={styles.receiptMetaRow}>
-                <Text style={styles.receiptMetaLabel}>Receipt No.</Text>
-                <Text style={styles.receiptMetaValue}>{payment.receiptNumber ?? "PENDING"}</Text>
-              </View>
-              <View style={styles.receiptMetaRow}>
-                <Text style={styles.receiptMetaLabel}>Date Issued</Text>
-                <Text style={styles.receiptMetaValue}>{receiptDate}</Text>
-              </View>
-            </View>
+    <Document title={`Receipt ${payment.receiptNumber ?? ""} — ${tenantName}`} author={company.legalName} creator={company.legalName}>
+      <Page size="A4" style={s.page}>
+        <Letterhead company={company} />
+
+        <View style={s.titleRow}>
+          <View>
+            <Text style={s.title}>PAYMENT RECEIPT</Text>
+            <Text style={s.subtitle}>Official receipt for rent received</Text>
           </View>
-        </View>
-        <View style={styles.body}>
-          <View style={styles.amountHero}>
-            <View>
-              <Text style={styles.amountHeroLabel}>Total Amount Received</Text>
-              <Text style={styles.amountHeroValue}>{formatAed(total)}</Text>
+          <View style={s.meta}>
+            <View style={s.metaRow}>
+              <Text style={s.metaLabel}>RECEIPT NO.</Text>
+              <Text style={s.metaValue}>{payment.receiptNumber ?? "—"}</Text>
             </View>
-            {isPaid && (
-              <View style={styles.paidStampWrap}>
-                <View style={styles.paidStamp}>
-                  <Text style={styles.paidStampText}>PAID</Text>
+            <View style={s.metaRow}>
+              <Text style={s.metaLabel}>DATE</Text>
+              <Text style={s.metaValue}>{longDate(payment.receiptGeneratedAt ?? payment.paidDate)}</Text>
+            </View>
+            <View style={hasVat ? s.metaRow : s.metaRowLast}>
+              <Text style={s.metaLabel}>STATUS</Text>
+              <View style={[s.metaValue, { alignItems: "flex-end" }]}>
+                <View style={s.paidPill}>
+                  <Text style={s.paidPillText}>PAID IN FULL</Text>
                 </View>
+              </View>
+            </View>
+            {hasVat && (
+              <View style={s.metaRowLast}>
+                <Text style={s.metaLabel}>SUPPLIER TRN</Text>
+                <Text style={s.metaValue}>{formatTrn(company.trn)}</Text>
               </View>
             )}
           </View>
-          <View style={styles.grid}>
-            <View style={styles.gridCol}>
-              <Text style={styles.gridColTitle}>Tenant Information</Text>
-              <View style={styles.gridRow}>
-                <Text style={styles.gridLabel}>Name</Text>
-                <Text style={styles.gridValue}>{tenantName}</Text>
-              </View>
-              <View style={styles.gridRow}>
-                <Text style={styles.gridLabel}>Unit</Text>
-                <Text style={styles.gridValue}>
-                  {"Unit "}
-                  {payment.lease.unit.unitNumber}
-                  {payment.lease.unit.floor != null ? `, Floor ${payment.lease.unit.floor}` : ""}
-                </Text>
-              </View>
-            </View>
-            <View style={styles.gridCol}>
-              <Text style={styles.gridColTitle}>Property Information</Text>
-              <View style={styles.gridRow}>
-                <Text style={styles.gridLabel}>Property</Text>
-                <Text style={styles.gridValue}>{property.name}</Text>
-              </View>
-              <View style={styles.gridRow}>
-                <Text style={styles.gridLabel}>Address</Text>
-                <Text style={styles.gridValue}>{address}</Text>
-              </View>
-            </View>
+        </View>
+
+        <View style={s.parties}>
+          <View style={s.party}>
+            <Text style={s.partyLabel}>RECEIVED FROM</Text>
+            <Text style={s.partyName}>{tenantName}</Text>
+            {tenant.companyName ? (
+              <Text style={s.partyLine}>
+                Attn: {tenant.firstName} {tenant.lastName}
+              </Text>
+            ) : null}
+            {tenant.phone ? <Text style={s.partyLine}>Tel {tenant.phone}</Text> : null}
+            {tenant.email ? <Text style={s.partyLine}>{tenant.email}</Text> : null}
+            {tenant.trn ? <Text style={[s.partyLine, { fontFamily: "Helvetica-Bold" }]}>TRN {formatTrn(tenant.trn)}</Text> : null}
           </View>
-          <View style={styles.detailSection}>
-            <Text style={styles.detailSectionTitle}>Payment Details</Text>
-            <View style={styles.detailRow}>
-              <Text style={styles.detailLabel}>Due Date</Text>
-              <Text style={styles.detailValue}>{dueDate}</Text>
-            </View>
-            <View style={styles.detailRow}>
-              <Text style={styles.detailLabel}>Date Paid</Text>
-              <Text style={styles.detailValue}>{isPaid ? paidDate : "—"}</Text>
-            </View>
-            <View style={styles.detailRow}>
-              <Text style={styles.detailLabel}>Payment Method</Text>
-              <Text style={styles.detailValue}>
-                {(method = payment.method)
-                  ? ({
-                      BANK_TRANSFER: "Bank Transfer",
-                      CASH: "Cash",
-                      CARD: "Card",
-                      CHEQUE: "Cheque (PDC)",
-                    }[method] ?? method)
-                  : "—"}
+          <View style={s.party}>
+            <Text style={s.partyLabel}>PROPERTY</Text>
+            <Text style={s.partyName}>{property.name}</Text>
+            <Text style={s.partyLine}>
+              Unit {unit.unitNumber}
+              {unit.floor != null ? `, Floor ${unit.floor}` : ""}
+            </Text>
+            <Text style={s.partyLine}>{address}, United Arab Emirates</Text>
+          </View>
+        </View>
+
+        <View style={s.table}>
+          <View style={s.thead}>
+            <Text style={[s.th, s.cNo]}>#</Text>
+            <Text style={[s.th, s.cDesc]}>DESCRIPTION</Text>
+            <Text style={[s.th, s.cPeriod]}>PERIOD</Text>
+            <Text style={[s.th, s.cAmount]}>AMOUNT (AED)</Text>
+          </View>
+          <View style={s.tr}>
+            <Text style={[s.td, s.cNo, { color: BRAND.muted }]}>1</Text>
+            <View style={[s.td, s.cDesc]}>
+              <Text style={{ fontFamily: "Helvetica-Bold" }}>{rentLabel}</Text>
+              <Text style={s.tdSub}>
+                {property.name} · Unit {unit.unitNumber}
               </Text>
             </View>
-            {payment.lease.rentAmount != null && (
-              <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>Monthly Rent</Text>
-                <Text style={styles.detailValue}>{formatAed(Number(payment.lease.rentAmount))}</Text>
-              </View>
-            )}
+            <Text style={[s.td, s.cPeriod]}>
+              {shortDate(payment.periodFrom)} – {shortDate(payment.periodTo)}
+            </Text>
+            <Text style={[s.td, s.cAmount, { fontFamily: "Helvetica-Bold" }]}>
+              {formatMoney(hasVat ? payment.netAmount : payment.amount)}
+            </Text>
+          </View>
+        </View>
+
+        <View style={s.summary}>
+          <View style={s.words}>
+            <Text style={s.wordsLabel}>AMOUNT IN WORDS</Text>
+            <Text style={s.wordsText}>UAE {payment.amountInWords}</Text>
+          </View>
+          <View style={s.totals}>
             {hasVat && (
               <>
-                <View
-                  style={[
-                    styles.detailRow,
-                    { borderTopWidth: 1, borderTopColor: "#bfdbfe", paddingTop: 6, marginTop: 4 },
-                  ]}
-                >
-                  <Text style={styles.detailLabel}>Amount excl. VAT</Text>
-                  <Text style={styles.detailValue}>{formatAed(netAmount)}</Text>
+                <View style={s.totalRow}>
+                  <Text style={s.totalLabel}>Amount excl. VAT</Text>
+                  <Text style={s.totalValue}>{formatAed(payment.netAmount)}</Text>
                 </View>
-                <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>VAT ({Math.round(1000 * vatRate) / 10}%)</Text>
-                  <Text style={styles.detailValue}>{formatAed(vatAmount)}</Text>
+                <View style={s.totalRow}>
+                  <Text style={s.totalLabel}>VAT {ratePct}</Text>
+                  <Text style={s.totalValue}>{formatAed(payment.vatAmount)}</Text>
                 </View>
-                <View
-                  style={[
-                    styles.detailRow,
-                    { borderTopWidth: 1, borderTopColor: "#bfdbfe", paddingTop: 6, marginTop: 2 },
-                  ]}
-                >
-                  <Text style={[styles.detailLabel, { color: BLUE_DARK }]}>Total (incl. VAT)</Text>
-                  <Text style={[styles.detailValue, { fontFamily: "Helvetica-Bold", color: BLUE_DARK }]}>
-                    {formatAed(total)}
-                  </Text>
-                </View>
-                <View style={styles.detailRow}>
-                  <Text style={[styles.detailLabel, { fontSize: 7 }]}>Supplier TRN</Text>
-                  <Text style={[styles.detailValue, { fontSize: 8 }]}>{formatTrn(company.trn)}</Text>
-                </View>
-                {payment.taxInvoiceNumber ? (
-                  <View style={styles.detailRow}>
-                    <Text style={[styles.detailLabel, { fontSize: 7 }]}>Tax Invoice</Text>
-                    <Text style={[styles.detailValue, { fontSize: 8 }]}>{payment.taxInvoiceNumber}</Text>
-                  </View>
-                ) : null}
               </>
             )}
+            <View style={s.grand}>
+              <Text style={s.grandLabel}>TOTAL RECEIVED</Text>
+              <Text style={s.grandValue}>{formatAed(payment.amount)}</Text>
+            </View>
           </View>
-          {payment.notes ? (
-            <View style={styles.notesBox}>
-              <Text style={styles.notesTitle}>Notes</Text>
-              <Text style={styles.notesText}>{payment.notes}</Text>
+        </View>
+
+        <View style={s.details}>
+          <View style={s.detailCell}>
+            <Text style={s.detailLabel}>PAYMENT METHOD</Text>
+            <Text style={s.detailValue}>{payment.methodLabel ?? "—"}</Text>
+          </View>
+          <View style={s.detailCell}>
+            <Text style={s.detailLabel}>DATE RECEIVED</Text>
+            <Text style={s.detailValue}>{shortDate(payment.paidDate)}</Text>
+          </View>
+          <View style={s.detailCell}>
+            <Text style={s.detailLabel}>BILL DUE DATE</Text>
+            <Text style={s.detailValue}>{shortDate(payment.dueDate)}</Text>
+          </View>
+          <View style={s.detailCellLast}>
+            <Text style={s.detailLabel}>{payment.taxInvoiceNumber ? "TAX INVOICE" : "BALANCE DUE"}</Text>
+            <Text style={s.detailValue}>{payment.taxInvoiceNumber ?? "AED 0.00"}</Text>
+          </View>
+        </View>
+
+        {payment.notes ? (
+          <View style={s.notes}>
+            <Text style={s.detailLabel}>NOTES</Text>
+            <Text style={{ fontSize: 9, color: BRAND.text, lineHeight: 1.4 }}>{payment.notes}</Text>
+          </View>
+        ) : null}
+
+        <View style={s.bottom} wrap={false}>
+          {payment.qrDataUrl ? (
+            <View style={s.qrBox}>
+              <Image src={payment.qrDataUrl} style={s.qr} />
+              <Text style={s.qrCaption}>Scan for receipt details</Text>
             </View>
           ) : null}
-        </View>
-        {!isPaid && (
-          <View style={styles.watermark}>
-            <Text style={styles.watermarkText}>UNPAID</Text>
-          </View>
-        )}
-        <View style={styles.footer} fixed={true}>
-          <View style={styles.footerContent}>
-            <Image src={LOGO_PATH} style={styles.footerLogo} />
-            <View style={styles.footerCompany}>
-              <Text style={styles.footerCompanyName}>{footer.name}</Text>
-              <Text style={styles.footerLine}>{footer.address}</Text>
-              {/* Plain labels: the built-in PDF font (Helvetica) has no emoji or symbol glyphs. */}
-              <Text style={styles.footerLine}>{footer.contactLine}</Text>
-              <Text style={styles.footerLine}>{footer.website}</Text>
+          <View style={s.sign}>
+            <View style={s.paidStamp}>
+              <Text style={s.paidStampText}>PAID</Text>
+              <Text style={s.paidStampSub}>{shortDate(payment.paidDate).toUpperCase()}</Text>
             </View>
-            <View style={styles.footerRight}>
-              <Text style={styles.footerRightText}>This is an official payment receipt.</Text>
-              <Text style={styles.footerRightText}>Please retain for your records.</Text>
-              <Text style={styles.footerRightText}>Powered by Swiss Properties System</Text>
-              {payment.receiptNumber && (
-                <Text style={styles.footerRef}>
-                  {"Ref: "}
-                  {payment.receiptNumber}
-                </Text>
-              )}
-            </View>
+            <View style={s.signLine} />
+            <Text style={s.signLabel}>Received by / Authorised signatory</Text>
+            <Text style={s.signName}>{company.legalName}</Text>
           </View>
-          <View style={styles.footerBottomBar} />
+          <View style={s.stampCircle}>
+            <Text style={s.stampText}>Company{"\n"}stamp</Text>
+          </View>
         </View>
+
+        <Text style={s.footnote}>
+          This is a computer-generated receipt and is valid without a signature. Please keep it for your records.
+        </Text>
+
+        <DocFooter company={company} reference={payment.receiptNumber} />
       </Page>
     </Document>
   );
