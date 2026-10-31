@@ -11,7 +11,7 @@ import {
 } from "@phosphor-icons/react";
 import Link from "next/link";
 import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
-import { DashCard } from "@/components/dashboard/DashCard";
+import { DashCard } from "@/components/ui/dash-card";
 import { percentOf, plural } from "@/components/dashboard/format";
 import type { DashboardStats } from "@/components/dashboard/types";
 import { AnimatedNumber } from "@/components/ui/animated-number";

@@ -87,7 +87,8 @@ record("list shows the owner status", (await row.getByText("Awaiting owner").cou
 await page.getByRole("combobox").nth(2).click();
 await page.getByRole("option", { name: propertyName }).click();
 await settle();
-const totalCard = page.locator("div", { hasText: /^Total Expenses/ }).first();
+const totalCard = page.locator(".dash-card", { has: page.getByText("Total Expenses", { exact: true }) }).first();
+await page.waitForTimeout(1000); // the figure counts up
 record("total card shows the filtered total", /420/.test((await totalCard.textContent()) ?? ""), await totalCard.textContent());
 
 // Edit

@@ -34,6 +34,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { StatTile } from "@/components/ui/stat-tile";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { formatCurrency, formatDate } from "@/lib/utils";
 function j(e) {
@@ -192,25 +193,11 @@ export function LeasesList() {
   const ep = eo.length > 0 && eo.every((e) => U.has(e.id));
   return (
     <div className="flex-1 p-6">
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-        {[
-          { label: "Total Leases", value: es, color: "text-zinc-900 dark:text-zinc-100" },
-          { label: "Active", value: ei, color: "text-emerald-700 dark:text-emerald-400" },
-          { label: "Expired / Terminated", value: ec, color: "text-zinc-600 dark:text-zinc-400" },
-          {
-            label: "Monthly Rent",
-            value: formatCurrency(ed),
-            color: "text-blue-700 dark:text-blue-400",
-          },
-        ].map((e) => (
-          <div
-            key={e.label}
-            className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl p-4"
-          >
-            <p className={`text-xl font-bold ${e.color}`}>{e.value}</p>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">{e.label}</p>
-          </div>
-        ))}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6">
+        <StatTile index={0} tone="blue" icon={<FileText weight="duotone" />} label="Total Leases" value={es} />
+        <StatTile index={1} tone="emerald" icon={<CheckSquare weight="duotone" />} label="Active" value={ei} />
+        <StatTile index={2} tone="zinc" icon={<Calendar weight="duotone" />} label="Expired / Terminated" value={ec} />
+        <StatTile index={3} tone="violet" icon={<Buildings weight="duotone" />} label="Monthly Rent" value={ed} format={formatCurrency} />
       </div>
       {U.size > 0 && (
         <div className="flex items-center gap-3 mb-4 p-3 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-xl flex-wrap">

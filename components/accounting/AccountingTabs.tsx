@@ -1,25 +1,31 @@
 "use client";
 // Reconstructed from the production build (module 703224).
 import {
+  Bed,
   BookOpen,
   Books,
   Calendar,
   CaretDown,
   ChartBar,
+  ChartLineUp,
   Check,
   CircleNotch,
+  Coins,
   DownloadSimple,
   FileText,
+  House,
   Notebook,
   Pencil,
   Plus,
   Receipt,
+  Scales,
   Star,
   Trash,
   X,
 } from "@phosphor-icons/react";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ExpensesTab } from "@/components/accounting/ExpensesTab";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -39,6 +45,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { StatTile } from "@/components/ui/stat-tile";
 import { categoriesForType } from "@/lib/maintenance-categories";
 import { cn, formatCurrency, formatDate } from "@/lib/utils";
 import { localDateInput } from "@/lib/dates";
@@ -137,89 +144,42 @@ function CZ() {
         </div>
       ) : z ? (
         <>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            <div className="bg-emerald-50 dark:bg-emerald-950/20 rounded-xl border border-emerald-100 dark:border-emerald-900/40 p-4">
-              <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400 uppercase tracking-wide">
-                Rent Income
-              </p>
-              <p className="text-xl font-bold text-emerald-800 dark:text-emerald-300 mt-1">
-                {formatCurrency(z.totals.rentIncome)}
-              </p>
-            </div>
-            <div className="bg-violet-50 dark:bg-violet-950/20 rounded-xl border border-violet-100 dark:border-violet-900/40 p-4">
-              <p className="text-xs font-medium text-violet-700 dark:text-violet-400 uppercase tracking-wide">
-                STR Income
-              </p>
-              <p className="text-xl font-bold text-violet-800 dark:text-violet-300 mt-1">
-                {formatCurrency(z.totals.strIncome)}
-              </p>
-              {z.totals.strFees > 0 && (
-                <p className="text-[10px] text-violet-500 mt-0.5">
-                  {"Fees paid: "}
-                  {formatCurrency(z.totals.strFees)}
-                </p>
-              )}
-            </div>
-            <div className="bg-teal-50 dark:bg-teal-950/20 rounded-xl border border-teal-100 dark:border-teal-900/40 p-4">
-              <p className="text-xs font-medium text-teal-700 dark:text-teal-400 uppercase tracking-wide">
-                Other Income
-              </p>
-              <p className="text-xl font-bold text-teal-800 dark:text-teal-300 mt-1">
-                {formatCurrency(z.totals.otherIncome)}
-              </p>
-            </div>
-            <div className="bg-amber-50 dark:bg-amber-950/20 rounded-xl border border-amber-100 dark:border-amber-900/40 p-4">
-              <p className="text-xs font-medium text-amber-700 dark:text-amber-400 uppercase tracking-wide">
-                Adjustments
-              </p>
-              <p className="text-xl font-bold text-amber-800 dark:text-amber-300 mt-1">
-                −{formatCurrency(Math.abs(z.totals.adjustments))}
-              </p>
-            </div>
-            <div className="bg-red-50 dark:bg-red-950/20 rounded-xl border border-red-100 dark:border-red-900/40 p-4">
-              <p className="text-xs font-medium text-red-700 dark:text-red-400 uppercase tracking-wide">
-                Total Expenses
-              </p>
-              <p className="text-xl font-bold text-red-800 dark:text-red-300 mt-1">
-                {formatCurrency(z.totals.expenses)}
-              </p>
-            </div>
-            <div
-              className={cn(
-                "rounded-xl border p-4",
-                z.totals.net >= 0
-                  ? "bg-blue-50 dark:bg-blue-950/20 border-blue-100 dark:border-blue-900/40"
-                  : "bg-red-50 dark:bg-red-950/20 border-red-100 dark:border-red-900/40",
-              )}
-            >
-              <div className="flex items-center justify-between gap-1 flex-wrap">
-                <p
-                  className={cn(
-                    "text-xs font-medium uppercase tracking-wide",
-                    z.totals.net >= 0
-                      ? "text-blue-700 dark:text-blue-400"
-                      : "text-red-700 dark:text-red-400",
-                  )}
-                >
-                  Net Profit
-                </p>
-                {E && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 px-1.5 py-0.5 text-[10px] text-amber-700 dark:text-amber-400 font-medium">
-                    <Star className="w-2.5 h-2.5" /> {k[E.month - 1]}
-                  </span>
-                )}
-              </div>
-              <p
-                className={cn(
-                  "text-xl font-bold mt-1",
-                  z.totals.net >= 0
-                    ? "text-blue-800 dark:text-blue-300"
-                    : "text-red-800 dark:text-red-300",
-                )}
-              >
-                {formatCurrency(z.totals.net)}
-              </p>
-            </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+            <StatTile index={0} tone="emerald" icon={<House weight="duotone" />} label="Rent Income" value={z.totals.rentIncome} format={formatCurrency} />
+            <StatTile
+              index={1}
+              tone="violet"
+              icon={<Bed weight="duotone" />}
+              label="STR Income"
+              value={z.totals.strIncome}
+              format={formatCurrency}
+              sub={z.totals.strFees > 0 ? `Fees paid: ${formatCurrency(z.totals.strFees)}` : null}
+            />
+            <StatTile index={2} tone="sky" icon={<Coins weight="duotone" />} label="Other Income" value={z.totals.otherIncome} format={formatCurrency} />
+            <StatTile
+              index={3}
+              tone="amber"
+              icon={<Scales weight="duotone" />}
+              label="Adjustments"
+              value={Math.abs(z.totals.adjustments)}
+              format={(value) => `−${formatCurrency(value)}`}
+            />
+            <StatTile index={4} tone="rose" icon={<Receipt weight="duotone" />} label="Total Expenses" value={z.totals.expenses} format={formatCurrency} />
+            <StatTile
+              index={5}
+              tone={z.totals.net >= 0 ? "blue" : "rose"}
+              icon={<ChartLineUp weight="duotone" />}
+              label="Net Profit"
+              value={z.totals.net}
+              format={formatCurrency}
+              badge={
+                E ? (
+                  <Badge variant="warning" title="Best month">
+                    <Star className="h-3 w-3" weight="fill" /> {k[E.month - 1]}
+                  </Badge>
+                ) : null
+              }
+            />
           </div>
           <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-zinc-700">
             <table className="w-full text-sm">
@@ -976,31 +936,10 @@ function K() {
         </div>
       </div>
       {f.length > 0 && (
-        <div className="grid grid-cols-3 gap-3">
-          <div className="rounded-xl border border-emerald-100 bg-emerald-50 dark:bg-emerald-950/20 dark:border-emerald-900/40 p-4">
-            <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400 uppercase tracking-wide">
-              Manual Income
-            </p>
-            <p className="text-xl font-bold text-emerald-800 dark:text-emerald-300 mt-0.5">
-              {formatCurrency(el)}
-            </p>
-          </div>
-          <div className="rounded-xl border border-red-100 bg-red-50 dark:bg-red-950/20 dark:border-red-900/40 p-4">
-            <p className="text-xs font-medium text-red-700 dark:text-red-400 uppercase tracking-wide">
-              Manual Expenses
-            </p>
-            <p className="text-xl font-bold text-red-800 dark:text-red-300 mt-0.5">
-              {formatCurrency(es)}
-            </p>
-          </div>
-          <div className="rounded-xl border border-amber-100 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-900/40 p-4">
-            <p className="text-xs font-medium text-amber-700 dark:text-amber-400 uppercase tracking-wide">
-              Adjustments
-            </p>
-            <p className="text-xl font-bold text-amber-800 dark:text-amber-300 mt-0.5">
-              {formatCurrency(ec)}
-            </p>
-          </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+          <StatTile index={0} tone="emerald" icon={<Coins weight="duotone" />} label="Manual Income" value={el} format={formatCurrency} />
+          <StatTile index={1} tone="rose" icon={<Receipt weight="duotone" />} label="Manual Expenses" value={es} format={formatCurrency} />
+          <StatTile index={2} tone="amber" icon={<Scales weight="duotone" />} label="Adjustments" value={ec} format={formatCurrency} />
         </div>
       )}
       {y ? (

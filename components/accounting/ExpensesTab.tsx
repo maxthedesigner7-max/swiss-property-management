@@ -1,5 +1,5 @@
 "use client";
-import { CircleNotch, Pencil, Plus, Receipt, Trash, X } from "@phosphor-icons/react";
+import { CircleNotch, Hourglass, Pencil, Percent, Plus, Receipt, Trash, X } from "@phosphor-icons/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -19,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { StatTile } from "@/components/ui/stat-tile";
 import { Textarea } from "@/components/ui/textarea";
 import { localDateInput } from "@/lib/dates";
 import { EXPENSE_CATEGORIES, EXPENSE_CATEGORY_LABELS, type ExpenseCategory } from "@/lib/expenses";
@@ -330,30 +331,25 @@ export function ExpensesTab() {
       </div>
 
       {expenses.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="rounded-xl border border-red-100 bg-red-50 dark:bg-red-950/20 dark:border-red-900/40 p-4">
-            <p className="text-xs font-medium text-red-700 dark:text-red-400 uppercase tracking-wide">
-              Total Expenses
-            </p>
-            <p className="text-xl font-bold text-red-800 dark:text-red-300 mt-0.5">{formatCurrency(total)}</p>
-            <p className="text-xs text-red-600/70 dark:text-red-400/70 mt-0.5">
-              {expenses.length} {expenses.length === 1 ? "expense" : "expenses"}
-            </p>
-          </div>
-          <div className="rounded-xl border border-blue-100 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-900/40 p-4">
-            <p className="text-xs font-medium text-blue-700 dark:text-blue-400 uppercase tracking-wide">
-              Input VAT
-            </p>
-            <p className="text-xl font-bold text-blue-800 dark:text-blue-300 mt-0.5">{formatCurrency(totalVat)}</p>
-            <p className="text-xs text-blue-600/70 dark:text-blue-400/70 mt-0.5">Counted in the VAT return</p>
-          </div>
-          <div className="rounded-xl border border-amber-100 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-900/40 p-4">
-            <p className="text-xs font-medium text-amber-700 dark:text-amber-400 uppercase tracking-wide">
-              Awaiting Owner
-            </p>
-            <p className="text-xl font-bold text-amber-800 dark:text-amber-300 mt-0.5">{awaitingOwner}</p>
-            <p className="text-xs text-amber-600/70 dark:text-amber-400/70 mt-0.5">Not yet approved in the owner portal</p>
-          </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+          <StatTile
+            index={0}
+            tone="rose"
+            icon={<Receipt weight="duotone" />}
+            label="Total Expenses"
+            value={total}
+            format={formatCurrency}
+            sub={`${expenses.length} ${expenses.length === 1 ? "expense" : "expenses"}`}
+          />
+          <StatTile index={1} tone="blue" icon={<Percent weight="duotone" />} label="Input VAT" value={totalVat} format={formatCurrency} sub="Counted in the VAT return" />
+          <StatTile
+            index={2}
+            tone="amber"
+            icon={<Hourglass weight="duotone" />}
+            label="Awaiting Owner"
+            value={awaitingOwner}
+            sub="Not yet approved in the owner portal"
+          />
         </div>
       )}
 

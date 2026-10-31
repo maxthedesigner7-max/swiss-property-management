@@ -1,33 +1,20 @@
 "use client";
 // Reconstructed from the production build (module 911363).
+import { Receipt, Wallet, Warning, WarningCircle } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
+import { StatTile } from "@/components/ui/stat-tile";
 import { formatCurrency } from "@/lib/utils";
-function CA({ label, value, tone = "default", sub }) {
-  return (
-    <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 shadow-sm">
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-        {label}
-      </p>
-      <p
-        className={`mt-1.5 text-2xl font-bold tracking-tight tabular-nums ${tone === "danger" ? "text-red-600 dark:text-red-400" : tone === "accent" ? "text-blue-600 dark:text-blue-400" : "text-zinc-900 dark:text-zinc-100"}`}
-      >
-        {value}
-      </p>
-      {sub && <p className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-500">{sub}</p>}
-    </div>
-  );
-}
 const n = {
   HIGH: "bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-400",
   MEDIUM: "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400",
   LOW: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400",
 };
 const d = {
-  current: "bg-zinc-300 dark:bg-zinc-600",
-  d1_30: "bg-blue-500",
-  d31_60: "bg-amber-400",
-  d61_90: "bg-orange-500",
-  d90_plus: "bg-red-500",
+  current: "bg-[var(--viz-age-current)]",
+  d1_30: "bg-[var(--viz-age-1)]",
+  d31_60: "bg-[var(--viz-age-2)]",
+  d61_90: "bg-[var(--viz-age-3)]",
+  d90_plus: "bg-[var(--viz-age-4)]",
 };
 export function CollectionsDashboard({ initialArrears, initialRisk } = {}) {
   const l = !!(initialArrears && initialRisk);
@@ -71,13 +58,7 @@ export function CollectionsDashboard({ initialArrears, initialRisk } = {}) {
   }, [l]);
   const z = x ? Math.max(1, ...x.buckets.map((e) => e.amount)) : 1;
   return (
-    <div className="mx-auto w-full max-w-6xl p-6 text-zinc-900 dark:text-zinc-100">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight">Collections</h1>
-        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-          Who owes what, and who's most likely to fall behind.
-        </p>
-      </div>
+    <div className="flex-1 p-6 text-zinc-900 dark:text-zinc-100">
       {u && (
         <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-10 text-center text-sm text-zinc-500">
           Loading collections data…
@@ -91,15 +72,17 @@ export function CollectionsDashboard({ initialArrears, initialRisk } = {}) {
       {!u && !g && x && b && (
         <>
           <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-            <CA label="Total outstanding" value={formatCurrency(x.totalOutstanding)} tone="danger" />
-            <CA label="Overdue payments" value={String(x.totalCount)} sub="across all tenants" />
-            <CA
+            <StatTile index={0} tone="rose" icon={<Wallet weight="duotone" />} label="Total outstanding" value={x.totalOutstanding} format={formatCurrency} />
+            <StatTile index={1} tone="blue" icon={<Receipt weight="duotone" />} label="Overdue payments" value={x.totalCount} sub="across all tenants" />
+            <StatTile
+              index={2}
+              tone="rose"
+              icon={<WarningCircle weight="duotone" />}
               label="High-risk tenants"
-              value={String(b.summary.HIGH)}
-              tone="danger"
+              value={b.summary.HIGH}
               sub={`of ${b.total} active leases`}
             />
-            <CA label="Medium risk" value={String(b.summary.MEDIUM)} tone="accent" />
+            <StatTile index={3} tone="amber" icon={<Warning weight="duotone" />} label="Medium risk" value={b.summary.MEDIUM} />
           </div>
           <div className="mb-4 inline-flex rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 p-1">
             {["arrears", "risk"].map((e) => (

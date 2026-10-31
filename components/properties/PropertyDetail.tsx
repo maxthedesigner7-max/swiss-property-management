@@ -37,6 +37,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { StatTile } from "@/components/ui/stat-tile";
 import { formatCurrency, getInitials, propertyTypeLabel, unitTypeLabel } from "@/lib/utils";
 const y = z.object({
   unitNumber: z.string().min(1, "Unit number required"),
@@ -247,21 +248,6 @@ function M({ unit }) {
     </Link>
   );
 }
-function Z({ icon, iconBg, value, label }) {
-  return (
-    <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-100 dark:border-zinc-800 shadow-sm p-5 flex items-center gap-4">
-      <div
-        className={`w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0 ${iconBg}`}
-      >
-        {icon}
-      </div>
-      <div>
-        <p className="text-2xl font-bold text-zinc-900 dark:text-zinc-100 leading-none">{value}</p>
-        <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">{label}</p>
-      </div>
-    </div>
-  );
-}
 export function PropertyDetail({ id }) {
   const x = useRouter();
   const [CP, g] = useState(null);
@@ -407,7 +393,9 @@ export function PropertyDetail({ id }) {
             </div>
           </div>
         ) : (
-          <div className={`relative h-40 bg-gradient-to-br ${R} flex items-end px-6 pb-5`}>
+          <div className="dash-hero dash-hero--flush relative flex h-44 items-end px-6 pb-5">
+            <span aria-hidden="true" className={`dash-hero-glow -left-16 -top-24 h-72 w-72 bg-gradient-to-br ${R} opacity-70`} />
+            <span aria-hidden="true" className="dash-hero-glow -bottom-32 right-12 h-64 w-64 bg-fuchsia-500/25 [animation-delay:-7s]" />
             <div className="absolute top-4 right-4 flex gap-2">
               <Link href={`/properties/${id}/edit`}>
                 <Button
@@ -433,7 +421,7 @@ export function PropertyDetail({ id }) {
               <span className="text-xs font-semibold text-white bg-white/20 backdrop-blur-sm px-2.5 py-1 rounded-full">
                 {propertyTypeLabel(CP.type)}
               </span>
-              <h2 className="text-2xl font-bold text-white drop-shadow-sm">{CP.name}</h2>
+              <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">{CP.name}</h2>
             </div>
           </div>
         )}
@@ -462,24 +450,16 @@ export function PropertyDetail({ id }) {
         </div>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Z
-          icon={<Buildings className="w-5 h-5 text-blue-600 dark:text-blue-400" />}
-          iconBg="bg-blue-50 dark:bg-blue-950/30"
-          value={String(I)}
-          label="Total Units"
-        />
-        <Z
-          icon={<CheckCircle className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />}
-          iconBg="bg-emerald-50 dark:bg-emerald-950/30"
-          value={`${L} / ${I}`}
+        <StatTile index={0} tone="blue" icon={<Buildings weight="duotone" />} label="Total Units" value={I} />
+        <StatTile
+          index={1}
+          tone="emerald"
+          icon={<CheckCircle weight="duotone" />}
           label="Occupied Units"
+          text={`${L} / ${I}`}
+          sub={I > 0 ? `${Math.round((L / I) * 100)}% occupied` : null}
         />
-        <Z
-          icon={<CreditCard className="w-5 h-5 text-purple-600 dark:text-purple-400" />}
-          iconBg="bg-purple-50 dark:bg-purple-950/30"
-          value={formatCurrency(S)}
-          label="Monthly Revenue"
-        />
+        <StatTile index={2} tone="violet" icon={<CreditCard weight="duotone" />} label="Monthly Revenue" value={S} format={formatCurrency} />
       </div>
       <div>
         <div className="flex items-center justify-between mb-4">

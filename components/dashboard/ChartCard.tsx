@@ -1,7 +1,7 @@
 "use client";
 import { ChartBar, Table } from "@phosphor-icons/react";
 import { type CSSProperties, type ReactNode, useState } from "react";
-import { DashCard } from "@/components/dashboard/DashCard";
+import { DashCard } from "@/components/ui/dash-card";
 import { cn } from "@/lib/utils";
 
 export interface LegendItem {

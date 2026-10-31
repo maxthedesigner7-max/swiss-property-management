@@ -10,15 +10,17 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Footer } from "@/components/layout/Footer";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { trackSpotlight } from "@/components/ui/dash-card";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { cn, getInitials } from "@/lib/utils";
 function CF({ name, description, stats, isCurrent, loading, disabled, accent, mark, onSelect }) {
   return (
     <button
       onClick={onSelect}
+      onPointerMove={trackSpotlight}
       disabled={disabled}
       className={cn(
-        "group relative flex flex-col gap-4 text-left rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm px-6 py-6 transition-all duration-200",
+        "dash-card dash-card--interactive group relative flex flex-col gap-4 text-left rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm px-6 py-6 transition-all duration-200",
         "hover:-translate-y-1 hover:shadow-lg hover:border-zinc-300 dark:hover:border-zinc-700",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500",
         disabled && "opacity-60 cursor-not-allowed hover:translate-y-0 hover:shadow-sm",
@@ -111,32 +113,29 @@ export function WorkspacePicker({ swissProperties, swissHomes, currentBrand }) {
         <div className="flex items-center gap-3">
           <ThemeToggle />
           <Avatar className="h-8 w-8">
-            <AvatarFallback className="bg-blue-50 text-blue-700 text-xs font-semibold dark:bg-blue-950/40 dark:text-blue-400">
+            <AvatarFallback className="bg-linear-to-br from-blue-500 to-indigo-600 text-white text-xs font-semibold">
               {getInitials(data?.user?.name ?? "User")}
             </AvatarFallback>
           </Avatar>
         </div>
       </header>
-      <main className="flex-1 flex flex-col items-center justify-center px-6 py-16 relative overflow-hidden">
-        <div
-          className="pointer-events-none absolute -top-56 left-1/2 -translate-x-1/2 w-[900px] h-[500px] rounded-full opacity-40 dark:opacity-30"
-          style={{
-            background: "radial-gradient(ellipse at center, rgba(37,99,235,0.18), transparent 70%)",
-          }}
-        />
-        <div className="text-center mb-10 relative">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-600 dark:text-blue-400 mb-3">
+      <main className="dash-hero dash-hero--flush flex-1 flex flex-col items-center justify-center px-6 py-16">
+        <span aria-hidden="true" className="dash-hero-glow -left-24 -top-32 h-96 w-96 bg-sky-400/30" />
+        <span aria-hidden="true" className="dash-hero-glow -bottom-40 -right-24 h-[28rem] w-[28rem] bg-fuchsia-500/25 [animation-delay:-6s]" />
+        <span aria-hidden="true" className="dash-hero-glow -top-40 left-1/3 h-80 w-80 bg-violet-500/30 [animation-delay:-11s]" />
+        <div className="dash-enter text-center mb-10 relative">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-200 mb-3">
             One login, two portfolios
           </p>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100 mb-2">
+          <h1 className="text-2xl sm:text-4xl font-semibold tracking-tight text-white mb-3">
             Which workspace would you like to open?
           </h1>
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 max-w-md mx-auto">
+          <p className="text-sm text-blue-100/75 max-w-md mx-auto">
             Pick a workspace to continue — everything inside will be scoped to it. You can switch
             anytime from the top bar.
           </p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 relative w-full max-w-2xl">
+        <div className="dash-enter grid grid-cols-1 sm:grid-cols-2 gap-5 relative w-full max-w-2xl [--i:2]">
           <CF
             brand="SWISS_PROPERTIES"
             name="Swiss Properties"

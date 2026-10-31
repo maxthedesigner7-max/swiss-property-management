@@ -2,7 +2,7 @@
 import { ArrowRight, CheckCircle } from "@phosphor-icons/react";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { DashCard } from "@/components/dashboard/DashCard";
+import { DashCard } from "@/components/ui/dash-card";
 import { percentOf, plural, wholeNumber } from "@/components/dashboard/format";
 import type { ArrearsBucketKey, DashboardStats } from "@/components/dashboard/types";
 import { AnimatedNumber } from "@/components/ui/animated-number";

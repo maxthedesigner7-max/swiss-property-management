@@ -3,7 +3,9 @@
 import {
   ArrowsDownUp,
   Buildings,
+  CalendarX,
   CheckSquare,
+  DoorOpen,
   DownloadSimple,
   Envelope,
   MagnifyingGlass,
@@ -15,7 +17,7 @@ import {
   X,
 } from "@phosphor-icons/react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { AnimateIn } from "@/components/ui/animate-in";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -34,6 +36,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { StatTile, type StatTone } from "@/components/ui/stat-tile";
 import { formatCurrency, getInitials } from "@/lib/utils";
 function A({ current, previous }) {
   if (undefined === previous) {
@@ -52,20 +55,32 @@ function A({ current, previous }) {
     </span>
   );
 }
-function CW({ icon, value, label, previous }) {
+function CW({
+  icon,
+  value,
+  label,
+  previous,
+  tone,
+  index,
+}: {
+  icon: ReactNode;
+  value: number | string;
+  label: string;
+  /** Last month's figure; shown as a change when given. */
+  previous?: number;
+  tone: StatTone;
+  index: number;
+}) {
+  const current = typeof value == "number" ? value : Number(value);
   return (
-    <div className="flex flex-col items-start gap-0.5 bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-full px-4 py-2 text-sm">
-      <div className="flex items-center gap-2">
-        <span className="text-zinc-400 dark:text-zinc-500">{icon}</span>
-        <span className="font-semibold text-zinc-900 dark:text-zinc-100">{value}</span>
-        <span className="text-zinc-500 dark:text-zinc-400">{label}</span>
-      </div>
-      {undefined !== previous && (
-        <div className="pl-6">
-          <A current={typeof value == "number" ? value : Number(value)} previous={previous} />
-        </div>
-      )}
-    </div>
+    <StatTile
+      index={index}
+      tone={tone}
+      icon={icon}
+      label={label}
+      value={current}
+      sub={undefined !== previous ? <A current={current} previous={previous} /> : null}
+    />
   );
 }
 export function TenantsList() {
@@ -208,27 +223,35 @@ export function TenantsList() {
   }
   return (
     <div className="flex-1 p-6">
-      <div className="flex flex-wrap gap-3 mb-6">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6">
         <CW
-          icon={<Users className="w-4 h-4" />}
+          index={0}
+          tone="blue"
+          icon={<Users weight="duotone" />}
           value={el}
           label="Total Tenants"
           previous={y?.totalTenants}
         />
         <CW
-          icon={<Buildings className="w-4 h-4" />}
+          index={1}
+          tone="emerald"
+          icon={<Buildings weight="duotone" />}
           value={en}
           label="Active Leases"
           previous={y?.activeLeases}
         />
         <CW
-          icon={<span className="text-orange-400 font-bold text-xs">60d</span>}
+          index={2}
+          tone="amber"
+          icon={<CalendarX weight="duotone" />}
           value={er}
-          label="Expiring Soon"
+          label="Expiring within 60 days"
           previous={y?.expiringSoon}
         />
         <CW
-          icon={<span className="text-zinc-400 font-bold text-xs">VAC</span>}
+          index={3}
+          tone="violet"
+          icon={<DoorOpen weight="duotone" />}
           value={es}
           label="Vacant Units"
         />

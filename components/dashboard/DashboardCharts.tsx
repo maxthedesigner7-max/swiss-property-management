@@ -17,27 +17,11 @@ import {
 import { axisAmount, longMonth, niceTicks, percentOf, shortMonth } from "@/components/dashboard/format";
 import type { OccupancyMonth, RevenueMonth } from "@/components/dashboard/types";
 import { usePrefersReducedMotion } from "@/components/ui/animated-number";
+import { ChartTooltip } from "@/components/ui/chart-tooltip";
 import { formatCurrency, formatCurrencyCompact } from "@/lib/utils";
 
 const AXIS_TICK = { fontSize: 12, fill: "var(--viz-axis)" };
 const BAR_SIZE = 22;
-
-/** Values lead, labels follow; each row is keyed by a short stroke of its series colour. */
-function ChartTooltip({ title, rows, footer }: { title: string; rows: { color: string; label: string; value: string }[]; footer?: string }) {
-  return (
-    <div className="min-w-[180px] rounded-xl border border-zinc-200/80 bg-white/95 px-3 py-2.5 text-sm shadow-xl backdrop-blur dark:border-white/10 dark:bg-zinc-900/95">
-      <p className="mb-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">{title}</p>
-      {rows.map((row) => (
-        <p key={row.label} className="flex items-center gap-2 py-0.5">
-          <span className="h-0.5 w-3 rounded-full" style={{ background: row.color }} />
-          <span className="font-semibold tabular-nums text-zinc-900 dark:text-zinc-50">{row.value}</span>
-          <span className="text-zinc-500 dark:text-zinc-400">{row.label}</span>
-        </p>
-      ))}
-      {footer && <p className="mt-1.5 border-t border-zinc-100 pt-1.5 text-xs text-zinc-500 dark:border-white/10 dark:text-zinc-400">{footer}</p>}
-    </div>
-  );
-}
 
 /** The part of Recharts' tooltip props these tooltips read. */
 type TooltipArgs = { active?: boolean; payload?: ReadonlyArray<{ payload?: unknown }> };

@@ -39,27 +39,37 @@ export function wholeNumber(value: number) {
   return Math.round(value).toLocaleString("en-US");
 }
 
-/** Axis ticks: 0 / 500 / 5K / 12.5K / 1.2M. */
+/** Axis ticks: 0 / 500 / 5K / 12.5K / 1.2M (negatives keep their sign: −30K). */
 export function axisAmount(value: number) {
-  if (value >= 1e6) {
-    return `${Math.round(value / 1e5) / 10}M`;
+  const sign = value < 0 ? "−" : "";
+  const size = Math.abs(value);
+  if (size >= 1e6) {
+    return `${sign}${Math.round(size / 1e5) / 10}M`;
   }
-  if (value >= 1e3) {
-    return `${Math.round(value / 1e2) / 10}K`;
+  if (size >= 1e3) {
+    return `${sign}${Math.round(size / 1e2) / 10}K`;
   }
-  return String(Math.round(value));
+  return `${sign}${Math.round(size)}`;
 }
 
-/** Round axis ticks from 0 to just above `max`: about `count` steps of 1, 2, 2.5 or 5 × 10ⁿ. */
-export function niceTicks(max: number, count = 4): number[] {
-  if (!(max > 0)) {
+/** Round axis ticks covering [min, max]: about `count` steps of 1, 2, 2.5 or 5 × 10ⁿ, through zero. */
+export function niceRange(min: number, max: number, count = 4): number[] {
+  const low = Math.min(0, min);
+  const high = Math.max(0, max);
+  if (!(high - low > 0)) {
     return [0, 1];
   }
-  const rough = max / count;
+  const rough = (high - low) / count;
   const magnitude = 10 ** Math.floor(Math.log10(rough));
   const step = [1, 2, 2.5, 5, 10].map((multiple) => multiple * magnitude).find((candidate) => candidate >= rough) ?? 10 * magnitude;
-  const steps = Math.ceil(max / step);
-  return Array.from({ length: steps + 1 }, (_, index) => index * step);
+  const start = Math.floor(low / step) * step;
+  const steps = Math.ceil((high - start) / step);
+  return Array.from({ length: steps + 1 }, (_, index) => start + index * step);
+}
+
+/** Round axis ticks from 0 to just above `max`. */
+export function niceTicks(max: number, count = 4): number[] {
+  return niceRange(0, max, count);
 }
 
 /** Whole-number share of `part` in `whole`; 0 when there is no whole. */

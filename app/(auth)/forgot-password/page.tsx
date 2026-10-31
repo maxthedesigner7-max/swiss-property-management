@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AuthBackdrop } from "@/components/layout/AuthBackdrop";
 export default function ForgotPasswordPage() {
   const [e, c] = useState("");
   const [d, f] = useState(false);
@@ -29,9 +30,9 @@ export default function ForgotPasswordPage() {
     }
   };
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <div className="bg-white rounded-3xl shadow-xl overflow-hidden">
+    <AuthBackdrop>
+      <div className="dash-enter w-full max-w-md">
+        <div className="bg-white rounded-3xl shadow-2xl shadow-black/40 ring-1 ring-white/10 overflow-hidden">
           <div
             style={{
               height: 140,
@@ -107,6 +108,6 @@ export default function ForgotPasswordPage() {
           </div>
         </div>
       </div>
-    </div>
+    </AuthBackdrop>
   );
 }

@@ -35,6 +35,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { StatTile } from "@/components/ui/stat-tile";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { fetchAllPayments } from "@/lib/fetch-all-payments";
 import { balanceOf, isOverdue, receivedOf, sumMoney } from "@/lib/payments";
@@ -77,11 +78,11 @@ function z(e) {
   return Math.floor((Date.now() - new Date(e).getTime()) / 864e5);
 }
 const D = {
-  current: "bg-zinc-300 dark:bg-zinc-600",
-  d1_30: "bg-blue-500",
-  d31_60: "bg-amber-400",
-  d61_90: "bg-orange-500",
-  d90_plus: "bg-red-500",
+  current: "bg-[var(--viz-age-current)]",
+  d1_30: "bg-[var(--viz-age-1)]",
+  d31_60: "bg-[var(--viz-age-2)]",
+  d61_90: "bg-[var(--viz-age-3)]",
+  d90_plus: "bg-[var(--viz-age-4)]",
 };
 function C(e) {
   return `${e.getFullYear()}-${String(e.getMonth() + 1).padStart(2, "0")}`;
@@ -329,56 +330,27 @@ export function PaymentsList() {
   }
   return (
     <div className="flex-1 p-6">
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-        <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl p-4">
-          <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center mb-2.5">
-            <CreditCard className="w-4 h-4 text-zinc-500 dark:text-zinc-400" weight="duotone" />
-          </div>
-          <p className="text-lg sm:text-xl font-bold text-zinc-900 dark:text-zinc-100">{formatCurrency(eu)}</p>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Total This Month</p>
-        </div>
-        <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl p-4">
-          <div className="flex items-center justify-between mb-2.5">
-            <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 flex items-center justify-center">
-              <CheckCircle
-                className="w-4 h-4 text-emerald-600 dark:text-emerald-400"
-                weight="duotone"
-              />
-            </div>
-            {eu > 0 && (
-              <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 rounded-full px-2 py-0.5">
-                {eb}%
-              </span>
-            )}
-          </div>
-          <p className="text-lg sm:text-xl font-bold text-emerald-700 dark:text-emerald-400">
-            {formatCurrency(ex)}
-          </p>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Collected</p>
-        </div>
-        <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl p-4">
-          <div className="w-8 h-8 rounded-lg bg-red-50 dark:bg-red-950/40 flex items-center justify-center mb-2.5">
-            <Warning className="w-4 h-4 text-red-600 dark:text-red-400" weight="duotone" />
-          </div>
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <p className="text-lg sm:text-xl font-bold text-red-600 dark:text-red-400">{formatCurrency(eh)}</p>
-            {ep > 0 && (
-              <Badge variant="destructive" className="text-xs">
-                {ep}
-              </Badge>
-            )}
-          </div>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Overdue (This Month)</p>
-        </div>
-        <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 rounded-xl p-4">
-          <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/40 flex items-center justify-center mb-2.5">
-            <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400" weight="duotone" />
-          </div>
-          <p className="text-lg sm:text-xl font-bold text-amber-600 dark:text-amber-400">
-            {formatCurrency(eg)}
-          </p>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Pending</p>
-        </div>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mb-6">
+        <StatTile index={0} tone="blue" icon={<CreditCard weight="duotone" />} label="Total This Month" value={eu} format={formatCurrency} />
+        <StatTile
+          index={1}
+          tone="emerald"
+          icon={<CheckCircle weight="duotone" />}
+          label="Collected"
+          value={ex}
+          format={formatCurrency}
+          badge={eu > 0 ? <Badge variant="success">{eb}%</Badge> : null}
+        />
+        <StatTile
+          index={2}
+          tone="rose"
+          icon={<Warning weight="duotone" />}
+          label="Overdue (This Month)"
+          value={eh}
+          format={formatCurrency}
+          badge={ep > 0 ? <Badge variant="destructive">{ep}</Badge> : null}
+        />
+        <StatTile index={3} tone="amber" icon={<Clock weight="duotone" />} label="Pending" value={eg} format={formatCurrency} />
       </div>
       {B.size > 0 && (
         <div className="flex items-center gap-3 mb-4 p-3 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-xl flex-wrap">
@@ -619,7 +591,7 @@ export function PaymentsList() {
                   return (
                     <div
                       key={e.id}
-                      className={`flex items-center gap-3 px-4 py-2.5 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors ${B.has(e.id) ? "bg-blue-50 dark:bg-blue-950/30" : ""}`}
+                      className={`flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:flex-nowrap hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors ${B.has(e.id) ? "bg-blue-50 dark:bg-blue-950/30" : ""}`}
                     >
                       <button
                         type="button"
@@ -641,7 +613,7 @@ export function PaymentsList() {
                       >
                         {getInitials(a)}
                       </div>
-                      <div className="flex-1 min-w-0">
+                      <div className="min-w-[140px] flex-1 sm:min-w-0">
                         <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100 leading-tight">
                           {a}
                         </p>
@@ -677,7 +649,7 @@ export function PaymentsList() {
                         )}
                         <StatusBadge status={e.status} />
                       </div>
-                      <div className="flex-shrink-0 min-w-[120px] flex justify-end">
+                      <div className="flex w-full flex-shrink-0 justify-end sm:w-auto sm:min-w-[120px]">
                         <Button
                           size="sm"
                           variant="outline"
@@ -742,7 +714,7 @@ export function PaymentsList() {
                     return (
                       <div
                         key={e.id}
-                        className={`flex items-center gap-3 px-4 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors ${B.has(e.id) ? "bg-blue-50 dark:bg-blue-950/30" : ""}`}
+                        className={`flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:flex-nowrap hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors ${B.has(e.id) ? "bg-blue-50 dark:bg-blue-950/30" : ""}`}
                       >
                         <button
                           type="button"
@@ -764,7 +736,7 @@ export function PaymentsList() {
                         >
                           {getInitials(CA)}
                         </div>
-                        <div className="flex-1 min-w-0">
+                        <div className="min-w-[140px] flex-1 sm:min-w-0">
                           <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100 leading-tight">
                             {CA}
                           </p>
@@ -799,7 +771,7 @@ export function PaymentsList() {
                           )}
                           <StatusBadge status={e.status} />
                         </div>
-                        <div className="flex-shrink-0 min-w-[120px] flex items-center justify-end gap-1">
+                        <div className="flex w-full flex-shrink-0 items-center justify-end gap-1 sm:w-auto sm:min-w-[120px]">
                           {e.status === "PENDING" && (
                             <Button
                               size="sm"
