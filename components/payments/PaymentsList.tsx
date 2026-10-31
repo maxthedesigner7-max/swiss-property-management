@@ -629,7 +629,7 @@ export function PaymentsList() {
                           </span>
                           {l > 0 && (
                             <span
-                              className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${l > 60 ? "bg-red-600 text-white dark:bg-red-500" : l > 30 ? "bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-400" : "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400"}`}
+                              className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${l > 60 ? "bg-red-600 text-white" : l > 30 ? "bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-400" : "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400"}`}
                             >
                               {l}
                               {" days overdue"}

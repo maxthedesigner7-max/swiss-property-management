@@ -136,6 +136,24 @@ for (const p of ["/payments", "/leases", "/tenants", "/properties/new", "/users"
   record(`${p}: every control has a name`, unnamed === 0, `${unnamed} unnamed`);
 }
 
+// Text contrast (WCAG AA) in light and dark mode on the pages with the most small grey text.
+for (const theme of ["light", "dark"]) {
+  await page.evaluate((t) => { localStorage.setItem("theme", t); }, theme);
+  let failing = 0;
+  const where = [];
+  for (const p of ["/audit", "/tenants", "/leases", "/payments", "/contracts"]) {
+    await page.goto(BASE + p);
+    await settle();
+    await page.waitForTimeout(800); // entrance fades
+    await page.addScriptTag({ content: axeSource });
+    const n = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ["color-contrast"] })).violations.reduce((k, v) => k + v.nodes.length, 0));
+    failing += n;
+    if (n) where.push(`${p}: ${n}`);
+  }
+  record(`text is readable (contrast) in ${theme} mode`, failing === 0, where.join(", "));
+}
+await page.evaluate(() => localStorage.setItem("theme", "light"));
+
 // Phone layouts that were squeezed or cut off.
 const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, extraHTTPHeaders: { "x-real-ip": randomIp() } });
 await phone.context().addCookies(await context.cookies());

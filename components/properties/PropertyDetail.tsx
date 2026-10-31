@@ -241,7 +241,7 @@ function M({ unit }) {
           </div>
         ) : (
           <div className="px-4 py-2.5 border-t border-zinc-100 dark:border-zinc-800">
-            <span className="text-xs text-zinc-300 dark:text-zinc-600 italic">No tenant</span>
+            <span className="text-xs text-zinc-400 dark:text-zinc-500 italic">No tenant</span>
           </div>
         )}
       </div>

@@ -194,8 +194,9 @@ select:focus {
 .dark .text-stone-900 { color: #eeeeec !important; }
 .dark .text-gray-600,
 .dark .text-stone-600 { color: #a0a09e !important; }
-.dark .text-gray-500,
-.dark .text-stone-500 { color: #6f6f6c !important; }
+/* Only where no dark: colour is given (it used to override those too). Was #6f6f6c: 3.5:1. */
+.dark .text-gray-500:not([class*="dark:text-"]),
+.dark .text-stone-500:not([class*="dark:text-"]) { color: #9a9a97 !important; }
 .dark .hover\:bg-gray-100:hover,
 .dark .hover\:bg-stone-100:hover { background-color: #232321 !important; }
 .dark .shadow-xl,
@@ -526,4 +527,35 @@ select:focus {
   .dash-meter > span::after {
     animation: none !important;
   }
+}
+
+/* ── Readable secondary text (WCAG AA, 4.5:1) ─────────────────────────────
+   The lightest greys failed contrast for small text (UI audit 2026-10-31):
+   zinc-400 on white was 2.6:1, zinc-500/600 on near-black 2.1-4.1:1. Each
+   shade below is checked against the lightest background it sits on.
+   In the utilities layer, wrapped in :where() so specificity stays that of a
+   single class: these win over the original utility (later in source order)
+   but hover/focus variants still win over these. */
+@layer utilities {
+  /* Light mode */
+  :where(html:not(.dark)) .text-zinc-400 { color: #6b6b74; } /* ≥4.8:1 on #f4f4f5 */
+  :where(html:not(.dark)) .text-zinc-500 { color: #63636c; } /* stays a step darker than 400 */
+  :where(html:not(.dark)) .text-gray-400 { color: #626a79; }
+  :where(html:not(.dark)) .text-gray-500 { color: #5b6271; }
+  /* Small coloured text (labels, badges) needs the 700 shade; larger text keeps its colour. */
+  :where(html:not(.dark)) .text-amber-600:where(.text-xs, .text-\[10px\], .text-\[11px\]) { color: var(--color-amber-700); }
+  :where(html:not(.dark)) :is(.text-green-500, .text-green-600):where(.text-xs, .text-\[10px\], .text-\[11px\]) { color: var(--color-green-700); }
+  :where(html:not(.dark)) .text-emerald-600:where(.text-xs, .text-sm, .text-\[10px\]) { color: var(--color-emerald-700); }
+  :where(html:not(.dark)) .text-red-600:where(.text-\[10px\], .text-\[11px\]) { color: var(--color-red-700); }
+  :where(html:not(.dark)) .text-red-700\/70 { color: var(--color-red-700); }
+  :where(.bg-blue-600) .text-blue-200 { color: #eff6ff; }
+
+  /* Dark mode: dim greys, whether set with dark: or left over from light mode */
+  :where(.dark) .dark\:text-zinc-500,
+  :where(.dark) .text-zinc-500:where(:not([class*="dark:text-"])) { color: #9a9aa3; } /* ≥5:1 on #27272a */
+  :where(.dark) .dark\:text-zinc-600,
+  :where(.dark) .text-zinc-600:where(:not([class*="dark:text-"])) { color: #8f8f98; }
+  :where(.dark) .dark\:text-gray-500 { color: #a0a6b2; }
+  :where(.dark) .text-gray-400:where(:not([class*="dark:text-"])) { color: #a8aeb9; }
+  :where(.dark) .text-blue-600:where(:not([class*="dark:text-"])) { color: var(--color-blue-400); }
 }

@@ -448,10 +448,10 @@ const en = {
   OPEN: "bg-yellow-100 text-yellow-700",
   IN_PROGRESS: "bg-blue-100 text-blue-700",
   RESOLVED: "bg-green-100 text-green-700",
-  CLOSED: "bg-gray-100 text-gray-600",
+  CLOSED: "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300",
 };
 const ei = {
-  LOW: "bg-gray-100 text-gray-600",
+  LOW: "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300",
   MEDIUM: "bg-yellow-100 text-yellow-700",
   HIGH: "bg-orange-100 text-orange-700",
   URGENT: "bg-red-100 text-red-700",
@@ -771,7 +771,7 @@ function CEh({ tenant, lease, onSwitchTab }) {
                   <span className="font-semibold text-gray-900 dark:text-gray-100 text-xs">
                     {er(e.amount)}
                   </span>
-                  <CEc label={e.status} className={el[e.status] ?? "bg-gray-100 text-gray-600"} />
+                  <CEc label={e.status} className={el[e.status] ?? "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300"} />
                   {e.receiptNumber && (
                     <a
                       href={`/api/portal/receipts/${e.id}`}
@@ -864,7 +864,7 @@ function CEb({ payments }) {
           return (
             <div
               key={month}
-              className={`rounded-lg py-2 text-center text-xs font-semibold ${status === "PAID" ? "bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300" : status === "OVERDUE" ? "bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300" : status === "PENDING" ? "bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300" : l ? "bg-gray-50 dark:bg-gray-800/50 text-gray-300 dark:text-gray-600" : "bg-gray-100 dark:bg-gray-700 text-gray-400"}`}
+              className={`rounded-lg py-2 text-center text-xs font-semibold ${status === "PAID" ? "bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-300" : status === "OVERDUE" ? "bg-red-100 dark:bg-red-900/50 text-red-700 dark:text-red-300" : status === "PENDING" ? "bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300" : l ? "bg-gray-50 dark:bg-gray-800/50 text-gray-400 dark:text-gray-500" : "bg-gray-100 dark:bg-gray-700 text-gray-500 dark:text-gray-300"}`}
             >
               {eo[month - 1]}
             </div>
@@ -1028,7 +1028,7 @@ function CEf({ leasePayments }) {
                     <span className="font-semibold text-gray-900 dark:text-gray-100">
                       {er(e.amount)}
                     </span>
-                    <CEc label={e.status} className={el[e.status] ?? "bg-gray-100 text-gray-600"} />
+                    <CEc label={e.status} className={el[e.status] ?? "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300"} />
                     {e.status === "PAID" && e.receiptNumber && (
                       <a
                         href={`/api/portal/receipts/${e.id}`}
@@ -1196,7 +1196,7 @@ function CEN({ request }) {
                   <CC className="w-3.5 h-3.5" />
                 </div>
                 <span
-                  className={`text-[10px] font-medium leading-tight text-center max-w-[56px] ${d || o ? "text-gray-700 dark:text-gray-300" : "text-gray-300 dark:text-gray-600"}`}
+                  className={`text-[10px] font-medium leading-tight text-center max-w-[56px] ${d || o ? "text-gray-700 dark:text-gray-300" : "text-gray-400 dark:text-gray-500"}`}
                 >
                   {e.label}
                 </span>
@@ -1409,11 +1409,11 @@ function CEv({ requests, onAdd }) {
                     <div className="flex items-center gap-1.5 flex-shrink-0">
                       <CEc
                         label={e.priority}
-                        className={ei[e.priority] ?? "bg-gray-100 text-gray-600"}
+                        className={ei[e.priority] ?? "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300"}
                       />
                       <CEc
                         label={e.status.replace("_", " ")}
-                        className={en[e.status] ?? "bg-gray-100 text-gray-600"}
+                        className={en[e.status] ?? "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300"}
                       />
                     </div>
                   </div>
@@ -2187,7 +2187,7 @@ function CES() {
                   <CA className="w-4 h-4" />
                   {e.label}
                   {r > 0 && (
-                    <span className="inline-flex items-center justify-center min-w-4 h-4 px-1 bg-red-500 text-white text-[9px] font-bold rounded-full ml-1">
+                    <span className="inline-flex items-center justify-center min-w-4 h-4 px-1 bg-red-600 text-white text-[9px] font-bold rounded-full ml-1">
                       {r > 9 ? "9+" : r}
                     </span>
                   )}
@@ -2248,7 +2248,7 @@ function CES() {
                   <div className="relative">
                     <CA className={`w-5 h-5 ${r ? "stroke-[2.5]" : ""}`} />
                     {s > 0 && (
-                      <span className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 bg-red-500 text-white text-[8px] font-bold rounded-full flex items-center justify-center">
+                      <span className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 bg-red-600 text-white text-[8px] font-bold rounded-full flex items-center justify-center">
                         {s > 9 ? "9+" : s}
                       </span>
                     )}
