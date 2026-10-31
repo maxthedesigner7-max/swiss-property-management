@@ -7,6 +7,7 @@ import { getActiveBrand } from "@/lib/brand";
 import { PaymentAmountError, resolvePaymentChange } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 import { generateReceiptNumber } from "@/lib/receipt-number";
+import { ensureTaxInvoice } from "@/lib/tax-documents";
 import { withErrorHandler } from "@/lib/api-handler";
 const bulkSchema = z.object({
   ids: z.array(z.string()).min(1).max(200),
@@ -94,6 +95,13 @@ export const POST = withErrorHandler(async function POST(request) {
         ...(method ? { method: method } : {}),
       },
     });
+    if (status === "PAID") {
+      try {
+        await ensureTaxInvoice(payment.id);
+      } catch (error) {
+        console.error("[payments/bulk-update] tax invoice failed for", payment.id, error);
+      }
+    }
     updated++;
   }
   try {

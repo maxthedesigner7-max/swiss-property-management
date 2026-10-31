@@ -1,7 +1,8 @@
 import { addDays } from "date-fns";
 import { NextResponse } from "next/server";
 import { withErrorHandler } from "@/lib/api-handler";
-import { nextInstallments } from "@/lib/payment-schedule";
+import { billRowsWithVat, nextInstallments } from "@/lib/payment-schedule";
+import { issueDueTaxInvoices } from "@/lib/tax-documents";
 import { prisma } from "@/lib/prisma";
 /**
  * Daily job: gives every active lease its rent bills for the next 40 days,
@@ -25,6 +26,8 @@ export const GET = withErrorHandler(async (request) => {
       endDate: true,
       rentAmount: true,
       installmentsPerYear: true,
+      vatTreatment: true,
+      vatRate: true,
       payments: { orderBy: { dueDate: "desc" }, take: 1, select: { dueDate: true } },
     },
   });
@@ -36,7 +39,10 @@ export const GET = withErrorHandler(async (request) => {
       const latestDueDate = lease.payments[0]?.dueDate ?? null;
       const rows = nextInstallments(lease, latestDueDate, horizon, 12);
       if (rows.length > 0) {
-        const created = await prisma.payment.createMany({ data: rows, skipDuplicates: true });
+        const created = await prisma.payment.createMany({
+          data: await billRowsWithVat(rows, lease),
+          skipDuplicates: true,
+        });
         if (created.count > 0) {
           leasesExtended++;
           paymentsCreated += created.count;
@@ -46,8 +52,12 @@ export const GET = withErrorHandler(async (request) => {
       errors.push({ leaseId: lease.id, error: error instanceof Error ? error.message : String(error) });
     }
   }
+  // Tax invoices for bills that fell due (UAE: within 14 days of the date of supply).
+  const taxInvoices = await issueDueTaxInvoices();
   return NextResponse.json({
     ok: true,
+    taxInvoicesIssued: taxInvoices.issued,
+    taxInvoicesFailed: taxInvoices.failed,
     leasesChecked: leases.length,
     leasesExtended: leasesExtended,
     paymentsCreated: paymentsCreated,

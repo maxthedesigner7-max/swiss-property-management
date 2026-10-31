@@ -34,6 +34,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { PaymentVatCard } from "@/components/payments/PaymentVatCard";
 import { balanceOf, receivedOf } from "@/lib/payments";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { localDateInput } from "@/lib/dates";
@@ -64,6 +65,7 @@ export function PaymentDetail({ id }) {
   const [statusError, setStatusError] = useState(null);
   const [partialOpen, setPartialOpen] = useState(false);
   const [partialAmount, setPartialAmount] = useState("");
+  const [hasTaxInvoice, setHasTaxInvoice] = useState(false);
   const [partialDate, setPartialDate] = useState("");
   const [partialMethod, setPartialMethod] = useState("");
   const [partialError, setPartialError] = useState(null);
@@ -417,14 +419,27 @@ export function PaymentDetail({ id }) {
                     {" Generate Receipt"}
                   </Button>
                 ))}
-              <Button variant="outline" size="sm" onClick={ej} className="text-red-600">
-                <Trash className="w-4 h-4" />
-                {" Delete"}
-              </Button>
+              {!hasTaxInvoice && (
+                <Button variant="outline" size="sm" onClick={ej} className="text-red-600">
+                  <Trash className="w-4 h-4" />
+                  {" Delete"}
+                </Button>
+              )}
             </div>
           </div>
         </CardContent>
       </Card>
+      <PaymentVatCard
+        paymentId={id}
+        refreshKey={`${C.status}|${C.amount}|${C.paidDate ?? ""}|${C.dueDate}`}
+        onInvoiceState={setHasTaxInvoice}
+        onChanged={async () => {
+          const response = await fetch(`/api/payments/${id}`);
+          if (response.ok) {
+            A(await response.json());
+          }
+        }}
+      />
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
           <CardTitle className="text-base flex items-center gap-2">

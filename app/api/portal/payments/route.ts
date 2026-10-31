@@ -31,6 +31,7 @@ export const GET = withErrorHandler(async (e) => {
       orderBy: [{ dueDate: "desc" }, { id: "asc" }],
       skip: (i - 1) * 20,
       take: 20,
+      include: { taxInvoice: { select: { number: true } } },
     }),
     prisma.payment.count({ where: { leaseId: { in: l } } }),
   ]);

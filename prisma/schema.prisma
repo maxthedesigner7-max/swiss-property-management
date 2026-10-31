@@ -98,6 +98,11 @@ model Tenant {
   emiratesId        String?
   emiratesIdCopy    String?
   nationality       String?
+  /// Billing details for tax invoices (commercial tenants): the company billed
+  /// instead of the person, its address, and its VAT TRN when it is registered.
+  companyName       String?
+  billingAddress    String?
+  trn               String?
   documents         Document[]
   leases            Lease[]
   surveys           MaintenanceSurvey[]
@@ -124,6 +129,11 @@ model Lease {
   lateFeeGraceDays    Int?               @default(5)
   lateFeePercent      Float?
   vatRate             Float              @default(0)
+  /// How rent on this lease is treated for UAE VAT. EXEMPT = residential,
+  /// STANDARD = commercial / serviced (vatRate, normally 5%), ZERO_RATED = first
+  /// residential supply within 3 years of completion. VAT is only charged on bills
+  /// dated on or after the company's VAT effective date (CompanySettings).
+  vatTreatment        VatTreatment       @default(EXEMPT)
   /// How many rent payments per year the schedule is split into (1, 2, 4, 6,
   /// or 12). Set at creation and read back by every later schedule operation
   /// (edits, renewals) so a quarterly lease stays quarterly instead of
@@ -212,6 +222,15 @@ model Payment {
   reminderSentAt       DateTime?
   dunningStage         Int                  @default(0)
   stripeSessionId      String?              @unique
+  /// VAT breakdown, stamped when the bill is created (or when VAT is switched on).
+  /// `amount` stays the total the tenant owes (net + VAT). netAmount null = a bill
+  /// from before the VAT system (its whole amount is net, no VAT).
+  netAmount            Decimal?             @db.Decimal(10, 2)
+  vatRate              Float                @default(0)
+  vatAmount            Decimal              @default(0) @db.Decimal(10, 2)
+  /// null = outside the VAT system (dated before VAT registration).
+  vatTreatment         VatTreatment?
+  taxInvoice           TaxInvoice?
   bankTransactions     BankTransaction[]
   collectionActivities CollectionActivity[]
   documents            Document[]
@@ -996,6 +1015,98 @@ model InventoryItem {
   @@index([propertyId])
   @@index([unitId])
   @@index([category])
+}
+
+/// Company details printed on invoices, receipts, contracts and reports, and the
+/// UAE VAT registration. One row (id "default"); edited in Account > Company.
+model CompanySettings {
+  id                  String          @id @default("default")
+  legalName           String
+  address             String
+  phone               String
+  email               String
+  website             String
+  vatRegistered       Boolean         @default(false)
+  /// 15-digit Tax Registration Number issued by the FTA (stored as digits only).
+  trn                 String?
+  /// First day VAT is charged (the registration's effective date).
+  vatEffectiveDate    DateTime?
+  vatStandardRate     Float           @default(0.05)
+  vatReturnPeriod     VatReturnPeriod @default(QUARTERLY)
+  /// Month (1-12) a tax period starts in, as assigned by the FTA (e.g. 1 = Jan-Mar, 2 = Feb-Apr).
+  vatPeriodStartMonth Int             @default(1)
+  updatedAt           DateTime        @updatedAt
+  updatedBy           String?
+}
+
+/// A tax invoice as issued: an immutable snapshot of what was charged, so later
+/// edits to the bill, lease or tenant never change an issued document. VAT returns
+/// are built from these and from TaxCreditNote.
+model TaxInvoice {
+  id               String          @id @default(cuid())
+  number           String          @unique
+  issuedAt         DateTime        @default(now())
+  /// Date of supply (tax point): the bill's due date, or the day money was received if earlier.
+  supplyDate       DateTime
+  paymentId        String?         @unique
+  payment          Payment?        @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  leaseId          String?
+  brand            Brand           @default(SWISS_PROPERTIES)
+  emirate          String?
+  supplierName     String
+  supplierAddress  String
+  supplierTrn      String
+  recipientName    String
+  recipientAddress String?
+  recipientTrn     String?
+  description      String
+  periodFrom       DateTime?
+  periodTo         DateTime?
+  vatTreatment     VatTreatment
+  netAmount        Decimal         @db.Decimal(10, 2)
+  vatRate          Float
+  vatAmount        Decimal         @db.Decimal(10, 2)
+  totalAmount      Decimal         @db.Decimal(10, 2)
+  creditNotes      TaxCreditNote[]
+
+  @@index([supplyDate])
+  @@index([leaseId])
+}
+
+/// Reduces or cancels an issued tax invoice (UAE: issue within 14 days of the change).
+model TaxCreditNote {
+  id          String     @id @default(cuid())
+  number      String     @unique
+  issuedAt    DateTime   @default(now())
+  invoiceId   String
+  invoice     TaxInvoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  reason      String
+  netAmount   Decimal    @db.Decimal(10, 2)
+  vatAmount   Decimal    @db.Decimal(10, 2)
+  totalAmount Decimal    @db.Decimal(10, 2)
+  createdBy   String?
+
+  @@index([issuedAt])
+  @@index([invoiceId])
+}
+
+/// Gap-free counters for tax documents (tax invoices, credit notes): incremented
+/// inside the same transaction that creates the document, so a rolled-back
+/// transaction never leaves a hole in the numbering.
+model DocumentCounter {
+  key   String @id
+  value Int    @default(0)
+}
+
+enum VatTreatment {
+  EXEMPT
+  STANDARD
+  ZERO_RATED
+}
+
+enum VatReturnPeriod {
+  MONTHLY
+  QUARTERLY
 }
 
 enum Role {

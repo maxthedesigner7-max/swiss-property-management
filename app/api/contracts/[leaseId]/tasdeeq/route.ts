@@ -7,12 +7,10 @@ import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { TasdeeqDocument } from "@/lib/pdf/TasdeeqDocument";
 import { prisma } from "@/lib/prisma";
+import { getCompany } from "@/lib/company";
 import { withErrorHandler } from "@/lib/api-handler";
-const h = process.env.COMPANY_NAME ?? "Swiss Property Management LLC";
-const x =
-  process.env.COMPANY_ADDRESS ??
-  "Al Ammar bin Yasir St, Al Rashidiya 1, Ajman, United Arab Emirates";
 export const GET = withErrorHandler(async function GET(e, { params }) {
+  const company = await getCompany();
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -45,7 +43,7 @@ export const GET = withErrorHandler(async function GET(e, { params }) {
       phone: u.tenant.phone,
       email: u.tenant.email,
     },
-    landlord: { name: h, address: x },
+    landlord: { name: company.legalName, address: company.address },
     unit: {
       unitNumber: u.unit.unitNumber,
       floor: u.unit.floor,

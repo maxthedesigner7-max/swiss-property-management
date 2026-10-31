@@ -25,11 +25,12 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { CompanySettingsPanel } from "@/components/account/CompanySettingsPanel";
 const _ = { maintenanceRequest: true, overduePayment: true, leaseExpiring: true, newMessage: true };
 const P = "admin_notif_prefs";
 const M = [
   { id: "profile", label: "Profile", icon: User, description: "Your name and password" },
-  { id: "company", label: "Company", icon: Buildings, description: "Branding used in contracts" },
+  { id: "company", label: "Company & VAT", icon: Buildings, description: "Company details and VAT registration" },
   {
     id: "notifications",
     label: "Notifications",
@@ -222,56 +223,6 @@ function Z() {
             )}
           </div>
         </div>
-      </div>
-    </div>
-  );
-}
-function R() {
-  const e = process.env.NEXT_PUBLIC_COMPANY_NAME ?? "Swiss Property Management LLC";
-  const r =
-    process.env.NEXT_PUBLIC_COMPANY_ADDRESS ??
-    "Al Ammar bin Yasir St, Al Rashidiya 1, Ajman, United Arab Emirates";
-  return (
-    <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-100 dark:border-zinc-800 p-6 space-y-5">
-      <div>
-        <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-          Company Information
-        </h3>
-        <p className="text-xs text-zinc-400 mt-0.5">
-          This information appears on all generated PDF contracts.
-        </p>
-      </div>
-      <div className="space-y-4 max-w-sm">
-        <div className="space-y-1.5">
-          <Label htmlFor="account-settings-company-name">Company Name</Label>
-          <Input id="account-settings-company-name"
-            value={e}
-            readOnly={true}
-            className="bg-zinc-50 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 cursor-not-allowed"
-          />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="account-settings-company-address">Company Address</Label>
-          <Input id="account-settings-company-address"
-            value={r}
-            readOnly={true}
-            className="bg-zinc-50 dark:bg-zinc-950 text-zinc-600 dark:text-zinc-400 cursor-not-allowed"
-          />
-        </div>
-      </div>
-      <div className="flex items-start gap-2.5 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/30 rounded-lg p-3">
-        <Warning className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
-        <p className="text-xs text-amber-700 dark:text-amber-400">
-          {"To update company details, edit the "}
-          <code className="font-mono bg-amber-100 dark:bg-amber-900/30 px-1 rounded">
-            COMPANY_NAME
-          </code>
-          {" and "}
-          <code className="font-mono bg-amber-100 dark:bg-amber-900/30 px-1 rounded">
-            COMPANY_ADDRESS
-          </code>
-          {" environment variables and redeploy."}
-        </p>
       </div>
     </div>
   );
@@ -709,9 +660,16 @@ function I() {
 }
 export function AccountSettings() {
   const [e, t] = useState("profile");
+  // ?tab=company (links from the VAT screens) opens that tab.
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("tab");
+    if (requested && M.some((tab) => tab.id === requested)) {
+      t(requested);
+    }
+  }, []);
   const n = {
     profile: <Z />,
-    company: <R />,
+    company: <CompanySettingsPanel />,
     notifications: <H />,
     appearance: <F />,
     security: <I />,

@@ -21,6 +21,16 @@ const w = z.object({
   emergencyContact: z.string().optional().nullable(),
   notes: z.string().optional().nullable(),
   portalPassword: z.string().min(8).optional(),
+  // Tax invoice billing details (commercial tenants).
+  companyName: z.string().trim().max(200).optional().nullable(),
+  billingAddress: z.string().trim().max(300).optional().nullable(),
+  trn: z
+    .string()
+    .trim()
+    .optional()
+    .nullable()
+    .transform((value) => (value ? value.replace(/[\s-]/g, "") : value))
+    .refine((value) => !value || /^\d{15}$/.test(value), "A TRN has 15 digits"),
 });
 export const GET = withErrorHandler(async function GET(e, { params }) {
   if (!(await getServerSession(authOptions))) {
@@ -110,6 +120,9 @@ export const PATCH = withErrorHandler(async function PATCH(e, { params }) {
       nationality: true,
       emiratesIdCopy: true,
       emergencyContact: true,
+      companyName: true,
+      billingAddress: true,
+      trn: true,
       notes: true,
       createdAt: true,
       updatedAt: true,

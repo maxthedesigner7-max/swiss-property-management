@@ -103,6 +103,12 @@ const v = z.object({
   nationality: z.string().optional(),
   emergencyContact: z.string().optional(),
   notes: z.string().optional(),
+  companyName: z.string().optional(),
+  billingAddress: z.string().optional(),
+  trn: z
+    .string()
+    .optional()
+    .refine((value) => !value || /^\d{15}$/.test(value.replace(/[\s-]/g, "")), "A TRN has 15 digits"),
 });
 export function TenantForm({ tenant }) {
   const l = useRouter();
@@ -128,6 +134,9 @@ export function TenantForm({ tenant }) {
           nationality: tenant?.nationality ?? "",
           emergencyContact: tenant.emergencyContact ?? "",
           notes: tenant.notes ?? "",
+          companyName: tenant.companyName ?? "",
+          billingAddress: tenant.billingAddress ?? "",
+          trn: tenant.trn ?? "",
         }
       : {},
   });
@@ -170,6 +179,9 @@ export function TenantForm({ tenant }) {
         nationality: a.nationality || null,
         emiratesIdCopy: k || null,
         emergencyContact: a.emergencyContact || null,
+        companyName: a.companyName?.trim() || null,
+        billingAddress: a.billingAddress?.trim() || null,
+        trn: a.trn?.trim() || null,
       }),
     });
     if (n.ok) {
@@ -305,6 +317,30 @@ export function TenantForm({ tenant }) {
             <div className="space-y-2">
               <Label htmlFor="tenant-form-emergencyContact">Emergency Contact</Label>
               <Input id="tenant-form-emergencyContact" placeholder="Name and phone number" {...register("emergencyContact")} />
+            </div>
+            <div className="space-y-2">
+              <fieldset className="space-y-3 rounded-xl border border-[var(--dash-card-border)] p-4">
+                <legend className="px-1 text-sm font-medium">Billing details for tax invoices (companies)</legend>
+                <p className="text-xs text-muted-foreground">
+                  Fill in when the tenant is a company. Tax invoices are then addressed to the company, with its TRN
+                  if it is VAT registered.
+                </p>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="tenant-form-companyName">Company name</Label>
+                    <Input id="tenant-form-companyName" placeholder="e.g. Al Noor Trading LLC" {...register("companyName")} />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="tenant-form-trn">Company TRN</Label>
+                    <Input id="tenant-form-trn" inputMode="numeric" placeholder="15 digits" {...register("trn")} />
+                    {errors.trn && <p className="text-xs text-red-600">{String(errors.trn.message)}</p>}
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="tenant-form-billingAddress">Billing address</Label>
+                  <Input id="tenant-form-billingAddress" placeholder="Defaults to the rented unit's address" {...register("billingAddress")} />
+                </div>
+              </fieldset>
             </div>
             <div className="space-y-2">
               <Label htmlFor="tenant-form-notes">Notes</Label>

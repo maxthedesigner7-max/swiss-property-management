@@ -4,6 +4,9 @@ import { withErrorHandler } from "@/lib/api-handler";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";
+import { getCompany } from "@/lib/company";
+import { issueDueTaxInvoices } from "@/lib/tax-documents";
+import { vatInTotal } from "@/lib/vat";
 const importStatuses = ["PENDING", "PAID", "OVERDUE"];
 const importMethods = ["BANK_TRANSFER", "CASH", "CARD", "CHEQUE"];
 /**
@@ -24,9 +27,11 @@ export const POST = withErrorHandler(async (request) => {
   const leaseIds = [...new Set(rows.map((row) => row.leaseId).filter(Boolean))];
   const leases = await prisma.lease.findMany({
     where: { id: { in: leaseIds }, ...(brand ? { unit: { property: { brand: brand } } } : {}) },
-    select: { id: true },
+    select: { id: true, vatTreatment: true, vatRate: true },
   });
   const knownLeaseIds = new Set(leases.map((lease) => lease.id));
+  const leaseById = new Map(leases.map((lease) => [lease.id, lease]));
+  const company = await getCompany();
   const errors = [];
   const valid = [];
   for (let index = 0; index < rows.length; index++) {
@@ -70,10 +75,12 @@ export const POST = withErrorHandler(async (request) => {
         continue;
       }
     }
+    // Amounts in the file are totals; on a VAT-able bill they include VAT.
+    const vat = vatInTotal(amount, dueDate, leaseById.get(row.leaseId.trim())!, company);
     valid.push({
       leaseId: row.leaseId.trim(),
-      amount: amount,
-      amountPaid: row.status === "PAID" ? amount : 0,
+      ...vat,
+      amountPaid: row.status === "PAID" ? vat.amount : 0,
       dueDate: dueDate,
       paidDate: paidDate,
       status: row.status,
@@ -84,6 +91,9 @@ export const POST = withErrorHandler(async (request) => {
   let imported = 0;
   if (valid.length > 0) {
     imported = (await prisma.payment.createMany({ data: valid, skipDuplicates: true })).count;
+  }
+  if (imported > 0) {
+    await issueDueTaxInvoices();
   }
   if (imported < valid.length) {
     const skipped = valid.length - imported;

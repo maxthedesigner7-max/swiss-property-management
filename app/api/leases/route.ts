@@ -5,7 +5,9 @@ import { z } from "zod";
 import { logAudit } from "@/lib/audit";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
-import { buildPaymentSchedule, installmentsPerYearSchema } from "@/lib/payment-schedule";
+import { billRowsWithVat, buildPaymentSchedule, installmentsPerYearSchema } from "@/lib/payment-schedule";
+import { getCompany } from "@/lib/company";
+import { rateFor } from "@/lib/vat";
 import { prisma } from "@/lib/prisma";
 import { withErrorHandler } from "@/lib/api-handler";
 const m = z
@@ -18,6 +20,8 @@ const m = z
     depositAmount: z.number().positive().max(1e7).optional().nullable(),
     depositPaid: z.boolean().default(false),
     vatRate: z.number().min(0).max(0.25).default(0),
+    // Older clients send only vatRate: a rate above 0 means standard rated.
+    vatTreatment: z.enum(["EXEMPT", "STANDARD", "ZERO_RATED"]).optional(),
     lateFeePercent: z.number().min(0).max(1).optional().nullable(),
     lateFeeGraceDays: z.number().int().min(0).max(60).optional().nullable(),
     status: z.enum(["ACTIVE", "EXPIRED", "TERMINATED"]).default("ACTIVE"),
@@ -56,6 +60,7 @@ export const GET = withErrorHandler(async function GET(e) {
         depositAmount: true,
         depositPaid: true,
         vatRate: true,
+        vatTreatment: true,
         installmentsPerYear: true,
         tenantId: true,
         unitId: true,
@@ -87,7 +92,9 @@ export const POST = withErrorHandler(async function POST(e) {
   if (!l.success) {
     return NextResponse.json({ error: l.error.flatten() }, { status: 400 });
   }
-  const { startDate, endDate, ...h } = l.data;
+  const { startDate, endDate, vatTreatment: requestedTreatment, ...h } = l.data;
+  const vatTreatment = requestedTreatment ?? (h.vatRate > 0 ? "STANDARD" : "EXEMPT");
+  h.vatRate = rateFor(vatTreatment, await getCompany(), h.vatRate);
   if (endDate && new Date(startDate) >= new Date(endDate)) {
     return NextResponse.json({ error: "startDate must be before endDate" }, { status: 400 });
   }
@@ -110,7 +117,7 @@ export const POST = withErrorHandler(async function POST(e) {
   }
   const R = await prisma.$transaction(async (e) => {
     const t = await e.lease.create({
-      data: { ...h, startDate: new Date(startDate), endDate: endDate ? new Date(endDate) : null },
+      data: { ...h, vatTreatment, startDate: new Date(startDate), endDate: endDate ? new Date(endDate) : null },
     });
     await e.unit.update({ where: { id: h.unitId }, data: { status: "OCCUPIED" } });
     const a = await e.payment.count({ where: { leaseId: t.id } });
@@ -123,7 +130,7 @@ export const POST = withErrorHandler(async function POST(e) {
         { installmentsPerYear: h.installmentsPerYear },
       );
       if (a.length > 0) {
-        await e.payment.createMany({ data: a, skipDuplicates: true });
+        await e.payment.createMany({ data: await billRowsWithVat(a, t), skipDuplicates: true });
       }
     }
     return t;

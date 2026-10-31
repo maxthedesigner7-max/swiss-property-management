@@ -3,7 +3,7 @@ import { generateReceiptNumber } from "@/lib/receipt-number";
 
 type PaymentForReceipt = Prisma.PaymentGetPayload<{
   include: { lease: { include: { tenant: true; unit: { include: { property: true } } } } };
-}>;
+}> & { taxInvoice?: { number: string } | null };
 
 export const NOT_PAID_MESSAGE = "This payment hasn't been received in full yet, so there is no receipt for it.";
 
@@ -28,6 +28,11 @@ export async function receiptDataFor(payment: PaymentForReceipt) {
   return {
     id: payment.id,
     amount: Number(payment.amount),
+    // VAT as charged on the bill (amount = net + VAT); bills from before VAT have none.
+    netAmount: Number(payment.netAmount ?? payment.amount),
+    vatRate: payment.vatRate,
+    vatAmount: Number(payment.vatAmount),
+    taxInvoiceNumber: payment.taxInvoice?.number ?? null,
     paidDate: payment.paidDate?.toISOString() ?? null,
     dueDate: payment.dueDate.toISOString(),
     status: payment.status,

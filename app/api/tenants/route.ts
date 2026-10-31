@@ -19,6 +19,16 @@ const h = z.object({
   emiratesIdCopy: z.string().optional().nullable(),
   emergencyContact: z.string().optional().nullable(),
   notes: z.string().optional().nullable(),
+  // Tax invoice billing details (commercial tenants).
+  companyName: z.string().trim().max(200).optional().nullable(),
+  billingAddress: z.string().trim().max(300).optional().nullable(),
+  trn: z
+    .string()
+    .trim()
+    .optional()
+    .nullable()
+    .transform((value) => (value ? value.replace(/[\s-]/g, "") : value))
+    .refine((value) => !value || /^\d{15}$/.test(value), "A TRN has 15 digits"),
 });
 export const GET = withErrorHandler(async function GET(e) {
   if (!(await getServerSession(authOptions))) {

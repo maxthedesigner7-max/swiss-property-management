@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
+import { suggestVatTreatment } from "@/lib/vat";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -25,7 +26,7 @@ const CP = z.object({
   rentAmount: z.string().min(1, "Rent required"),
   depositAmount: z.string().optional(),
   depositPaid: z.boolean(),
-  vatRate: z.string(),
+  vatTreatment: z.enum(["EXEMPT", "STANDARD", "ZERO_RATED"]),
   installmentsPerYear: z.string(),
 });
 const h = [
@@ -59,13 +60,39 @@ export function LeaseForm() {
       tenantId: v,
       unitId: b,
       depositPaid: false,
-      vatRate: "0",
+      vatTreatment: "EXEMPT",
       installmentsPerYear: "12",
     },
   });
   const D = useWatch({ control: control, name: "startDate" });
   const R = useWatch({ control: control, name: "rentAmount" });
   const V = useWatch({ control: control, name: "installmentsPerYear" });
+  const selectedUnitId = useWatch({ control: control, name: "unitId" });
+  const vatTreatment = useWatch({ control: control, name: "vatTreatment" });
+  const [vatSuggestion, setVatSuggestion] = useState<{ treatment: string; reason: string } | null>(null);
+  const [vatTouched, setVatTouched] = useState(false);
+  const [vatActive, setVatActive] = useState<boolean | null>(null);
+  useEffect(() => {
+    fetch("/api/settings/company")
+      .then((response) => (response.ok ? response.json() : null))
+      .then((company) => setVatActive(Boolean(company?.vatRegistered)))
+      .catch(() => setVatActive(null));
+  }, []);
+  // The unit's usual VAT treatment is pre-selected until staff choose one themselves.
+  useEffect(() => {
+    const unit = (N as { id: string; type?: string; property?: { type?: string } }[]).find(
+      (item) => item.id === selectedUnitId,
+    );
+    if (!unit) {
+      setVatSuggestion(null);
+      return;
+    }
+    const suggestion = suggestVatTreatment(unit.type as never, unit.property?.type as never);
+    setVatSuggestion(suggestion);
+    if (!vatTouched) {
+      setValue("vatTreatment", suggestion.treatment);
+    }
+  }, [selectedUnitId, N, vatTouched, setValue]);
   useEffect(() => {
     if (S === "yearly" && D) {
       const e = new Date(D);
@@ -101,7 +128,8 @@ export function LeaseForm() {
         rentAmount: parseFloat(e.rentAmount),
         depositAmount: e.depositAmount ? parseFloat(e.depositAmount) : null,
         depositPaid: e.depositPaid,
-        vatRate: parseFloat(e.vatRate),
+        vatTreatment: e.vatTreatment,
+        vatRate: e.vatTreatment === "STANDARD" ? 0.05 : 0,
         installmentsPerYear: parseInt(e.installmentsPerYear, 10),
       }),
     });
@@ -242,17 +270,34 @@ export function LeaseForm() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>VAT Rate</Label>
-                <Select defaultValue="0" onValueChange={(e) => setValue("vatRate", e)}>
-                  <SelectTrigger aria-label="VAT Rate">
-                    <SelectValue placeholder="Select VAT rate" />
+                <Label>VAT treatment</Label>
+                <Select
+                  value={vatTreatment}
+                  onValueChange={(value) => {
+                    setVatTouched(true);
+                    setValue("vatTreatment", value as "EXEMPT" | "STANDARD" | "ZERO_RATED");
+                  }}
+                >
+                  <SelectTrigger aria-label="VAT treatment">
+                    <SelectValue placeholder="Select VAT treatment" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="0">0% — Exempt / Residential</SelectItem>
-                    <SelectItem value="0.05">5% — Standard (Commercial)</SelectItem>
+                    <SelectItem value="EXEMPT">Exempt — residential</SelectItem>
+                    <SelectItem value="STANDARD">5% — commercial / serviced</SelectItem>
+                    <SelectItem value="ZERO_RATED">0% — first residential supply</SelectItem>
                   </SelectContent>
                 </Select>
-                <p className="text-xs text-zinc-400">UAE VAT applies to commercial leases at 5%</p>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  {vatSuggestion
+                    ? vatSuggestion.treatment === vatTreatment
+                      ? `${vatSuggestion.reason}.`
+                      : `Usually ${vatSuggestion.treatment === "STANDARD" ? "5%" : "exempt"}: ${vatSuggestion.reason.toLowerCase()}.`
+                    : "Rent is entered before VAT."}
+                  {vatTreatment === "STANDARD" &&
+                    (vatActive === false
+                      ? " VAT is added to bills once the company's VAT registration is switched on."
+                      : " 5% VAT is added on top of the rent.")}
+                </p>
               </div>
               <div className="flex items-end pb-6">
                 <div className="flex items-center gap-2">

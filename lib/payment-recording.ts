@@ -3,6 +3,7 @@ import { sendPaymentReceivedEmail } from "@/lib/email";
 import { balanceOf, receivedOf } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 import { generateReceiptNumber } from "@/lib/receipt-number";
+import { ensureTaxInvoice } from "@/lib/tax-documents";
 
 /** The relations a receipt email (and the payment screens) need. */
 export const paymentWithTenant = {
@@ -126,6 +127,14 @@ export async function recordMoneyReceived(
   });
   if (outcome?.becamePaid) {
     await finishPaidPayment(paymentId);
+  }
+  if (outcome && !outcome.duplicate) {
+    // Money received is a date of supply: the tax invoice (if the bill needs one) is due now.
+    try {
+      await ensureTaxInvoice(paymentId);
+    } catch (error) {
+      console.error("[payments] tax invoice failed for", paymentId, error);
+    }
   }
   return outcome;
 }

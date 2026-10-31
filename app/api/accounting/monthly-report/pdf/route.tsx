@@ -7,6 +7,7 @@ import { withErrorHandler } from "@/lib/api-handler";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { MonthlyReportDocument } from "@/lib/pdf/MonthlyReportDocument";
+import { getCompany } from "@/lib/company";
 import { receivedBetweenWhere, receivedOf } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 export const GET = withErrorHandler(async (e) => {
@@ -163,7 +164,7 @@ export const GET = withErrorHandler(async (e) => {
     },
     transactions: A,
   };
-  const P = React.createElement(MonthlyReportDocument, { data: V });
+  const P = React.createElement(MonthlyReportDocument, { data: V, company: await getCompany() }) as never;
   const M = await renderToBuffer(P);
   const O = `monthly-report-${u}-${String(h).padStart(2, "0")}${m ? "-scoped" : ""}.pdf`;
   return new NextResponse(new Uint8Array(M), {

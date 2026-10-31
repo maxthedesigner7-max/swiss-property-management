@@ -3,7 +3,9 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
+import { getCompany } from "@/lib/company";
 import { clearFuturePendingPayments, reconcileLeaseSchedule } from "@/lib/payment-schedule";
+import { rateFor, restampLeaseBillsVat } from "@/lib/vat";
 import { prisma } from "@/lib/prisma";
 import { withErrorHandler } from "@/lib/api-handler";
 const updateLeaseSchema = z.object({
@@ -14,6 +16,7 @@ const updateLeaseSchema = z.object({
   depositPaid: z.boolean().optional(),
   status: z.enum(["ACTIVE", "EXPIRED", "TERMINATED"]).optional(),
   vatRate: z.number().min(0).max(0.25).optional(),
+  vatTreatment: z.enum(["EXEMPT", "STANDARD", "ZERO_RATED"]).optional(),
   lateFeePercent: z.number().min(0).max(1).optional().nullable(),
   lateFeeGraceDays: z.number().int().min(0).max(90).optional().nullable(),
   agentName: z.string().max(200).optional().nullable(),
@@ -64,7 +67,13 @@ export const PATCH = withErrorHandler(async function PATCH(request, { params }) 
   }
   const existing = await prisma.lease.findUnique({
     where: { id: id },
-    select: { unitId: true, status: true, unit: { select: { property: { select: { brand: true } } } } },
+    select: {
+      unitId: true,
+      status: true,
+      vatTreatment: true,
+      vatRate: true,
+      unit: { select: { property: { select: { brand: true } } } },
+    },
   });
   if (!existing) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -82,6 +91,15 @@ export const PATCH = withErrorHandler(async function PATCH(request, { params }) 
     if (otherActiveLease) {
       return NextResponse.json({ error: "This unit already has another active lease" }, { status: 409 });
     }
+  }
+  // VAT treatment and rate move together: an older client may send only vatRate.
+  const vatChanged = otherFields.vatTreatment !== undefined || otherFields.vatRate !== undefined;
+  if (vatChanged) {
+    const treatment =
+      otherFields.vatTreatment ??
+      (otherFields.vatRate !== undefined ? (otherFields.vatRate > 0 ? "STANDARD" : "EXEMPT") : existing.vatTreatment);
+    otherFields.vatTreatment = treatment;
+    otherFields.vatRate = rateFor(treatment, await getCompany(), otherFields.vatRate ?? existing.vatRate);
   }
   const termsChanged = undefined !== startDate || undefined !== endDate || undefined !== otherFields.rentAmount;
   const updatedLease = await prisma.$transaction(async (tx) => {
@@ -121,6 +139,10 @@ export const PATCH = withErrorHandler(async function PATCH(request, { params }) 
     }
     if (lease.status === "ACTIVE" && termsChanged) {
       await reconcileLeaseSchedule(tx, lease, { restampRent: undefined !== otherFields.rentAmount });
+    }
+    if (vatChanged) {
+      // Open bills (nothing received, no tax invoice yet) follow the new VAT treatment.
+      await restampLeaseBillsVat(tx, lease, await getCompany());
     }
     return lease;
   });

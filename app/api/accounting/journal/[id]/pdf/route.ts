@@ -8,6 +8,7 @@ import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { InvoiceDocument } from "@/lib/pdf/InvoiceDocument";
 import { prisma } from "@/lib/prisma";
+import { getCompany } from "@/lib/company";
 export const GET = withErrorHandler(async (e, { params }) => {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -45,7 +46,7 @@ export const GET = withErrorHandler(async (e, { params }) => {
     date: c.date.toISOString(),
     property: c.property,
   };
-  const m = React.createElement(InvoiceDocument, { entry: h });
+  const m = React.createElement(InvoiceDocument, { entry: h, company: await getCompany() }) as never;
   const x = await renderToBuffer(m);
   return new NextResponse(new Uint8Array(x), {
     status: 200,

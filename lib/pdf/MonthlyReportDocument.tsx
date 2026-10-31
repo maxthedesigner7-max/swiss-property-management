@@ -1,4 +1,5 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { type Company, companyFooter } from "@/lib/company";
 import path from "path";
 const LOGO_PATH = path.join(process.cwd(), "public", "logo.png");
 const BLUE = "#2563eb";
@@ -121,7 +122,8 @@ function formatShortDate(date) {
     year: "numeric",
   });
 }
-export function MonthlyReportDocument({ data }) {
+export function MonthlyReportDocument({ data, company }: { data: any; company: Company }) {
+  const footer = companyFooter(company);
   const totals = data.totals;
   const isProfit = totals.net >= 0;
   return (
@@ -250,11 +252,9 @@ export function MonthlyReportDocument({ data }) {
         <View style={styles.footer} fixed={true}>
           <View style={styles.footerContent}>
             <View>
-              <Text style={styles.footerName}>Swiss Properties Management LLC</Text>
-              <Text style={styles.footerLine}>
-                Al Ammar bin Yasir St, Al Rashidiya 1, Ajman, United Arab Emirates
-              </Text>
-              <Text style={styles.footerLine}>info@swissproperties.net · www.swissproperties.net</Text>
+              <Text style={styles.footerName}>{footer.name}</Text>
+              <Text style={styles.footerLine}>{footer.address}</Text>
+              <Text style={styles.footerLine}>{[footer.contactLine, footer.website].filter(Boolean).join(" · ")}</Text>
             </View>
             <View>
               <Text style={styles.footerRight}>

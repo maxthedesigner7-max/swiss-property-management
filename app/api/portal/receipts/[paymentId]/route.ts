@@ -6,6 +6,7 @@ import { ReceiptDocument } from "@/lib/pdf/ReceiptDocument";
 import { NOT_PAID_MESSAGE, receiptDataFor } from "@/lib/pdf/receipt-data";
 import { getPortalSession } from "@/lib/portal-auth";
 import { prisma } from "@/lib/prisma";
+import { getCompany } from "@/lib/company";
 export const GET = withErrorHandler(async (request, { params }) => {
   const portalSession = await getPortalSession();
   if (!portalSession) {
@@ -14,7 +15,10 @@ export const GET = withErrorHandler(async (request, { params }) => {
   const { paymentId } = await params;
   const payment = await prisma.payment.findUnique({
     where: { id: paymentId },
-    include: { lease: { include: { tenant: true, unit: { include: { property: true } } } } },
+    include: {
+      lease: { include: { tenant: true, unit: { include: { property: true } } } },
+      taxInvoice: { select: { number: true } },
+    },
   });
   if (!payment) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
@@ -26,7 +30,7 @@ export const GET = withErrorHandler(async (request, { params }) => {
   if (!receipt) {
     return NextResponse.json({ error: NOT_PAID_MESSAGE }, { status: 409 });
   }
-  const pdf = await renderToBuffer(React.createElement(ReceiptDocument, { payment: receipt }));
+  const pdf = await renderToBuffer(React.createElement(ReceiptDocument, { payment: receipt, company: await getCompany() }) as never);
   return new NextResponse(new Uint8Array(pdf), {
     status: 200,
     headers: {

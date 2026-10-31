@@ -1,5 +1,6 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import path from "path";
+import { type Company, companyFooter, formatTrn } from "@/lib/company";
 const LOGO_PATH = path.join(process.cwd(), "public", "logo.png");
 const BLUE = "#2563eb";
 const BLUE_DARK = "#1e40af";
@@ -188,7 +189,7 @@ function formatLongDate(date) {
     ? new Date(date).toLocaleDateString("en-AE", { day: "2-digit", month: "long", year: "numeric" })
     : "—";
 }
-export function ReceiptDocument({ payment }) {
+export function ReceiptDocument({ payment, company }: { payment: any; company: Company }) {
   var method;
   const tenantName = `${payment.lease.tenant.firstName} ${payment.lease.tenant.lastName}`;
   const property = payment.lease.unit.property;
@@ -198,15 +199,17 @@ export function ReceiptDocument({ payment }) {
   const paidDate = formatLongDate(payment.paidDate);
   const emirate = property.emirate ?? "Ajman";
   const address = `${property.street}, ${emirate}, UAE`;
-  const vatRate = payment.lease.vatRate ?? 0;
-  const amount = Number(payment.amount);
-  const vatAmount = Math.round(amount * vatRate * 100) / 100;
-  const total = amount + vatAmount;
-  const hasVat = vatRate > 0;
+  // The VAT actually charged on this bill; the receipt never adds VAT of its own.
+  const total = Number(payment.amount);
+  const vatAmount = Number(payment.vatAmount ?? 0);
+  const netAmount = Number(payment.netAmount ?? total);
+  const vatRate = payment.vatRate ?? 0;
+  const hasVat = vatAmount > 0 && Boolean(company.trn);
+  const footer = companyFooter(company);
   return (
     <Document
       title={`Receipt ${payment.receiptNumber ?? ""} — ${tenantName}`}
-      author="Swiss Properties"
+      author={company.legalName}
       creator="Swiss Properties Management System"
     >
       <Page size="A4" style={styles.page}>
@@ -232,7 +235,7 @@ export function ReceiptDocument({ payment }) {
           <View style={styles.amountHero}>
             <View>
               <Text style={styles.amountHeroLabel}>Total Amount Received</Text>
-              <Text style={styles.amountHeroValue}>{formatAed(hasVat ? total : amount)}</Text>
+              <Text style={styles.amountHeroValue}>{formatAed(total)}</Text>
             </View>
             {isPaid && (
               <View style={styles.paidStampWrap}>
@@ -307,11 +310,11 @@ export function ReceiptDocument({ payment }) {
                     { borderTopWidth: 1, borderTopColor: "#bfdbfe", paddingTop: 6, marginTop: 4 },
                   ]}
                 >
-                  <Text style={styles.detailLabel}>Sub-Total</Text>
-                  <Text style={styles.detailValue}>{formatAed(amount)}</Text>
+                  <Text style={styles.detailLabel}>Amount excl. VAT</Text>
+                  <Text style={styles.detailValue}>{formatAed(netAmount)}</Text>
                 </View>
                 <View style={styles.detailRow}>
-                  <Text style={styles.detailLabel}>VAT ({Math.round(100 * vatRate)}%)</Text>
+                  <Text style={styles.detailLabel}>VAT ({Math.round(1000 * vatRate) / 10}%)</Text>
                   <Text style={styles.detailValue}>{formatAed(vatAmount)}</Text>
                 </View>
                 <View
@@ -326,9 +329,15 @@ export function ReceiptDocument({ payment }) {
                   </Text>
                 </View>
                 <View style={styles.detailRow}>
-                  <Text style={[styles.detailLabel, { fontSize: 7 }]}>TRN</Text>
-                  <Text style={[styles.detailValue, { fontSize: 8 }]}>100-XXX-XXX-XXXXX-003</Text>
+                  <Text style={[styles.detailLabel, { fontSize: 7 }]}>Supplier TRN</Text>
+                  <Text style={[styles.detailValue, { fontSize: 8 }]}>{formatTrn(company.trn)}</Text>
                 </View>
+                {payment.taxInvoiceNumber ? (
+                  <View style={styles.detailRow}>
+                    <Text style={[styles.detailLabel, { fontSize: 7 }]}>Tax Invoice</Text>
+                    <Text style={[styles.detailValue, { fontSize: 8 }]}>{payment.taxInvoiceNumber}</Text>
+                  </View>
+                ) : null}
               </>
             )}
           </View>
@@ -348,13 +357,11 @@ export function ReceiptDocument({ payment }) {
           <View style={styles.footerContent}>
             <Image src={LOGO_PATH} style={styles.footerLogo} />
             <View style={styles.footerCompany}>
-              <Text style={styles.footerCompanyName}>Swiss Properties Management LLC</Text>
-              <Text style={styles.footerLine}>
-                Al Ammar bin Yasir St, Al Rashidiya 1, Ajman, United Arab Emirates
-              </Text>
+              <Text style={styles.footerCompanyName}>{footer.name}</Text>
+              <Text style={styles.footerLine}>{footer.address}</Text>
               {/* Plain labels: the built-in PDF font (Helvetica) has no emoji or symbol glyphs. */}
-              <Text style={styles.footerLine}>Tel +971 55 123 4567 · info@swissproperties.net</Text>
-              <Text style={styles.footerLine}>www.swissproperties.net</Text>
+              <Text style={styles.footerLine}>{footer.contactLine}</Text>
+              <Text style={styles.footerLine}>{footer.website}</Text>
             </View>
             <View style={styles.footerRight}>
               <Text style={styles.footerRightText}>This is an official payment receipt.</Text>

@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { withErrorHandler } from "@/lib/api-handler";
 import { authOptions } from "@/lib/auth";
 import { leaseInActiveBrand } from "@/lib/brand";
-import { nextInstallments } from "@/lib/payment-schedule";
+import { billRowsWithVat, nextInstallments } from "@/lib/payment-schedule";
 import { prisma } from "@/lib/prisma";
 export const POST = withErrorHandler(async (request, { params }) => {
   if (!(await getServerSession(authOptions))) {
@@ -30,6 +30,7 @@ export const POST = withErrorHandler(async (request, { params }) => {
   if (!next) {
     return NextResponse.json({ error: "No further installment to generate" }, { status: 400 });
   }
-  const payment = await prisma.payment.create({ data: next });
+  const [row] = await billRowsWithVat([next], lease);
+  const payment = await prisma.payment.create({ data: row });
   return NextResponse.json(payment, { status: 201 });
 });

@@ -1,5 +1,6 @@
 import { Document, Image, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import path from "path";
+import { type Company, companyFooter, formatTrn } from "@/lib/company";
 const LOGO_PATH = path.join(process.cwd(), "public", "logo.png");
 const BLUE = "#2563eb";
 const BLUE_DARK = "#1e40af";
@@ -141,19 +142,23 @@ function formatAed(amount) {
 }
 const DOCUMENT_TITLES = { INCOME: "INVOICE", EXPENSE: "BILL", ADJUSTMENT: "ADJUSTMENT NOTE" };
 const TYPE_COLORS = { INCOME: "#059669", EXPENSE: "#dc2626", ADJUSTMENT: "#d97706" };
-export function InvoiceDocument({ entry }) {
+export function InvoiceDocument({ entry, company }: { entry: any; company: Company }) {
   var date;
+  const footer = companyFooter(company);
   const netAmount = Number(entry.amount);
   const vatAmount = entry.vatAmount != null ? Number(entry.vatAmount) : 0;
   const total = netAmount + vatAmount;
   const hasVat = vatAmount > 0;
+  // Income with VAT from a VAT-registered company is a tax invoice (supplier TRN shown).
+  const isTaxInvoice = entry.type === "INCOME" && hasVat && Boolean(company.vatRegistered && company.trn);
+  const documentTitle = isTaxInvoice ? "TAX INVOICE" : DOCUMENT_TITLES[entry.type];
   const accentColor = TYPE_COLORS[entry.type];
   const counterparty = entry.type === "EXPENSE" ? entry.vendor : entry.billedToName;
   const counterpartyLabel = entry.type === "EXPENSE" ? "Vendor" : "Billed To";
   return (
     <Document
-      title={`${DOCUMENT_TITLES[entry.type]} ${entry.invoiceNumber ?? ""} — ${entry.description}`}
-      author="Swiss Properties"
+      title={`${documentTitle} ${entry.invoiceNumber ?? ""} — ${entry.description}`}
+      author={company.legalName}
       creator="Swiss Properties Management System"
     >
       <Page size="A4" style={styles.page}>
@@ -161,7 +166,7 @@ export function InvoiceDocument({ entry }) {
         <View style={styles.header}>
           <Image src={LOGO_PATH} style={styles.logo} />
           <View style={styles.headerRight}>
-            <Text style={styles.docLabel}>{DOCUMENT_TITLES[entry.type]}</Text>
+            <Text style={styles.docLabel}>{documentTitle}</Text>
             <Text style={styles.docSubLabel}>OFFICIAL DOCUMENT</Text>
             <View style={styles.metaBox}>
               <View style={styles.metaRow}>
@@ -245,10 +250,12 @@ export function InvoiceDocument({ entry }) {
                   <Text style={[styles.label, { color: BLUE_DARK }]}>Total</Text>
                   <Text style={[styles.value, { fontFamily: "Helvetica-Bold", color: BLUE_DARK }]}>{formatAed(total)}</Text>
                 </View>
-                <View style={styles.row}>
-                  <Text style={[styles.label, { fontSize: 7 }]}>TRN</Text>
-                  <Text style={[styles.value, { fontSize: 8 }]}>100-XXX-XXX-XXXXX-003</Text>
-                </View>
+                {isTaxInvoice ? (
+                  <View style={styles.row}>
+                    <Text style={[styles.label, { fontSize: 7 }]}>Supplier TRN</Text>
+                    <Text style={[styles.value, { fontSize: 8 }]}>{formatTrn(company.trn)}</Text>
+                  </View>
+                ) : null}
               </>
             )}
           </View>
@@ -263,17 +270,15 @@ export function InvoiceDocument({ entry }) {
           <View style={styles.footerContent}>
             <Image src={LOGO_PATH} style={styles.footerLogo} />
             <View style={styles.footerCompany}>
-              <Text style={styles.footerCompanyName}>Swiss Properties Management LLC</Text>
-              <Text style={styles.footerLine}>
-                Al Ammar bin Yasir St, Al Rashidiya 1, Ajman, United Arab Emirates
-              </Text>
-              <Text style={styles.footerLine}>+971 55 123 4567 · info@swissproperties.net</Text>
-              <Text style={styles.footerLine}>www.swissproperties.net</Text>
+              <Text style={styles.footerCompanyName}>{footer.name}</Text>
+              <Text style={styles.footerLine}>{footer.address}</Text>
+              <Text style={styles.footerLine}>{footer.contactLine}</Text>
+              <Text style={styles.footerLine}>{footer.website}</Text>
             </View>
             <View style={styles.footerRight}>
               <Text style={styles.footerRightText}>
                 {"This is an official "}
-                {DOCUMENT_TITLES[entry.type].toLowerCase()}.
+                {documentTitle.toLowerCase()}.
               </Text>
               <Text style={styles.footerRightText}>Please retain for your records.</Text>
               <Text style={styles.footerRightText}>Powered by Swiss Properties System</Text>

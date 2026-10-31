@@ -782,6 +782,16 @@ function CEh({ tenant, lease, onSwitchTab }) {
                       <DownloadSimple className="w-3 h-3" /> {t("receipt")}
                     </a>
                   )}
+                  {e.taxInvoice && (
+                    <a
+                      href={`/api/portal/tax-invoices/${e.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-1 text-xs text-amber-600 hover:text-amber-700 font-medium"
+                    >
+                      <DownloadSimple className="w-3 h-3" /> Tax invoice
+                    </a>
+                  )}
                 </div>
               </div>
             ))}
@@ -1037,6 +1047,16 @@ function CEf({ leasePayments }) {
                         className="flex items-center gap-1 text-xs text-amber-600 hover:text-amber-700 font-medium"
                       >
                         <DownloadSimple className="w-3 h-3" /> {t("receipt")}
+                      </a>
+                    )}
+                    {e.taxInvoice && (
+                      <a
+                        href={`/api/portal/tax-invoices/${e.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-1 text-xs text-amber-600 hover:text-amber-700 font-medium"
+                      >
+                        <DownloadSimple className="w-3 h-3" /> Tax invoice
                       </a>
                     )}
                     {(e.status === "PENDING" || e.status === "OVERDUE") && (

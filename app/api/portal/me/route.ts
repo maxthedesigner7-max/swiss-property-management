@@ -21,7 +21,11 @@ export const GET = withErrorHandler(async () => {
         where: { status: "ACTIVE" },
         include: {
           unit: { include: { property: true } },
-          payments: { orderBy: { dueDate: "desc" }, take: 100 },
+          payments: {
+            orderBy: { dueDate: "desc" },
+            take: 100,
+            include: { taxInvoice: { select: { number: true } } },
+          },
         },
         orderBy: { createdAt: "desc" },
         take: 1,

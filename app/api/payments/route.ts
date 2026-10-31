@@ -8,6 +8,9 @@ import { generateNotifications } from "@/lib/notifications";
 import { finishPaidPayment } from "@/lib/payment-recording";
 import { PaymentAmountError, resolvePaymentChange } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
+import { getCompany } from "@/lib/company";
+import { ensureTaxInvoice } from "@/lib/tax-documents";
+import { vatInTotal } from "@/lib/vat";
 import { withErrorHandler } from "@/lib/api-handler";
 const createSchema = z.object({
   leaseId: z.string(),
@@ -61,6 +64,14 @@ export const GET = withErrorHandler(async function GET(request) {
   ]);
   return NextResponse.json({ data: payments, total: total, page: page, pageSize: pageSize });
 });
+/** Issues the bill's tax invoice if one is due now; a failure never fails the request (the daily job retries). */
+async function issueInvoiceQuietly(paymentId: string) {
+  try {
+    await ensureTaxInvoice(paymentId);
+  } catch (error) {
+    console.error("[payments] tax invoice failed for", paymentId, error);
+  }
+}
 export const POST = withErrorHandler(async function POST(request) {
   let body;
   let resolved;
@@ -82,11 +93,13 @@ export const POST = withErrorHandler(async function POST(request) {
   const brand = await getActiveBrand();
   const lease = await prisma.lease.findUnique({
     where: { id: fields.leaseId },
-    select: { unit: { select: { property: { select: { brand: true } } } } },
+    select: { vatTreatment: true, vatRate: true, unit: { select: { property: { select: { brand: true } } } } },
   });
   if (!lease || (brand && lease.unit.property.brand !== brand)) {
     return NextResponse.json({ error: "Lease not found" }, { status: 404 });
   }
+  // The amount entered is the total the tenant owes; on a VAT-able bill it includes VAT.
+  const vat = vatInTotal(fields.amount, dueDate, lease, await getCompany());
   if (!force) {
     const monthStart = new Date(Date.UTC(dueDate.getUTCFullYear(), dueDate.getUTCMonth(), 1));
     const nextMonthStart = new Date(Date.UTC(dueDate.getUTCFullYear(), dueDate.getUTCMonth() + 1, 1));
@@ -118,8 +131,9 @@ export const POST = withErrorHandler(async function POST(request) {
     throw error;
   }
   const created = await prisma.payment.create({
-    data: { ...fields, amountPaid: resolved.amountPaid, dueDate: dueDate, paidDate: resolved.paidDate },
+    data: { ...fields, ...vat, amountPaid: resolved.amountPaid, dueDate: dueDate, paidDate: resolved.paidDate },
   });
+  await issueInvoiceQuietly(created.id);
   if (created.status === "PAID") {
     await logAudit("CREATE", "Payment", created.id, session.user.id, session.user.name, { status: "PAID" });
     await finishPaidPayment(created.id);

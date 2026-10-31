@@ -916,6 +916,162 @@ section("Q. audit fixes");
   }
 }
 
+// ------------------------------------------------------------------ R. VAT system
+section("R. VAT: settings, bills, tax invoices, credit notes, return");
+{
+  // Own session (own client address): the main admin session is near the per-minute write limit.
+  const admin = new Session("vat-admin");
+  await admin.login(ADMIN_EMAIL, ADMIN_PASSWORD);
+  admin.cookies.set("active-brand", "SWISS_PROPERTIES");
+  const vatStart = new Date();
+  const TEST_TRN = "100123456700003";
+  const [originalSettings] = await sql(`select * from "CompanySettings" where id = 'default'`);
+  // Earlier failed runs may have left test tax documents; they would block VAT setting changes.
+  await sql(`delete from "TaxCreditNote" where "invoiceId" in (select id from "TaxInvoice" where "recipientName" like 'API-TEST%')`);
+  await sql(`delete from "TaxInvoice" where "recipientName" like 'API-TEST%'`);
+  const otherInvoices = Number((await sql(`select count(*) from "TaxInvoice"`))[0].count);
+  // Bills outside this test that "Add VAT to open bills" may touch: put them back afterwards.
+  const billSnapshot = await sql(`select id, amount, "netAmount", "vatAmount", "vatRate", "vatTreatment" from "Payment"`);
+  const defaults = (await admin.call("GET", "/api/settings/company")).json;
+  record("company phone defaults to the real number", defaults?.phone === "+971 55 187 2442", defaults?.phone);
+  record("VAT is off until switched on", originalSettings ? true : defaults?.vatRegistered === false);
+  const base = {
+    legalName: defaults.legalName,
+    address: defaults.address,
+    phone: defaults.phone,
+    email: defaults.email,
+    website: defaults.website,
+    vatReturnPeriod: "QUARTERLY",
+    vatPeriodStartMonth: 1,
+  };
+  await admin.call("PUT", "/api/settings/company", { ...base, vatRegistered: true, trn: null, vatEffectiveDate: null }, { expect: 400, name: "VAT can't be switched on without a TRN" });
+  await admin.call("PUT", "/api/settings/company", { ...base, vatRegistered: false, trn: "12345", vatEffectiveDate: null }, { expect: 400, name: "a TRN must have 15 digits" });
+  const managerEmail = `api-test-vat-${stamp}@example.test`;
+  const vatManager = (await admin.call("POST", "/api/users", { name: "API-TEST VAT Manager", email: managerEmail, password: "VatManager123", role: "MANAGER" })).json;
+  const managerSession = new Session("vat-manager");
+  await managerSession.login(managerEmail, "VatManager123");
+  await managerSession.call("PUT", "/api/settings/company", { ...base, vatRegistered: false }, { expect: 403, name: "managers can't change VAT settings" });
+
+  // A commercial tenant on an office unit, lease created while VAT is still off.
+  const office = (await admin.call("POST", "/api/properties", { name: `API-TEST Offices ${stamp}`, street: "2 Test Street", city: "Ajman", emirate: "Ajman", zip: "00000", type: "OFFICE", brand: "SWISS_PROPERTIES" })).json;
+  const officeUnit = (await admin.call("POST", "/api/units", { propertyId: office.id, unitNumber: `O-${stamp}`, type: "OFFICE", rentAmount: 10000 })).json;
+  const flatUnit = (await admin.call("POST", "/api/units", { propertyId: office.id, unitNumber: `F-${stamp}`, type: "ONE_BR", rentAmount: 4000 })).json;
+  const company = (await admin.call("POST", "/api/tenants", { firstName: "Api", lastName: `Vat${stamp}`, email: `vat${stamp}@example.com`, companyName: `API-TEST Trading LLC ${stamp}`, trn: "100-9999-8888-7003", billingAddress: "Office 5, Test Tower, Ajman" })).json;
+  record("tenant TRN is stored as digits", company?.trn === "100999988887003", company?.trn);
+  const start = monthStart(-1);
+  const vatLease = (await admin.call("POST", "/api/leases", { tenantId: company.id, unitId: officeUnit.id, startDate: start, endDate: day(-1, new Date(`${monthStart(5)}T00:00:00Z`)), rentAmount: 10000, vatTreatment: "STANDARD", installmentsPerYear: 12 })).json;
+  record("standard-rated lease stores 5%", vatLease?.vatTreatment === "STANDARD" && vatLease?.vatRate === 0.05, `${vatLease?.vatTreatment} ${vatLease?.vatRate}`);
+  let bills = (await sql(`select id, amount::float, "vatAmount"::float as vat, "vatTreatment", "dueDate" from "Payment" where "leaseId" = $1 order by "dueDate"`, [vatLease.id]));
+  record("bills before VAT registration carry no VAT", bills.length === 6 && bills.every((b) => b.amount === 10000 && b.vat === 0 && b.vatTreatment === null), JSON.stringify(bills.slice(0, 2)));
+  await admin.call("GET", `/api/payments/${bills[0].id}/tax-invoice`, undefined, { expect: 409, name: "no tax invoice while VAT is off" });
+
+  try {
+    // Switch VAT on from the first of last month.
+    const on = (await admin.call("PUT", "/api/settings/company", { ...base, vatRegistered: true, trn: "100-1234-5670-0003", vatEffectiveDate: start })).json;
+    record("VAT switched on with TRN and effective date", on?.vatRegistered === true && on?.trn === TEST_TRN && on?.vatEffectiveDate === start, JSON.stringify(on).slice(0, 160));
+    const preview = (await admin.call("POST", "/api/vat/apply-open-bills", { dryRun: true })).json;
+    record("preview counts the lease's 6 open bills", preview?.bills >= 6 && preview?.vatDelta >= 3000, JSON.stringify(preview));
+    const unchanged = await sql(`select count(*)::int as n from "Payment" where "leaseId" = $1 and amount = 10500`, [vatLease.id]);
+    record("a preview changes nothing", unchanged[0].n === 0);
+    await admin.call("POST", "/api/vat/apply-open-bills", {});
+    bills = await sql(`select id, amount::float, "netAmount"::float as net, "vatAmount"::float as vat, "vatTreatment", "dueDate" from "Payment" where "leaseId" = $1 order by "dueDate"`, [vatLease.id]);
+    record("open bills get 5% VAT on top of the rent", bills.every((b) => b.amount === 10500 && b.net === 10000 && b.vat === 500 && b.vatTreatment === "STANDARD"), JSON.stringify(bills[0]));
+
+    // A lease created now gets VAT straight away; a residential one is exempt.
+    const flatLease = (await admin.call("POST", "/api/leases", { tenantId: company.id, unitId: flatUnit.id, startDate: start, endDate: day(-1, new Date(`${monthStart(2)}T00:00:00Z`)), rentAmount: 4000, vatRate: 0, installmentsPerYear: 12 })).json;
+    const flatBills = await sql(`select amount::float, "vatTreatment" from "Payment" where "leaseId" = $1`, [flatLease.id]);
+    record("residential lease bills are exempt, no VAT", flatBills.length === 3 && flatBills.every((b) => b.amount === 4000 && b.vatTreatment === "EXEMPT"), JSON.stringify(flatBills));
+
+    // Tax invoice: issued for a bill that fell due, not for a future one.
+    const [due, , future] = bills;
+    const invoicePdf = await admin.call("GET", `/api/payments/${due.id}/tax-invoice`, undefined, { raw: true, name: "tax invoice PDF for a bill that fell due" });
+    record("tax invoice is a PDF", isPdf(invoicePdf));
+    const dueBill = (await admin.call("GET", `/api/payments/${due.id}`)).json;
+    const invoice = dueBill?.taxInvoice;
+    record("tax invoice number INV-YYYY-NNNNN", /^INV-\d{4}-\d{5}$/.test(invoice?.number ?? ""), invoice?.number);
+    record(
+      "tax invoice snapshot: TRNs, company recipient, 10,000 + 500",
+      invoice?.supplierTrn === TEST_TRN && invoice?.recipientTrn === "100999988887003" && invoice?.recipientName === `API-TEST Trading LLC ${stamp}` && Number(invoice?.netAmount) === 10000 && Number(invoice?.vatAmount) === 500 && Number(invoice?.totalAmount) === 10500,
+      JSON.stringify(invoice).slice(0, 300),
+    );
+    const again = (await admin.call("GET", `/api/payments/${due.id}`)).json;
+    await admin.call("GET", `/api/payments/${due.id}/tax-invoice`, undefined, { raw: true });
+    const twice = await sql(`select count(*)::int as n from "TaxInvoice" where "paymentId" = $1`, [due.id]);
+    record("opening the invoice again doesn't issue a second one", twice[0].n === 1 && again?.taxInvoice?.number === invoice?.number);
+    await admin.call("GET", `/api/payments/${future.id}/tax-invoice`, undefined, { expect: 409, name: "no tax invoice before the bill is due" });
+    await admin.call("PATCH", `/api/payments/${due.id}`, { amount: 9000 }, { expect: 409, name: "an invoiced bill's amount can't be edited" });
+    await admin.call("DELETE", `/api/payments/${due.id}`, undefined, { expect: 409, name: "an invoiced bill can't be deleted" });
+
+    // Paying a future bill early issues its invoice at once, dated the day of payment.
+    await admin.call("PATCH", `/api/payments/${future.id}`, { status: "PAID", paidDate: day(0), method: "BANK_TRANSFER" });
+    const paidFuture = (await admin.call("GET", `/api/payments/${future.id}`)).json;
+    record("paying early issues the tax invoice (supply = payment date)", !!paidFuture?.taxInvoice && paidFuture.taxInvoice.supplyDate.slice(0, 10) <= day(0) && new Date(paidFuture.taxInvoice.supplyDate) < new Date(future.dueDate), JSON.stringify(paidFuture?.taxInvoice ?? null).slice(0, 160));
+    record("receipt PDF for a paid VAT bill", isPdf(await admin.call("GET", `/api/receipts/${future.id}/pdf`, undefined, { raw: true })));
+    await admin.call("POST", `/api/payments/${future.id}/credit-note`, { netAmount: 1000, reason: "API-TEST discount after payment" }, { expect: 409, name: "a paid bill can't be credited below what was received" });
+
+    // Credit notes reduce the invoiced bill, and a full credit cancels it.
+    const credit = await admin.call("POST", `/api/payments/${due.id}/credit-note`, { netAmount: 2000, reason: "API-TEST rent discount" }, { expect: 201 });
+    record("credit note CN-YYYY-NNNNN for 2,000 + 100 VAT", /^CN-\d{4}-\d{5}$/.test(credit.json?.number ?? "") && credit.json?.totalAmount === 2100, JSON.stringify(credit.json));
+    const reduced = (await sql(`select amount::float, "netAmount"::float as net, "vatAmount"::float as vat from "Payment" where id = $1`, [due.id]))[0];
+    record("the bill drops to 8,000 + 400", reduced?.amount === 8400 && reduced?.net === 8000 && reduced?.vat === 400, JSON.stringify(reduced));
+    record("credit note PDF", isPdf(await admin.call("GET", `/api/tax-credit-notes/${credit.json?.id}/pdf`, undefined, { raw: true })));
+    await admin.call("POST", `/api/payments/${due.id}/credit-note`, { netAmount: 9000, reason: "API-TEST too much" }, { expect: 400, name: "can't credit more than is left on the bill" });
+    const cancel = (await admin.call("POST", `/api/payments/${due.id}/credit-note`, { netAmount: 8000, reason: "API-TEST cancel bill" }, { expect: 201 })).json;
+    const kept = await sql(`select "paymentId", number from "TaxInvoice" where number = $1`, [invoice?.number]);
+    record("full credit removes the bill but keeps the invoice", cancel?.billRemoved === true && kept.length === 1 && kept[0].paymentId === null, JSON.stringify({ cancel, kept }));
+
+    // The VAT return for the period: invoices minus credit notes, from issued documents only.
+    const ret = (await admin.call("GET", `/api/vat/return?date=${start}`)).json;
+    const periodInvoices = (ret?.invoices ?? []).filter((i) => i.recipientName.startsWith("API-TEST"));
+    const periodCredits = (ret?.creditNotes ?? []).filter((n) => n.recipientName.startsWith("API-TEST"));
+    const expectedVat = periodInvoices.reduce((s, i) => s + i.vat, 0) - periodCredits.reduce((s, n) => s + n.vat, 0);
+    const ajman = ret?.boxes?.box1?.find((row) => row.emirate === "Ajman");
+    record("VAT return box 1 (Ajman) = invoices − credit notes", !!ajman && Math.abs(ajman.vat - expectedVat) < 0.005 && expectedVat > 0, `box ${ajman?.vat} expected ${expectedVat}`);
+    record("box 14 = box 12 − box 13", Math.abs(ret.boxes.box14Payable - (ret.boxes.box12DueTax - ret.boxes.box13Recoverable)) < 0.005);
+    record("return due 28 days after the period", new Date(ret?.period?.dueDate) - new Date(ret?.period?.to) === 27 * 86400000, ret?.period?.dueDate);
+    const csv = await admin.call("GET", `/api/vat/return?date=${start}&format=csv`, undefined, { name: "VAT return CSV download" });
+    record("CSV has the VAT 201 boxes", csv.type.includes("text/csv") && /Payable tax for the period/.test(csv.buffer.toString()));
+
+    // Changing the lease to exempt removes VAT from its open (un-invoiced, unpaid) bills only.
+    await admin.call("PATCH", `/api/leases/${vatLease.id}`, { vatTreatment: "EXEMPT" });
+    const after = await sql(`select p.amount::float, p."vatTreatment", p.status, (t.id is not null) as invoiced from "Payment" p left join "TaxInvoice" t on t."paymentId" = p.id where p."leaseId" = $1`, [vatLease.id]);
+    record(
+      "open bills follow the new treatment; paid/invoiced ones don't",
+      after.filter((b) => !b.invoiced && b.status !== "PAID").every((b) => b.amount === 10000 && b.vatTreatment === "EXEMPT") && after.filter((b) => b.invoiced).every((b) => b.amount === 10500),
+      JSON.stringify(after),
+    );
+    const review = (await admin.call("GET", "/api/vat/lease-review")).json?.data ?? [];
+    record("an office lease set to exempt shows in the VAT check", review.some((l) => l.id === vatLease.id && l.suggested === "STANDARD"));
+
+    // The tenant downloads their tax invoice; another tenant's bill is refused.
+    await admin.call("PATCH", `/api/tenants/${company.id}`, { portalPassword: "VatPortal123" });
+    const vatPortal = new Session("vat-portal");
+    await vatPortal.call("POST", "/api/portal/login", { email: `vat${stamp}@example.com`, password: "VatPortal123" });
+    record("tenant downloads their tax invoice", isPdf(await vatPortal.call("GET", `/api/portal/tax-invoices/${future.id}`, undefined, { raw: true })));
+    if (p1) await vatPortal.call("GET", `/api/portal/tax-invoices/${p1.id}`, undefined, { expect: 403, name: "tenant can't open another tenant's invoice" });
+
+    await admin.call("PUT", "/api/settings/company", { ...base, vatRegistered: true, trn: "100123456700099", vatEffectiveDate: start }, { expect: 409, name: "TRN is locked once tax invoices exist" });
+  } finally {
+    await sql(`delete from "TaxCreditNote" where "invoiceId" in (select id from "TaxInvoice" where "recipientName" like 'API-TEST%' or "issuedAt" >= $1)`, [vatStart]);
+    await sql(`delete from "TaxInvoice" where "recipientName" like 'API-TEST%' or "issuedAt" >= $1`, [vatStart]);
+    if (otherInvoices === 0) await sql(`delete from "DocumentCounter"`);
+    // Settings back as they were (through the API so the server's cache is refreshed).
+    if (originalSettings) {
+      const o = originalSettings;
+      await admin.call("PUT", "/api/settings/company", { legalName: o.legalName, address: o.address, phone: o.phone, email: o.email, website: o.website, vatRegistered: o.vatRegistered, trn: o.trn, vatEffectiveDate: o.vatEffectiveDate ? new Date(o.vatEffectiveDate.getTime() + 4 * 3600000).toISOString().slice(0, 10) : null, vatReturnPeriod: o.vatReturnPeriod, vatPeriodStartMonth: o.vatPeriodStartMonth });
+    } else {
+      await admin.call("PUT", "/api/settings/company", { ...base, vatRegistered: false, trn: null, vatEffectiveDate: null });
+      await sql(`delete from "CompanySettings" where id = 'default'`);
+    }
+    for (const b of billSnapshot) {
+      await sql(`update "Payment" set amount = $2, "netAmount" = $3, "vatAmount" = $4, "vatRate" = $5, "vatTreatment" = $6 where id = $1`, [b.id, b.amount, b.netAmount, b.vatAmount, b.vatRate, b.vatTreatment]);
+    }
+    await sql(`delete from "Property" where id = $1`, [office.id]);
+    await sql(`delete from "Tenant" where id = $1`, [company.id]);
+    if (vatManager?.id) await admin.call("DELETE", `/api/users/${vatManager.id}`);
+  }
+}
+
 // ------------------------------------------------------------------ cleanup
 section("cleanup");
 // Leases created with an agent book an "Agent commission" expense; remove the test ones so local

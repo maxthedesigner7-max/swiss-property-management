@@ -446,7 +446,7 @@ export function LeaseDetail({ id }) {
   const [em, eo] = useState(false);
   const [eu, eh] = useState(null);
   const [ex, ep] = useState(false);
-  const [eg, ej] = useState("0");
+  const [eg, ej] = useState("EXEMPT");
   const [eN, ef] = useState("");
   const [eb, ev] = useState("5");
   const [ey, eA] = useState("");
@@ -562,7 +562,7 @@ export function LeaseDetail({ id }) {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            vatRate: Number(eg),
+            vatTreatment: eg,
             lateFeePercent: eN ? Number(eN) / 100 : null,
             lateFeeGraceDays: eb ? Number(eb) : null,
             agentName: ey.trim() || null,
@@ -822,9 +822,15 @@ export function LeaseDetail({ id }) {
               <div>
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
                   <Percent className="w-3 h-3" />
-                  {" VAT Rate"}
+                  {" VAT"}
                 </p>
-                <p className="text-sm font-medium">{(x.vatRate ?? 0) * 100}%</p>
+                <p className="text-sm font-medium">
+                  {x.vatTreatment === "STANDARD"
+                    ? `${Math.round((x.vatRate || 0.05) * 1000) / 10}% standard`
+                    : x.vatTreatment === "ZERO_RATED"
+                      ? "0% zero rated"
+                      : "Exempt"}
+                </p>
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">Late Fee</p>
@@ -858,7 +864,7 @@ export function LeaseDetail({ id }) {
               size="sm"
               onClick={() => {
                 if (x) {
-                  ej(String(x.vatRate ?? 0));
+                  ej(x.vatTreatment ?? (x.vatRate > 0 ? "STANDARD" : "EXEMPT"));
                   ef(x.lateFeePercent != null ? String(100 * x.lateFeePercent) : "");
                   ev(x.lateFeeGraceDays != null ? String(x.lateFeeGraceDays) : "5");
                   eA(x.agentName ?? "");
@@ -1185,16 +1191,20 @@ export function LeaseDetail({ id }) {
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
-              <Label>VAT Rate</Label>
+              <Label>VAT treatment</Label>
               <Select value={eg} onValueChange={ej}>
-                <SelectTrigger aria-label="VAT Rate">
+                <SelectTrigger aria-label="VAT treatment">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="0">0% — Exempt / Residential</SelectItem>
-                  <SelectItem value="0.05">5% — Standard / Commercial</SelectItem>
+                  <SelectItem value="EXEMPT">Exempt — residential</SelectItem>
+                  <SelectItem value="STANDARD">5% — commercial / serviced</SelectItem>
+                  <SelectItem value="ZERO_RATED">0% — first residential supply</SelectItem>
                 </SelectContent>
               </Select>
+              <p className="text-xs text-muted-foreground">
+                Open bills (nothing paid, no tax invoice yet) follow the new treatment. Issued tax invoices never change.
+              </p>
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">

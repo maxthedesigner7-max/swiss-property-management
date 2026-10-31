@@ -4,7 +4,7 @@ import { z } from "zod";
 import { withErrorHandler } from "@/lib/api-handler";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
-import { buildPaymentSchedule, installmentsPerYearSchema } from "@/lib/payment-schedule";
+import { billRowsWithVat, buildPaymentSchedule, installmentsPerYearSchema } from "@/lib/payment-schedule";
 import { prisma } from "@/lib/prisma";
 const renewSchema = z.object({
   newEndDate: z.string(),
@@ -65,6 +65,9 @@ export const POST = withErrorHandler(async (request, { params }) => {
         endDate: new Date(newEndDate),
         rentAmount: newRentAmount,
         installmentsPerYear,
+        // The renewed lease keeps the unit's VAT treatment.
+        vatTreatment: lease.vatTreatment,
+        vatRate: lease.vatRate,
         depositAmount: null,
         depositPaid: false,
         status: "ACTIVE",
@@ -79,7 +82,7 @@ export const POST = withErrorHandler(async (request, { params }) => {
       installmentsPerYear,
     });
     if (schedule.length > 0) {
-      await tx.payment.createMany({ data: schedule, skipDuplicates: true });
+      await tx.payment.createMany({ data: await billRowsWithVat(schedule, newLease), skipDuplicates: true });
     }
     return newLease;
   });

@@ -1,6 +1,8 @@
-import type { Prisma, PrismaClient } from "@prisma/client";
+import type { Prisma, PrismaClient, VatTreatment } from "@prisma/client";
 import { z } from "zod";
+import { getCompany } from "@/lib/company";
 import { addMonthsUTC } from "@/lib/dates";
+import { vatOnNet, withVat } from "@/lib/vat";
 export const installmentsPerYearSchema = z.union([
   z.literal(1),
   z.literal(2),
@@ -19,6 +21,23 @@ export interface ScheduledLease {
   startDate: Date | string;
   endDate: Date | string | null;
   installmentsPerYear?: number | null;
+  vatTreatment?: VatTreatment | null;
+  vatRate?: number | null;
+}
+
+function leaseVat(lease: ScheduledLease) {
+  return { vatTreatment: lease.vatTreatment ?? "EXEMPT", vatRate: lease.vatRate ?? 0 };
+}
+
+/**
+ * New bill rows with VAT added on top of their (net) rent amount, per the lease's VAT
+ * treatment and the company's VAT registration. Use for every scheduled bill.
+ */
+export async function billRowsWithVat<T extends { amount: number; dueDate: Date }>(
+  rows: T[],
+  lease: { vatTreatment?: VatTreatment | null; vatRate?: number | null },
+) {
+  return withVat(rows, { vatTreatment: lease.vatTreatment ?? "EXEMPT", vatRate: lease.vatRate ?? 0 }, await getCompany());
 }
 
 // Rent is entered per month; with fewer installments a year each one covers several months.
@@ -76,27 +95,40 @@ export async function reconcileLeaseSchedule(
     }
   }
   let created = 0;
+  const company = await getCompany();
   if (toCreate.length > 0) {
-    created = (await db.payment.createMany({ data: toCreate, skipDuplicates: true })).count ?? toCreate.length;
+    const rows = withVat(toCreate as (Prisma.PaymentCreateManyInput & { amount: number; dueDate: Date })[], leaseVat(lease), company);
+    created = (await db.payment.createMany({ data: rows, skipDuplicates: true })).count ?? toCreate.length;
   }
   let deleted = 0;
   if (endDate) {
     deleted =
       (
         await db.payment.deleteMany({
-          where: { leaseId: lease.id, dueDate: { gt: endDate }, status: "PENDING", paidDate: null },
+          where: {
+            leaseId: lease.id,
+            dueDate: { gt: endDate },
+            status: "PENDING",
+            paidDate: null,
+            taxInvoice: { is: null },
+          },
         })
       ).count ?? 0;
   }
   let restamped = 0;
   if (options.restampRent) {
-    restamped =
-      (
-        await db.payment.updateMany({
-          where: { leaseId: lease.id, dueDate: { gte: today }, status: "PENDING", paidDate: null },
-          data: { amount: installmentAmount },
-        })
-      ).count ?? 0;
+    // Per bill: VAT depends on each bill's due date (VAT registration date).
+    const open = await db.payment.findMany({
+      where: { leaseId: lease.id, dueDate: { gte: today }, status: "PENDING", paidDate: null, taxInvoice: { is: null } },
+      select: { id: true, dueDate: true },
+    });
+    for (const bill of open) {
+      await db.payment.update({
+        where: { id: bill.id },
+        data: vatOnNet(installmentAmount, bill.dueDate, leaseVat(lease), company),
+      });
+    }
+    restamped = open.length;
   }
   return { created: created, deleted: deleted, restamped: restamped };
 }
@@ -133,7 +165,7 @@ export async function clearFuturePendingPayments(db: Db, leaseId: string, after:
   return (
     (
       await db.payment.deleteMany({
-        where: { leaseId: leaseId, dueDate: { gt: after }, status: "PENDING", paidDate: null },
+        where: { leaseId: leaseId, dueDate: { gt: after }, status: "PENDING", paidDate: null, taxInvoice: { is: null } },
       })
     ).count ?? 0
   );

@@ -27,6 +27,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { VatTab } from "@/components/accounting/VatTab";
 import { ExpensesTab } from "@/components/accounting/ExpensesTab";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
@@ -1596,13 +1597,21 @@ const ea = [
   { id: "expenses", label: "Expenses", icon: Receipt },
   { id: "journal", label: "Journal Entries", icon: Notebook },
   { id: "ledger", label: "General Ledger", icon: Books },
+  { id: "vat", label: "VAT", icon: Scales },
 ];
 export function AccountingTabs() {
   const [e, r] = useState("pl");
+  // ?tab=vat (links from the VAT settings) opens that tab.
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("tab");
+    if (requested && ea.some((tab) => tab.id === requested)) {
+      r(requested);
+    }
+  }, []);
   return (
     <div className="flex-1 p-6 space-y-6">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <div className="inline-flex items-center gap-1 rounded-xl bg-zinc-100 dark:bg-zinc-900 p-1">
+        <div className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-xl bg-zinc-100 dark:bg-zinc-900 p-1">
           {ea.map((a) => {
             const CN = a.icon;
             return (
@@ -1631,6 +1640,7 @@ export function AccountingTabs() {
       {e === "expenses" && <ExpensesTab />}
       {e === "journal" && <K />}
       {e === "ledger" && <H />}
+      {e === "vat" && <VatTab />}
     </div>
   );
 }
