@@ -26,14 +26,11 @@ const REFRESH_INTERVAL_MS = 30_000;
 
 export function DashboardContent({ initialData, userName }: { initialData: DashboardStats | null; userName?: string | null }) {
   const [stats, setStats] = useState(initialData);
-  const [updatedAt, setUpdatedAt] = useState(() => Date.now());
-  const [refreshing, setRefreshing] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [billOpen, setBillOpen] = useState(false);
 
   /** `fresh` skips the server's short cache; used after this page records something. */
   const refresh = useCallback(async (fresh = false) => {
-    setRefreshing(true);
     try {
       const response = await fetch(fresh ? "/api/dashboard?fresh=1" : "/api/dashboard");
       if (!response.ok) {
@@ -42,12 +39,9 @@ export function DashboardContent({ initialData, userName }: { initialData: Dashb
       const body = await response.json();
       if (body.stats) {
         setStats(body.stats);
-        setUpdatedAt(Date.now());
       }
     } catch {
       // Keep showing the last numbers we have.
-    } finally {
-      setTimeout(() => setRefreshing(false), 400);
     }
   }, []);
 
@@ -75,9 +69,6 @@ export function DashboardContent({ initialData, userName }: { initialData: Dashb
           userName={userName}
           collected={stats.collectedThisMonth}
           expected={stats.expectedMonthlyRevenue}
-          updatedAt={updatedAt}
-          refreshing={refreshing}
-          onRefresh={() => refresh(true)}
           onRecordPayment={() => setPaymentOpen(true)}
           onQuickBill={() => setBillOpen(true)}
         />

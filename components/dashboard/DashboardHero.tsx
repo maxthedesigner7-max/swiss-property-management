@@ -1,10 +1,9 @@
 "use client";
-import { ArrowsClockwise, CreditCard, FileText, Receipt, UserPlus } from "@phosphor-icons/react";
+import { CreditCard, FileText, Receipt, UserPlus } from "@phosphor-icons/react";
 import Link from "next/link";
 import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
 import { percentOf, wholeNumber } from "@/components/dashboard/format";
 import { AnimatedNumber } from "@/components/ui/animated-number";
-import { cn } from "@/lib/utils";
 
 function greetingFor(hour: number) {
   return hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
@@ -21,18 +20,6 @@ function useViewerClock() {
     });
   }, []);
   return clock;
-}
-
-/** "Updated just now / 40s ago / 3m ago"; ticks on its own so the rest of the dashboard doesn't re-render. */
-function UpdatedLabel({ since }: { since: number }) {
-  const [now, setNow] = useState(since);
-  useEffect(() => {
-    setNow(Date.now());
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, [since]);
-  const seconds = Math.max(0, Math.floor((now - since) / 1000));
-  return <>{seconds < 10 ? "Updated just now" : seconds < 60 ? `Updated ${seconds}s ago` : `Updated ${Math.floor(seconds / 60)}m ago`}</>;
 }
 
 function QuickAction({
@@ -76,18 +63,12 @@ export function DashboardHero({
   userName,
   collected,
   expected,
-  updatedAt,
-  refreshing,
-  onRefresh,
   onRecordPayment,
   onQuickBill,
 }: {
   userName?: string | null;
   collected: number;
   expected: number;
-  updatedAt: number;
-  refreshing: boolean;
-  onRefresh: () => void;
   onRecordPayment: () => void;
   onQuickBill: () => void;
 }) {
@@ -102,30 +83,12 @@ export function DashboardHero({
       <span aria-hidden="true" className="dash-hero-glow -bottom-36 -right-20 h-80 w-80 bg-fuchsia-500/25 [animation-delay:-6s]" />
       <span aria-hidden="true" className="dash-hero-glow -top-32 right-1/3 h-64 w-64 bg-violet-500/30 [animation-delay:-11s]" />
 
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-sm text-blue-100/75">{clock?.date ?? " "}</p>
-          <p className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
-            {clock?.greeting ?? "Welcome back"}
-            {firstName ? `, ${firstName}` : ""}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onRefresh}
-          disabled={refreshing}
-          title="Refresh now"
-          className="dash-glass flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-medium text-blue-50"
-        >
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-          </span>
-          <span className="hidden sm:inline">
-            <UpdatedLabel since={updatedAt} />
-          </span>
-          <ArrowsClockwise className={cn("h-3.5 w-3.5", refreshing && "animate-spin")} />
-        </button>
+      <div className="min-w-0">
+        <p className="text-sm text-blue-100/75">{clock?.date ?? " "}</p>
+        <p className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">
+          {clock?.greeting ?? "Welcome back"}
+          {firstName ? `, ${firstName}` : ""}
+        </p>
       </div>
 
       <div className="mt-7 flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
