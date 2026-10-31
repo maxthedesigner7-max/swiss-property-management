@@ -73,6 +73,9 @@ function saveClosedGroups(groups) {
 const isActive = (href, pathname) =>
   href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 /** One page link; icon-only with a tooltip when the sidebar is collapsed. */
+// Rows are 40px; on shorter screens they step down (36, 32, 30px) so the whole menu still fits
+// without scrolling down to 1280×720 (checked by scripts/ui-layout.mjs). The height ranges don't
+// overlap because Tailwind doesn't guarantee the order of arbitrary media variants.
 function NavLink({ item, active, collapsed }) {
   const ItemIcon = item.icon;
   return (
@@ -82,8 +85,8 @@ function NavLink({ item, active, collapsed }) {
       aria-label={collapsed ? item.label : undefined}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex items-center gap-2.5 h-8 [@media(max-height:720px)]:h-7 rounded-lg text-sm font-medium transition-all duration-150",
-        collapsed ? "justify-center w-9 mx-auto" : "px-2.5",
+        "flex items-center gap-3 h-10 [@media(max-height:860px)_and_(min-height:781px)]:h-9 [@media(max-height:780px)_and_(min-height:731px)]:h-8 [@media(max-height:730px)]:h-[30px] rounded-lg text-[15px] font-medium transition-all duration-150",
+        collapsed ? "justify-center w-10 mx-auto" : "px-3",
         !collapsed && !active && "hover:translate-x-0.5",
         active
           ? "bg-linear-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/25 dark:shadow-blue-950/60"
@@ -91,7 +94,7 @@ function NavLink({ item, active, collapsed }) {
       )}
     >
       <ItemIcon
-        className={cn("w-4 h-4 flex-shrink-0", active ? "text-white" : "text-zinc-400 dark:text-zinc-500")}
+        className={cn("w-5 h-5 flex-shrink-0", active ? "text-white" : "text-zinc-400 dark:text-zinc-500")}
         weight="duotone"
       />
       {!collapsed && <span className="truncate">{item.label}</span>}
@@ -140,13 +143,13 @@ function SidebarNav({ collapsed }) {
         {NAV_GROUPS.map((group, index) => {
           const groupOpen = collapsed || !closedGroups.has(group.id);
           return (
-            <div key={group.id} className={cn(index > 0 && (collapsed ? "mt-2 pt-2 border-t border-zinc-200 dark:border-zinc-800" : "mt-3 [@media(max-height:720px)]:mt-2"))}>
+            <div key={group.id} className={cn(index > 0 && (collapsed ? "mt-2 pt-2 border-t border-zinc-200 dark:border-zinc-800" : "mt-4 [@media(max-height:780px)]:mt-2"))}>
               {!collapsed && (
                 <button
                   type="button"
                   onClick={() => toggleGroup(group.id)}
                   aria-expanded={groupOpen}
-                  className="group w-full flex items-center px-2.5 h-6 mb-0.5 rounded-md text-[11px] font-semibold uppercase tracking-wider text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300 transition-colors"
+                  className="group w-full flex items-center px-3 h-7 [@media(max-height:780px)]:h-6 mb-0.5 rounded-md text-xs font-semibold uppercase tracking-wider text-zinc-400 hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300 transition-colors"
                 >
                   <span className="flex-1 text-left">{group.label}</span>
                   <CaretDown
@@ -174,11 +177,11 @@ function SidebarNav({ collapsed }) {
           title={collapsed ? "Sign Out" : undefined}
           aria-label={collapsed ? "Sign Out" : undefined}
           className={cn(
-            "flex items-center gap-2.5 h-8 [@media(max-height:720px)]:h-7 rounded-lg text-sm font-medium text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:text-zinc-500 dark:hover:bg-zinc-900 dark:hover:text-zinc-300 transition-colors",
-            collapsed ? "justify-center w-9 mx-auto" : "w-full px-2.5",
+            "flex items-center gap-3 h-10 [@media(max-height:860px)_and_(min-height:781px)]:h-9 [@media(max-height:780px)_and_(min-height:731px)]:h-8 [@media(max-height:730px)]:h-[30px] rounded-lg text-[15px] font-medium text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800 dark:text-zinc-500 dark:hover:bg-zinc-900 dark:hover:text-zinc-300 transition-colors",
+            collapsed ? "justify-center w-10 mx-auto" : "w-full px-3",
           )}
         >
-          <SignOut className="w-4 h-4 flex-shrink-0 text-zinc-400" weight="duotone" />
+          <SignOut className="w-5 h-5 flex-shrink-0 text-zinc-400" weight="duotone" />
           {!collapsed && <span>Sign Out</span>}
         </button>
       </div>
@@ -194,7 +197,7 @@ export function Sidebar() {
         "relative hidden md:flex flex-col border-r transition-[width] duration-300 ease-in-out h-full select-none",
         "bg-zinc-50 border-zinc-200",
         "dark:bg-zinc-950 dark:border-zinc-800",
-        collapsed ? "w-[60px]" : "w-[220px]",
+        collapsed ? "w-[68px]" : "w-[240px]",
       )}
     >
       <SidebarNav collapsed={collapsed} />

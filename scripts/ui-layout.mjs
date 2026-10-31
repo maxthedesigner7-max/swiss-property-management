@@ -74,6 +74,19 @@ const paletteInput = d.locator("[cmdk-input], input[placeholder]").last();
 check("desktop: Ctrl+K opens the command palette on first press", await paletteInput.isVisible());
 await shot(d, "d-palette");
 await d.keyboard.press("Escape");
+
+// Sidebar: readable sizes, and the whole menu fits without scrolling on common laptop screens.
+const menuSize = await d.evaluate(() => {
+  const link = document.querySelector("aside a[href='/payments']");
+  return { font: parseFloat(getComputedStyle(link).fontSize), icon: link.querySelector("svg").getBoundingClientRect().width };
+});
+check("desktop: sidebar text and icons are full size", menuSize.font >= 15 && menuSize.icon >= 20, JSON.stringify(menuSize));
+for (const [width, height] of [[1440, 900], [1366, 768], [1280, 720]]) {
+  await d.setViewportSize({ width, height });
+  await d.waitForTimeout(300);
+  const nav = await d.evaluate(() => { const n = document.querySelector("aside nav"); return { content: n.scrollHeight, visible: n.clientHeight }; });
+  check(`desktop ${width}×${height}: whole sidebar menu fits`, nav.content <= nav.visible + 1, JSON.stringify(nav));
+}
 await browser.close();
 const passed = results.filter(Boolean).length;
 console.log(`\n${passed}/${results.length} layout checks passed`);
