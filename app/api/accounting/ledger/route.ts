@@ -5,7 +5,8 @@ import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { receivedBetweenWhere, receivedOf } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
-export async function GET(e) {
+import { withErrorHandler } from "@/lib/api-handler";
+export const GET = withErrorHandler(async function GET(e) {
   let t;
   let a;
   const l = await getServerSession(authOptions);
@@ -133,4 +134,4 @@ export async function GET(e) {
     entries: C,
     summary: I,
   });
-}
+});

@@ -6,7 +6,8 @@ import { authenticator } from "otplib";
 import QRCode from "qrcode";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-export async function GET() {
+import { withErrorHandler } from "@/lib/api-handler";
+export const GET = withErrorHandler(async function GET() {
   const t = await getServerSession(authOptions);
   if (!t) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -15,8 +16,8 @@ export async function GET() {
   const r = authenticator.keyuri(t.user.email ?? t.user.id, "Swiss Property Management", e);
   const s = await QRCode.toDataURL(r);
   return NextResponse.json({ secret: e, qrCode: s, otpAuthUrl: r });
-}
-export async function POST(t) {
+});
+export const POST = withErrorHandler(async function POST(t) {
   let e;
   const r = await getServerSession(authOptions);
   if (!r) {
@@ -40,4 +41,4 @@ export async function POST(t) {
     data: { twoFactorEnabled: true, twoFactorSecret: secret, twoFactorBackupCodes: f },
   });
   return NextResponse.json({ ok: true, backupCodes: f });
-}
+});

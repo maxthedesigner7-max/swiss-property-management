@@ -6,13 +6,14 @@ import { logAudit } from "@/lib/audit";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const R = z.object({
   type: z.enum(["DEWA", "FEWA", "SEWA", "COOLING", "WATER", "GAS", "INTERNET", "OTHER"]).optional(),
   accountNumber: z.string().optional().nullable(),
   providerName: z.string().optional().nullable(),
   notes: z.string().optional().nullable(),
 });
-export async function GET(e, { params }) {
+export const GET = withErrorHandler(async function GET(e, { params }) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -28,8 +29,8 @@ export async function GET(e, { params }) {
   return l && o.unit.property.brand !== l
     ? NextResponse.json({ error: "Not found" }, { status: 404 })
     : NextResponse.json(o);
-}
-export async function PATCH(e, { params }) {
+});
+export const PATCH = withErrorHandler(async function PATCH(e, { params }) {
   let a;
   const o = await getServerSession(authOptions);
   if (!o) {
@@ -67,8 +68,8 @@ export async function PATCH(e, { params }) {
     console.error("[audit] Failed to log Utility UPDATE:", e);
   }
   return NextResponse.json(w);
-}
-export async function DELETE(e, { params }) {
+});
+export const DELETE = withErrorHandler(async function DELETE(e, { params }) {
   const a = await getServerSession(authOptions);
   if (!a) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -99,4 +100,4 @@ export async function DELETE(e, { params }) {
     console.error("[audit] Failed to log Utility DELETE:", e);
   }
   return NextResponse.json({ success: true });
-}
+});

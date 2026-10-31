@@ -5,6 +5,7 @@ import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const p = z.object({
   unitId: z.string(),
   title: z.string().min(1),
@@ -15,7 +16,7 @@ const p = z.object({
   assignedTo: z.string().optional().nullable(),
   notes: z.string().optional().nullable(),
 });
-export async function GET(e) {
+export const GET = withErrorHandler(async function GET(e) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -45,8 +46,8 @@ export async function GET(e) {
     prisma.maintenanceRequest.count({ where: p }),
   ]);
   return NextResponse.json({ data: R, total: h, page: d, pageSize: 100 });
-}
-export async function POST(e) {
+});
+export const POST = withErrorHandler(async function POST(e) {
   let t;
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -70,4 +71,4 @@ export async function POST(e) {
   }
   const d = await prisma.maintenanceRequest.create({ data: a.data });
   return NextResponse.json(d, { status: 201 });
-}
+});

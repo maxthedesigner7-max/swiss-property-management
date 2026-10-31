@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const c = z.object({
   bookingAccountId: z.string(),
   bookingRef: z.string().min(1),
@@ -26,7 +27,7 @@ const c = z.object({
   parkingCardNumber: z.string().optional().nullable(),
   parkingPlotNumber: z.string().optional().nullable(),
 });
-export async function GET(e) {
+export const GET = withErrorHandler(async function GET(e) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -66,8 +67,8 @@ export async function GET(e) {
     page: l,
     pageSize: 50,
   });
-}
-export async function POST(e) {
+});
+export const POST = withErrorHandler(async function POST(e) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -113,4 +114,4 @@ export async function POST(e) {
     },
     { status: 201 },
   );
-}
+});

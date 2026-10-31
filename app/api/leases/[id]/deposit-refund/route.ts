@@ -6,12 +6,13 @@ import { logAudit } from "@/lib/audit";
 import { authOptions } from "@/lib/auth";
 import { leaseInActiveBrand } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const p = z.object({
   status: z.enum(["FULL", "PARTIAL", "WITHHELD"]),
   refundAmount: z.number().min(0),
   notes: z.string().max(2e3).optional().nullable(),
 });
-export async function POST(e, { params }) {
+export const POST = withErrorHandler(async function POST(e, { params }) {
   let a;
   const o = await getServerSession(authOptions);
   if (!o) {
@@ -83,4 +84,4 @@ export async function POST(e, { params }) {
     refundAmount: refundAmount,
   });
   return NextResponse.json(g, { status: 201 });
-}
+});

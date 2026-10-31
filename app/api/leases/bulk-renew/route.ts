@@ -7,13 +7,14 @@ import { getActiveBrand } from "@/lib/brand";
 import { addMonthsUTC } from "@/lib/dates";
 import { reconcileLeaseSchedule } from "@/lib/payment-schedule";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const bodySchema = z.object({
   leaseIds: z.array(z.string()).min(1).max(50),
   extensionMonths: z.number().int().min(1).max(24).default(12),
   keepRent: z.boolean().default(true),
   rentAdjustmentPct: z.number().min(-50).max(100).default(0),
 });
-export async function POST(request) {
+export const POST = withErrorHandler(async function POST(request) {
   const session = await getServerSession(authOptions);
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -87,4 +88,4 @@ export async function POST(request) {
     console.error("[audit] Failed to log Lease BULK_RENEW:", error);
   }
   return NextResponse.json({ results: results, renewed: results.filter((result) => !result.error).length });
-}
+});

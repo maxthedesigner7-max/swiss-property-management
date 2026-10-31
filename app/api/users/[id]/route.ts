@@ -5,12 +5,13 @@ import { z } from "zod";
 import { logAudit } from "@/lib/audit";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const p = z.object({
   name: z.string().min(1).optional(),
-  email: z.string().email().optional(),
+  email: z.string().trim().toLowerCase().email().optional(),
   role: z.enum(["ADMIN", "MANAGER"]).optional(),
 });
-export async function PATCH(e, { params }) {
+export const PATCH = withErrorHandler(async function PATCH(e, { params }) {
   const r = await getServerSession(authOptions);
   if (!r) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -36,8 +37,8 @@ export async function PATCH(e, { params }) {
     select: { id: true, name: true, email: true, role: true, createdAt: true, updatedAt: true },
   });
   return NextResponse.json(c);
-}
-export async function DELETE(e, { params }) {
+});
+export const DELETE = withErrorHandler(async function DELETE(e, { params }) {
   const r = await getServerSession(authOptions);
   if (!r) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -67,4 +68,4 @@ export async function DELETE(e, { params }) {
     await logAudit("DELETE", "User", id, r.user.id, r.user.name);
   } catch {}
   return NextResponse.json({ success: true });
-}
+});

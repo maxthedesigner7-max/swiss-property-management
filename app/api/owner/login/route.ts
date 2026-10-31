@@ -5,7 +5,8 @@ import { clientKey } from "@/lib/client-key";
 import { signOwnerToken } from "@/lib/owner-auth";
 import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
-export async function POST(e) {
+import { withErrorHandler } from "@/lib/api-handler";
+export const POST = withErrorHandler(async function POST(e) {
   let t;
   const r = rateLimit({ key: `owner-login:${clientKey(e)}`, limit: 5, windowMs: 9e5 });
   if (!r.allowed) {
@@ -23,7 +24,9 @@ export async function POST(e) {
   if (!email || !password) {
     return NextResponse.json({ error: "Email and password are required" }, { status: 400 });
   }
-  const c = await prisma.propertyOwner.findUnique({ where: { email: email } });
+  const c = await prisma.propertyOwner.findFirst({
+    where: { email: { equals: String(email).trim(), mode: "insensitive" } },
+  });
   if (!c || !c.portalPassword || !(await bcrypt.compare(password, c.portalPassword))) {
     return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
   }
@@ -45,4 +48,4 @@ export async function POST(e) {
     maxAge: 604800,
   });
   return h;
-}
+});

@@ -7,6 +7,7 @@ import { getActiveBrand } from "@/lib/brand";
 import { PaymentAmountError, resolvePaymentChange } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 import { generateReceiptNumber } from "@/lib/receipt-number";
+import { withErrorHandler } from "@/lib/api-handler";
 const bulkSchema = z.object({
   ids: z.array(z.string()).min(1).max(200),
   status: z.enum(["PENDING", "PAID", "OVERDUE", "PARTIAL"]),
@@ -19,7 +20,7 @@ const bulkSchema = z.object({
  * nothing received). Payments already in that status are left as they are, so a
  * paid payment keeps its paid date.
  */
-export async function POST(request) {
+export const POST = withErrorHandler(async function POST(request) {
   const session = await getServerSession(authOptions);
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -112,4 +113,4 @@ export async function POST(request) {
     receiptsIssued: receiptsIssued,
     ...(skippedIds.length ? { skipped: skippedIds.length, skippedIds: skippedIds } : {}),
   });
-}
+});

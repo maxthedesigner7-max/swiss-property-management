@@ -7,6 +7,7 @@ import { logAudit } from "@/lib/audit";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const h = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const m = process.env.RESEND_FROM_EMAIL ?? "Swiss Properties <noreply@swissproperties.net>";
 const v = z.object({
@@ -14,7 +15,7 @@ const v = z.object({
   subject: z.string().min(1).max(200),
   body: z.string().min(1).max(1e4),
 });
-export async function POST(e) {
+export const POST = withErrorHandler(async function POST(e) {
   const t = await getServerSession(authOptions);
   if (!t) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -82,4 +83,4 @@ export async function POST(e) {
     console.error("[audit] Failed to log Tenant MASS_EMAIL:", e);
   }
   return NextResponse.json({ sent: w, failed: E, total: g.length });
-}
+});

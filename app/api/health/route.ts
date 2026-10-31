@@ -2,7 +2,8 @@
 import { NextResponse } from "next/server";
 import { isEmailConfigured } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
-export async function GET() {
+import { withErrorHandler } from "@/lib/api-handler";
+export const GET = withErrorHandler(async function GET() {
   const e = Date.now();
   try {
     await prisma.$queryRaw`SELECT 1`;
@@ -22,5 +23,5 @@ export async function GET() {
       { status: 503, headers: { "Cache-Control": "no-store" } },
     );
   }
-}
+});
 export const dynamic = "force-dynamic";

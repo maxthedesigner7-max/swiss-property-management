@@ -5,6 +5,7 @@ import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const h = z.object({
   billDate: z.string().min(1),
   amount: z.number().positive(),
@@ -22,7 +23,7 @@ async function d(e) {
   const a = await getActiveBrand();
   return !a || t.unit.property.brand === a;
 }
-export async function GET(e, { params }) {
+export const GET = withErrorHandler(async function GET(e, { params }) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -35,8 +36,8 @@ export async function GET(e, { params }) {
     orderBy: { billDate: "desc" },
   });
   return NextResponse.json(o);
-}
-export async function POST(e, { params }) {
+});
+export const POST = withErrorHandler(async function POST(e, { params }) {
   let a;
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -68,4 +69,4 @@ export async function POST(e, { params }) {
     },
   });
   return NextResponse.json(u, { status: 201 });
-}
+});

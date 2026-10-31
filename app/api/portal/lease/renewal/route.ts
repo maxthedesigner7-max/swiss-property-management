@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 import { logAudit } from "@/lib/audit";
 import { getPortalSession } from "@/lib/portal-auth";
 import { prisma } from "@/lib/prisma";
-export async function POST(e) {
+import { withErrorHandler } from "@/lib/api-handler";
+export const POST = withErrorHandler(async function POST(e) {
   let t;
   const r = await getPortalSession();
   if (!r) {
@@ -32,4 +33,4 @@ export async function POST(e) {
     message: t ?? null,
   });
   return NextResponse.json({ success: true });
-}
+});

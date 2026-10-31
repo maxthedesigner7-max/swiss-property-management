@@ -5,8 +5,9 @@ import { recordMoneyReceived } from "@/lib/payment-recording";
 import { balanceOf } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 import { matchTransactions } from "@/lib/reconciliation";
+import { withErrorHandler } from "@/lib/api-handler";
 const transactionStatuses = ["UNMATCHED", "MATCHED", "RECONCILED", "IGNORED"];
-export async function GET(request) {
+export const GET = withErrorHandler(async function GET(request) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -32,13 +33,13 @@ export async function GET(request) {
   ]);
   const counts = Object.fromEntries(statusCounts.map((group) => [group.status, group._count]));
   return NextResponse.json({ data: transactions, counts: counts }, { headers: { "Cache-Control": "no-store" } });
-}
+});
 /**
  * Matches unmatched bank transactions to unpaid payments. High-confidence matches
  * (amount and reference) are recorded as money received unless ?dryRun=1; the
  * rest come back as suggestions.
  */
-export async function POST(request) {
+export const POST = withErrorHandler(async function POST(request) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -107,5 +108,5 @@ export async function POST(request) {
     },
     { headers: { "Cache-Control": "no-store" } },
   );
-}
+});
 export const dynamic = "force-dynamic";

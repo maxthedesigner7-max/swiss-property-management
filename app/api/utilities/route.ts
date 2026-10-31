@@ -6,6 +6,7 @@ import { logAudit } from "@/lib/audit";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const h = z.object({
   unitId: z.string().min(1),
   type: z.enum(["DEWA", "FEWA", "SEWA", "COOLING", "WATER", "GAS", "INTERNET", "OTHER"]),
@@ -13,7 +14,7 @@ const h = z.object({
   providerName: z.string().optional().nullable(),
   notes: z.string().optional().nullable(),
 });
-export async function GET(e) {
+export const GET = withErrorHandler(async function GET(e) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -29,8 +30,8 @@ export async function GET(e) {
     orderBy: { createdAt: "desc" },
   });
   return NextResponse.json(l);
-}
-export async function POST(e) {
+});
+export const POST = withErrorHandler(async function POST(e) {
   let t;
   const a = await getServerSession(authOptions);
   if (!a) {
@@ -66,4 +67,4 @@ export async function POST(e) {
     console.error("[audit] Failed to log Utility CREATE:", e);
   }
   return NextResponse.json(p, { status: 201 });
-}
+});

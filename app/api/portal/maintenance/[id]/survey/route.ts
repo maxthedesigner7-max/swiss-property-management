@@ -3,12 +3,13 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getPortalSession } from "@/lib/portal-auth";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const d = z.object({
   rating: z.number().int().min(1).max(5),
   wouldRecommend: z.boolean().optional(),
   feedback: z.string().optional(),
 });
-export async function POST(e, { params }) {
+export const POST = withErrorHandler(async function POST(e, { params }) {
   let r;
   const n = await getPortalSession();
   if (!n) {
@@ -49,12 +50,12 @@ export async function POST(e, { params }) {
     data: { maintenanceRequestId: id, tenantId: n.tenantId, ...c.data },
   });
   return NextResponse.json(p, { status: 201 });
-}
-export async function GET(e, { params }) {
+});
+export const GET = withErrorHandler(async function GET(e, { params }) {
   if (!(await getPortalSession())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { id } = await params;
   const n = await prisma.maintenanceSurvey.findUnique({ where: { maintenanceRequestId: id } });
   return NextResponse.json(n ?? null);
-}
+});

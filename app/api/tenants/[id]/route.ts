@@ -7,6 +7,7 @@ import { logAudit } from "@/lib/audit";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const w = z.object({
   firstName: z.string().min(1).optional(),
   lastName: z.string().min(1).optional(),
@@ -21,7 +22,7 @@ const w = z.object({
   notes: z.string().optional().nullable(),
   portalPassword: z.string().min(8).optional(),
 });
-export async function GET(e, { params }) {
+export const GET = withErrorHandler(async function GET(e, { params }) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -48,8 +49,8 @@ export async function GET(e, { params }) {
   }
   const { portalPassword, ...c } = o;
   return NextResponse.json({ ...c, hasPortalAccess: !!portalPassword });
-}
-export async function PATCH(e, { params }) {
+});
+export const PATCH = withErrorHandler(async function PATCH(e, { params }) {
   let a;
   let o;
   const c = await getServerSession(authOptions);
@@ -120,8 +121,8 @@ export async function PATCH(e, { params }) {
     });
   } catch {}
   return NextResponse.json({ ...N, hasPortalAccess: !!o || !!y });
-}
-export async function DELETE(e, { params }) {
+});
+export const DELETE = withErrorHandler(async function DELETE(e, { params }) {
   const a = await getServerSession(authOptions);
   if (!a) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -140,4 +141,4 @@ export async function DELETE(e, { params }) {
     await logAudit("DELETE", "Tenant", id, a.user.id, a.user.name);
   } catch {}
   return NextResponse.json({ success: true });
-}
+});

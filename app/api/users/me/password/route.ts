@@ -5,11 +5,12 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const c = z.object({
   currentPassword: z.string().min(1),
   newPassword: z.string().min(8, "Password must be at least 8 characters"),
 });
-export async function POST(e) {
+export const POST = withErrorHandler(async function POST(e) {
   let t;
   const a = await getServerSession(authOptions);
   if (!a) {
@@ -34,4 +35,4 @@ export async function POST(e) {
   const d = await bcrypt.hash(l.data.newPassword, 12);
   await prisma.user.update({ where: { id: u.id }, data: { password: d } });
   return NextResponse.json({ success: true });
-}
+});

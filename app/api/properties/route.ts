@@ -6,6 +6,7 @@ import { logAudit } from "@/lib/audit";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const h = z.object({
   name: z.string().min(1),
   street: z.string().min(1),
@@ -32,7 +33,7 @@ const h = z.object({
   description: z.string().optional(),
   images: z.array(z.string()).default([]),
 });
-export async function GET(e) {
+export const GET = withErrorHandler(async function GET(e) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -67,8 +68,8 @@ export async function GET(e) {
   });
   const R = c != null ? h.filter((e) => e._count.units >= c) : h;
   return NextResponse.json(R);
-}
-export async function POST(e) {
+});
+export const POST = withErrorHandler(async function POST(e) {
   const t = await getServerSession(authOptions);
   if (!t) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -86,4 +87,4 @@ export async function POST(e) {
     await logAudit("CREATE", "Property", c.id, t.user.id, t.user.name, { name: c.name });
   } catch {}
   return NextResponse.json(c, { status: 201 });
-}
+});

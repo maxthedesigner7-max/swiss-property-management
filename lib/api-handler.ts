@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 
 /**
  * Wraps a route handler so thrown errors become JSON responses: known Prisma
- * errors map to 404/409/400, malformed JSON to 400, anything else to 500.
+ * errors map to 404/409/400 (incl. out-of-range values), malformed JSON to 400, anything else to 500.
  * Every error is reported to Sentry.
  */
 // Route files are typed individually; until then their handler arguments stay loosely typed.
@@ -24,6 +24,9 @@ export function withErrorHandler<Args extends any[]>(handler: (...args: Args) =>
         }
         if (error.code === "P2003") {
           return NextResponse.json({ error: "Related record not found" }, { status: 400 });
+        }
+        if (error.code === "P2020") {
+          return NextResponse.json({ error: "A number or date is out of range" }, { status: 400 });
         }
       }
       if (error instanceof Prisma.PrismaClientValidationError) {

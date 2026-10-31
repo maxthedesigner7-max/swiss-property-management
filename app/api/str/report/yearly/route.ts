@@ -3,7 +3,8 @@ import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-export async function GET(e) {
+import { withErrorHandler } from "@/lib/api-handler";
+export const GET = withErrorHandler(async function GET(e) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -90,4 +91,4 @@ export async function GET(e) {
     { gross: 0, fees: 0, net: 0, received: 0, pending: 0, count: 0 },
   );
   return NextResponse.json({ year: n, accounts: c, monthlyTotals: p, grandTotal: h });
-}
+});

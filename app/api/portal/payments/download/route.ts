@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import { getPortalSession } from "@/lib/portal-auth";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 function formatDate(date) {
   const day = String(date.getDate()).padStart(2, "0");
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const year = date.getFullYear();
   return `${day}/${month}/${year}`;
 }
-export async function GET() {
+export const GET = withErrorHandler(async function GET() {
   const session = await getPortalSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -52,4 +53,4 @@ Status: PAID`;
       "Content-Disposition": `attachment; filename="receipts-${year}.txt"`,
     },
   });
-}
+});

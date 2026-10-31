@@ -3,11 +3,12 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getPortalSession } from "@/lib/portal-auth";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const u = z.object({
   phone: z.string().optional().nullable(),
   emergencyContact: z.string().optional().nullable(),
 });
-export async function PATCH(e) {
+export const PATCH = withErrorHandler(async function PATCH(e) {
   let t;
   const r = await getPortalSession();
   if (!r) {
@@ -28,4 +29,4 @@ export async function PATCH(e) {
     select: { id: true, phone: true, emergencyContact: true },
   });
   return NextResponse.json(o);
-}
+});

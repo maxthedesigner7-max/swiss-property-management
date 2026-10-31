@@ -7,7 +7,8 @@ import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { HostingContractDocument } from "@/lib/pdf/HostingContractDocument";
 import { prisma } from "@/lib/prisma";
-export async function GET(e, { params }) {
+import { withErrorHandler } from "@/lib/api-handler";
+export const GET = withErrorHandler(async function GET(e, { params }) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -52,5 +53,5 @@ export async function GET(e, { params }) {
       "Content-Disposition": `attachment; filename="hosting-contract-${m.contractRef}.pdf"`,
     },
   });
-}
+});
 export const runtime = "nodejs";

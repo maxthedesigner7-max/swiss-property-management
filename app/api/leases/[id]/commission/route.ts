@@ -5,11 +5,12 @@ import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const c = z.object({
   commissionAmount: z.number().positive(),
   notes: z.string().max(2e3).optional().nullable(),
 });
-export async function POST(e, { params }) {
+export const POST = withErrorHandler(async function POST(e, { params }) {
   let a;
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -74,4 +75,4 @@ export async function POST(e, { params }) {
     }),
   ]);
   return NextResponse.json({ lease: v, journalEntry: w }, { status: 201 });
-}
+});

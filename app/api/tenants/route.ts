@@ -6,6 +6,7 @@ import { logAudit } from "@/lib/audit";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const h = z.object({
   firstName: z.string().min(1),
   lastName: z.string().min(1),
@@ -19,7 +20,7 @@ const h = z.object({
   emergencyContact: z.string().optional().nullable(),
   notes: z.string().optional().nullable(),
 });
-export async function GET(e) {
+export const GET = withErrorHandler(async function GET(e) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -98,8 +99,8 @@ export async function GET(e) {
     g = { totalTenants: r, activeLeases: i, expiringSoon: o };
   }
   return NextResponse.json({ data: h, total: m, page: l, pageSize: 50, comparison: g });
-}
-export async function POST(e) {
+});
+export const POST = withErrorHandler(async function POST(e) {
   let t;
   const a = await getServerSession(authOptions);
   if (!a) {
@@ -131,4 +132,4 @@ export async function POST(e) {
     console.error("[audit] Failed to log Tenant CREATE:", e);
   }
   return NextResponse.json(m, { status: 201 });
-}
+});

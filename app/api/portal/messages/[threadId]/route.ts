@@ -3,8 +3,9 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getPortalSession } from "@/lib/portal-auth";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const d = z.object({ body: z.string().min(1).max(5e3) });
-export async function POST(e, { params }) {
+export const POST = withErrorHandler(async function POST(e, { params }) {
   let r;
   const i = await getPortalSession();
   if (!i) {
@@ -28,4 +29,4 @@ export async function POST(e, { params }) {
   });
   await prisma.messageThread.update({ where: { id: threadId }, data: { updatedAt: new Date() } });
   return NextResponse.json(p, { status: 201 });
-}
+});

@@ -6,6 +6,7 @@ import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { receivedOf } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const d = z.object({
   entity: z.enum(["payments", "leases", "expenses", "maintenance", "tenants", "properties"]),
   filters: z
@@ -19,7 +20,7 @@ const d = z.object({
   groupBy: z.enum(["month", "property", "category", "status", "none"]).optional().default("none"),
   limit: z.number().int().min(1).max(500).optional().default(100),
 });
-export async function POST(e) {
+export const POST = withErrorHandler(async function POST(e) {
   let t;
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -333,4 +334,4 @@ export async function POST(e) {
     }
   }
   return NextResponse.json({ columns: f, rows: g, total: g.length });
-}
+});

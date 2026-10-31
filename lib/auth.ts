@@ -11,6 +11,18 @@ const MAX_FAILED_LOGINS = 5;
 const LOGIN_WINDOW_MS = 15 * 60_000;
 const failedLogins = new Map<string, { count: number; resetAt: number }>();
 
+/**
+ * The staff user with this email, ignoring letter case (people type "Name@Company.com").
+ * An exact match wins, so two accounts that differ only in case still resolve predictably.
+ */
+export async function findUserByEmail(email: string) {
+  const trimmed = email.trim();
+  return (
+    (await prisma.user.findUnique({ where: { email: trimmed } })) ??
+    (await prisma.user.findFirst({ where: { email: { equals: trimmed, mode: "insensitive" } }, orderBy: { createdAt: "asc" } }))
+  );
+}
+
 function isLoginBlocked(key: string) {
   const entry = failedLogins.get(key);
   return !!entry && Date.now() <= entry.resetAt && entry.count >= MAX_FAILED_LOGINS;
@@ -58,7 +70,7 @@ export const authOptions: NextAuthOptions = {
           recordFailedLogin(ipKey);
           return null;
         };
-        const user = await prisma.user.findUnique({ where: { email: credentials.email } });
+        const user = await findUserByEmail(credentials.email);
         if (!user || !(await bcrypt.compare(credentials.password, user.password))) {
           return fail();
         }
@@ -92,10 +104,25 @@ export const authOptions: NextAuthOptions = {
         token.id = user.id;
         token.name = user.name;
         token.role = user.role;
+        return token;
       }
+      // Re-check the account on every use, so a deleted user is signed out at once and a
+      // role change applies without signing in again (the token itself lives for 30 days).
+      const current = token.id
+        ? await prisma.user.findUnique({ where: { id: token.id }, select: { name: true, role: true } })
+        : null;
+      if (!current) {
+        return { revoked: true };
+      }
+      token.name = current.name;
+      token.role = current.role;
       return token;
     },
     async session({ session, token }) {
+      if (token.revoked) {
+        // next-auth treats an empty session as signed out (getServerSession returns null).
+        return {} as typeof session;
+      }
       if (token) {
         session.user.id = token.id;
         session.user.name = token.name;

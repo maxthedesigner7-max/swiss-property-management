@@ -6,12 +6,13 @@ import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { sendNewMessageEmail } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const m = z.object({
   tenantId: z.string().min(1),
   subject: z.string().min(1),
   body: z.string().min(1),
 });
-export async function GET(e) {
+export const GET = withErrorHandler(async function GET(e) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -38,8 +39,8 @@ export async function GET(e) {
     prisma.messageThread.count({ where: p }),
   ]);
   return NextResponse.json({ data: u, total: c, page: n, pageSize: 50 });
-}
-export async function POST(e) {
+});
+export const POST = withErrorHandler(async function POST(e) {
   let t;
   const a = await getServerSession(authOptions);
   if (!a) {
@@ -85,4 +86,4 @@ export async function POST(e) {
     }).catch(() => {});
   }
   return NextResponse.json(c, { status: 201 });
-}
+});

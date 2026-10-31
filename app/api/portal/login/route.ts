@@ -5,7 +5,8 @@ import { clientKey } from "@/lib/client-key";
 import { signPortalToken } from "@/lib/portal-auth";
 import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
-export async function POST(e) {
+import { withErrorHandler } from "@/lib/api-handler";
+export const POST = withErrorHandler(async function POST(e) {
   let t;
   const r = rateLimit({ key: `portal-login:${clientKey(e)}`, limit: 5, windowMs: 9e5 });
   if (!r.allowed) {
@@ -41,4 +42,4 @@ export async function POST(e) {
     path: "/",
   });
   return f;
-}
+});

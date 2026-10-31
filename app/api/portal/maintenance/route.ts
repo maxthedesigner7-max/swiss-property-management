@@ -3,13 +3,14 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getPortalSession } from "@/lib/portal-auth";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const d = z.object({
   title: z.string().min(1).max(200),
   description: z.string().max(2e3).optional().nullable(),
   category: z.enum(["PLUMBING", "ELECTRICAL", "HVAC", "STRUCTURAL", "APPLIANCE", "OTHER"]),
   priority: z.enum(["LOW", "MEDIUM", "HIGH", "URGENT"]).optional(),
 });
-export async function POST(e) {
+export const POST = withErrorHandler(async function POST(e) {
   let t;
   const r = await getPortalSession();
   if (!r) {
@@ -62,8 +63,8 @@ export async function POST(e) {
     })
     .catch(() => {});
   return NextResponse.json(h, { status: 201 });
-}
-export async function GET() {
+});
+export const GET = withErrorHandler(async function GET() {
   const e = await getPortalSession();
   if (!e) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -81,4 +82,4 @@ export async function GET() {
     take: 50,
   });
   return NextResponse.json(r);
-}
+});

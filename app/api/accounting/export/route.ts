@@ -6,6 +6,7 @@ import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { receivedBetweenWhere, receivedOf } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 function d(e) {
   if (e == null) {
     return "";
@@ -16,7 +17,7 @@ function d(e) {
 function p(...e) {
   return e.map(d).join(",");
 }
-export async function GET(e) {
+export const GET = withErrorHandler(async function GET(e) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -330,4 +331,4 @@ export async function GET(e) {
   return new NextResponse(w, {
     headers: { "Content-Type": "text/csv", "Content-Disposition": `attachment; filename="${$}"` },
   });
-}
+});

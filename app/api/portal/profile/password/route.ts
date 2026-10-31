@@ -4,8 +4,9 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getPortalSession } from "@/lib/portal-auth";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const u = z.object({ currentPassword: z.string().min(1), newPassword: z.string().min(8) });
-export async function PATCH(e) {
+export const PATCH = withErrorHandler(async function PATCH(e) {
   let t;
   const r = await getPortalSession();
   if (!r) {
@@ -31,4 +32,4 @@ export async function PATCH(e) {
   const c = await hash(newPassword, 12);
   await prisma.tenant.update({ where: { id: r.tenantId }, data: { portalPassword: c } });
   return NextResponse.json({ success: true });
-}
+});

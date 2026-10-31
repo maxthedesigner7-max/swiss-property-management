@@ -5,12 +5,13 @@ import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { rankVendors, suggestPriority } from "@/lib/maintenance-triage";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const d = z.object({
   title: z.string().min(1),
   description: z.string().optional().nullable(),
   category: z.enum(["PLUMBING", "ELECTRICAL", "HVAC", "STRUCTURAL", "APPLIANCE", "OTHER"]),
 });
-export async function POST(e) {
+export const POST = withErrorHandler(async function POST(e) {
   let t;
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -60,5 +61,5 @@ export async function POST(e) {
     },
     { headers: { "Cache-Control": "no-store" } },
   );
-}
+});
 export const dynamic = "force-dynamic";

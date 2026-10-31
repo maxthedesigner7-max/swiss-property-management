@@ -8,6 +8,7 @@ import { generateNotifications } from "@/lib/notifications";
 import { finishPaidPayment } from "@/lib/payment-recording";
 import { PaymentAmountError, resolvePaymentChange } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const createSchema = z.object({
   leaseId: z.string(),
   amount: z.number().positive(),
@@ -20,7 +21,7 @@ const createSchema = z.object({
   force: z.boolean().optional(),
 });
 const statusFilterSchema = z.enum(["PENDING", "PAID", "OVERDUE", "PARTIAL"]).optional();
-export async function GET(request) {
+export const GET = withErrorHandler(async function GET(request) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -58,8 +59,8 @@ export async function GET(request) {
     prisma.payment.count({ where: where }),
   ]);
   return NextResponse.json({ data: payments, total: total, page: page, pageSize: pageSize });
-}
-export async function POST(request) {
+});
+export const POST = withErrorHandler(async function POST(request) {
   let body;
   let resolved;
   const session = await getServerSession(authOptions);
@@ -125,4 +126,4 @@ export async function POST(request) {
     return NextResponse.json(withReceipt ?? created, { status: 201 });
   }
   return NextResponse.json(created, { status: 201 });
-}
+});

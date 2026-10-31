@@ -6,7 +6,8 @@ import path from "path";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";
-export async function DELETE(e, { params }) {
+import { withErrorHandler } from "@/lib/api-handler";
+export const DELETE = withErrorHandler(async function DELETE(e, { params }) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -49,4 +50,4 @@ export async function DELETE(e, { params }) {
     }
   } catch {}
   return NextResponse.json({ success: true });
-}
+});

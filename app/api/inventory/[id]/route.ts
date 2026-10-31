@@ -5,6 +5,7 @@ import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 async function d(e) {
   const t = await prisma.inventoryItem.findUnique({
     where: { id: e },
@@ -41,7 +42,7 @@ const R = z.object({
   propertyId: z.string().optional().nullable(),
   unitId: z.string().optional().nullable(),
 });
-export async function GET(e, { params }) {
+export const GET = withErrorHandler(async function GET(e, { params }) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -60,8 +61,8 @@ export async function GET(e, { params }) {
   return u && (await d(id)) !== u
     ? NextResponse.json({ error: "Not found" }, { status: 404 })
     : NextResponse.json(s);
-}
-export async function PATCH(e, { params }) {
+});
+export const PATCH = withErrorHandler(async function PATCH(e, { params }) {
   let n;
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -96,8 +97,8 @@ export async function PATCH(e, { params }) {
     },
   });
   return NextResponse.json(f);
-}
-export async function DELETE(e, { params }) {
+});
+export const DELETE = withErrorHandler(async function DELETE(e, { params }) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -107,4 +108,4 @@ export async function DELETE(e, { params }) {
     ? NextResponse.json({ error: "Not found" }, { status: 404 })
     : (await prisma.inventoryItem.delete({ where: { id: id } }),
       NextResponse.json({ success: true }));
-}
+});

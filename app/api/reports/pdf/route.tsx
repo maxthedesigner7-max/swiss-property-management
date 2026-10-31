@@ -6,6 +6,7 @@ import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { balanceOf, isOverdue, receivedOf, sumMoney } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const h = StyleSheet.create({
   page: { fontFamily: "Helvetica", fontSize: 10, padding: 40, color: "#1a1a1a" },
   header: {
@@ -207,7 +208,7 @@ function CP({ data }) {
     </Document>
   );
 }
-export async function GET(e) {
+export const GET = withErrorHandler(async function GET(e) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -296,4 +297,4 @@ export async function GET(e) {
       "Content-Length": String(D.byteLength),
     },
   });
-}
+});

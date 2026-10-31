@@ -1,6 +1,7 @@
 // Reconstructed from the production build (proxy module 294824).
 import { getToken } from "next-auth/jwt";
 import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
 const ra = new Map();
 let ri = 0;
 function ro(e) {
@@ -109,6 +110,13 @@ export async function proxy(e) {
   if (ru.has(pathname)) {
     return NextResponse.next();
   }
+  // The portals have no page at their bare address; without this, /portal and /owner fell
+  // through to the staff sign-in.
+  if (pathname === "/portal" || pathname === "/owner") {
+    const t = e.nextUrl.clone();
+    t.pathname = `${pathname}/dashboard`;
+    return NextResponse.redirect(t);
+  }
   if (pathname.startsWith("/owner/")) {
     if (!e.cookies.get("owner_token")?.value) {
       const t = e.nextUrl.clone();
@@ -127,11 +135,23 @@ export async function proxy(e) {
     }
     return NextResponse.next();
   }
-  if (!(await getToken({ req: e, secret: process.env.NEXTAUTH_SECRET }))) {
+  const staffToken = await getToken({ req: e, secret: process.env.NEXTAUTH_SECRET });
+  const accountExists =
+    !!staffToken?.id && !!(await prisma.user.findUnique({ where: { id: staffToken.id }, select: { id: true } }));
+  if (!accountExists) {
     const r = e.nextUrl.clone();
     r.pathname = "/login";
     r.searchParams.set("callbackUrl", pathname);
-    return NextResponse.redirect(r);
+    const response = NextResponse.redirect(r);
+    if (staffToken) {
+      // The account was deleted: drop its session cookie (plain, secure and chunked forms).
+      for (const { name } of e.cookies.getAll()) {
+        if (/^(__Secure-)?next-auth\.session-token(\.\d+)?$/.test(name)) {
+          response.cookies.delete(name);
+        }
+      }
+    }
+    return response;
   }
   if (pathname !== "/workspace") {
     const t = e.cookies.get("active-brand")?.value;

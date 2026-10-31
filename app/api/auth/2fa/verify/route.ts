@@ -6,8 +6,9 @@ import { authenticator } from "otplib";
 import { clientKey } from "@/lib/client-key";
 import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
+import { withErrorHandler } from "@/lib/api-handler";
 const d = "pending_2fa";
-export async function POST(e) {
+export const POST = withErrorHandler(async function POST(e) {
   let t;
   let r;
   if (!rateLimit({ key: `2fa-verify:${clientKey(e)}`, limit: 5, windowMs: 9e5 }).allowed) {
@@ -55,4 +56,4 @@ export async function POST(e) {
   const w = NextResponse.json({ ok: true, userId: t });
   w.cookies.delete(d);
   return w;
-}
+});

@@ -8,6 +8,7 @@ import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { NotifyTemplates, sendSms, sendWhatsApp } from "@/lib/notify";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const m = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const C = process.env.RESEND_FROM_EMAIL ?? "Swiss Properties <noreply@swissproperties.net>";
 const g = z.object({
@@ -22,7 +23,7 @@ function h(e) {
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 }
-export async function POST(e) {
+export const POST = withErrorHandler(async function POST(e) {
   const t = await getServerSession(authOptions);
   if (!t) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -176,4 +177,4 @@ export async function POST(e) {
     console.error("[audit] Failed to log SEND_REMINDER:", e);
   }
   return NextResponse.json({ sent: v, failed: R, errors: E });
-}
+});

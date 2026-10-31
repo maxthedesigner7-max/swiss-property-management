@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const p = z.object({
   guestName: z.string().min(1).optional(),
   guestEmail: z.string().email().optional().nullable(),
@@ -22,7 +23,7 @@ const p = z.object({
   parkingCardNumber: z.string().optional().nullable(),
   parkingPlotNumber: z.string().optional().nullable(),
 });
-export async function GET(e, { params }) {
+export const GET = withErrorHandler(async function GET(e, { params }) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -41,8 +42,8 @@ export async function GET(e, { params }) {
         },
       })
     : NextResponse.json({ error: "Not found" }, { status: 404 });
-}
-export async function PATCH(e, { params }) {
+});
+export const PATCH = withErrorHandler(async function PATCH(e, { params }) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -75,12 +76,12 @@ export async function PATCH(e, { params }) {
       netPayout: Number(c.netPayout),
     },
   });
-}
-export async function DELETE(e, { params }) {
+});
+export const DELETE = withErrorHandler(async function DELETE(e, { params }) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   const { id } = await params;
   await prisma.bookingReservation.delete({ where: { id: id } });
   return NextResponse.json({ success: true });
-}
+});

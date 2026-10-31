@@ -5,8 +5,9 @@ import { authenticator } from "otplib";
 import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const c = z.object({ code: z.string().min(6).max(8) });
-export async function POST(e) {
+export const POST = withErrorHandler(async function POST(e) {
   let t;
   const a = await getServerSession(authOptions);
   if (!a) {
@@ -31,4 +32,4 @@ export async function POST(e) {
         NextResponse.json({ ok: true }))
       : NextResponse.json({ error: "Invalid 2FA code" }, { status: 401 })
     : NextResponse.json({ error: "2FA is not enabled" }, { status: 400 });
-}
+});

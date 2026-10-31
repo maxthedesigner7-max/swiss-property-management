@@ -5,6 +5,7 @@ import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const h = z.object({
   status: z.enum(["PENDING", "PAID", "OVERDUE"]).optional(),
   paidDate: z.string().optional().nullable(),
@@ -24,7 +25,7 @@ async function d(e, t) {
   const n = await getActiveBrand();
   return !n || a.utility.unit.property.brand === n;
 }
-export async function PATCH(e, { params }) {
+export const PATCH = withErrorHandler(async function PATCH(e, { params }) {
   let a;
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -57,8 +58,8 @@ export async function PATCH(e, { params }) {
   }
   const R = await prisma.utilityBill.update({ where: { id: billId }, data: p });
   return NextResponse.json(R);
-}
-export async function DELETE(e, { params }) {
+});
+export const DELETE = withErrorHandler(async function DELETE(e, { params }) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -67,4 +68,4 @@ export async function DELETE(e, { params }) {
     ? (await prisma.utilityBill.delete({ where: { id: billId } }),
       NextResponse.json({ success: true }))
     : NextResponse.json({ error: "Not found" }, { status: 404 });
-}
+});

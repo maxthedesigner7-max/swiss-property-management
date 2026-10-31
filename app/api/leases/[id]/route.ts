@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { clearFuturePendingPayments, reconcileLeaseSchedule } from "@/lib/payment-schedule";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const updateLeaseSchema = z.object({
   startDate: z.string().optional(),
   endDate: z.string().optional().nullable(),
@@ -19,7 +20,7 @@ const updateLeaseSchema = z.object({
   agentContact: z.string().max(200).optional().nullable(),
   commissionRate: z.number().min(0).max(100).optional().nullable(),
 });
-export async function GET(request, { params }) {
+export const GET = withErrorHandler(async function GET(request, { params }) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -41,8 +42,8 @@ export async function GET(request, { params }) {
   return activeBrand && lease.unit.property.brand !== activeBrand
     ? NextResponse.json({ error: "Not found" }, { status: 404 })
     : NextResponse.json(lease);
-}
-export async function PATCH(request, { params }) {
+});
+export const PATCH = withErrorHandler(async function PATCH(request, { params }) {
   let body;
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -124,8 +125,8 @@ export async function PATCH(request, { params }) {
     return lease;
   });
   return NextResponse.json(updatedLease);
-}
-export async function DELETE(request, { params }) {
+});
+export const DELETE = withErrorHandler(async function DELETE(request, { params }) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -158,4 +159,4 @@ export async function DELETE(request, { params }) {
           }
         }),
         NextResponse.json({ success: true }));
-}
+});

@@ -227,9 +227,9 @@ function Z() {
   );
 }
 function R() {
-  const e = process.default.env.NEXT_PUBLIC_COMPANY_NAME ?? "Swiss Property Management LLC";
+  const e = process.env.NEXT_PUBLIC_COMPANY_NAME ?? "Swiss Property Management LLC";
   const r =
-    process.default.env.NEXT_PUBLIC_COMPANY_ADDRESS ??
+    process.env.NEXT_PUBLIC_COMPANY_ADDRESS ??
     "Al Ammar bin Yasir St, Al Rashidiya 1, Ajman, United Arab Emirates";
   return (
     <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-100 dark:border-zinc-800 p-6 space-y-5">

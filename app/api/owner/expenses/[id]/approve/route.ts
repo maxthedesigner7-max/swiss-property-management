@@ -3,8 +3,9 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getOwnerSession } from "@/lib/owner-auth";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const d = z.object({ decision: z.enum(["APPROVED", "REJECTED"]), notes: z.string().optional() });
-export async function POST(e, { params }) {
+export const POST = withErrorHandler(async function POST(e, { params }) {
   let r;
   const n = await getOwnerSession();
   if (!n) {
@@ -45,4 +46,4 @@ export async function POST(e, { params }) {
     },
   });
   return NextResponse.json(x);
-}
+});

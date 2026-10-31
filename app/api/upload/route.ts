@@ -5,6 +5,7 @@ import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import path from "path";
 import { authOptions } from "@/lib/auth";
+import { withErrorHandler } from "@/lib/api-handler";
 const p = {
   "application/pdf": "pdf",
   "image/jpeg": "jpg",
@@ -28,7 +29,7 @@ const c = [
     bytes: [80, 75, 3, 4],
   },
 ];
-export async function POST(e) {
+export const POST = withErrorHandler(async function POST(e) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -69,4 +70,4 @@ export async function POST(e) {
     console.error("Upload error:", t);
     return NextResponse.json({ error: e }, { status: 500 });
   }
-}
+});

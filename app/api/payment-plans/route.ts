@@ -6,6 +6,7 @@ import { authOptions } from "@/lib/auth";
 import { getActiveBrand, leaseInActiveBrand } from "@/lib/brand";
 import { buildPlanSchedule } from "@/lib/payment-plan";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const h = z.object({
   leaseId: z.string().min(1),
   totalAmount: z.number().positive(),
@@ -13,7 +14,7 @@ const h = z.object({
   startDate: z.string(),
   notes: z.string().optional().nullable(),
 });
-export async function GET(e) {
+export const GET = withErrorHandler(async function GET(e) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -34,8 +35,8 @@ export async function GET(e) {
     orderBy: { createdAt: "desc" },
   });
   return NextResponse.json({ data: d }, { headers: { "Cache-Control": "no-store" } });
-}
-export async function POST(e) {
+});
+export const POST = withErrorHandler(async function POST(e) {
   let t;
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -70,5 +71,5 @@ export async function POST(e) {
     include: { entries: { orderBy: { dueDate: "asc" } } },
   });
   return NextResponse.json(m, { status: 201 });
-}
+});
 export const dynamic = "force-dynamic";

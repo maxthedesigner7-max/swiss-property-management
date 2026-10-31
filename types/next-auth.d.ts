@@ -16,5 +16,7 @@ declare module "next-auth/jwt" {
   interface JWT {
     id?: string;
     role?: Role;
+    /** Set when the account no longer exists; the session is then treated as signed out. */
+    revoked?: boolean;
   }
 }

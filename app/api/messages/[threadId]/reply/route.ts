@@ -6,8 +6,9 @@ import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { sendNewMessageEmail } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const c = z.object({ body: z.string().min(1) });
-export async function POST(e, { params }) {
+export const POST = withErrorHandler(async function POST(e, { params }) {
   let a;
   const n = await getServerSession(authOptions);
   if (!n) {
@@ -53,4 +54,4 @@ export async function POST(e, { params }) {
     }).catch(() => {});
   }
   return NextResponse.json(h, { status: 201 });
-}
+});

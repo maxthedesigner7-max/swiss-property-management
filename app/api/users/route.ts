@@ -4,15 +4,17 @@ import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { logAudit } from "@/lib/audit";
-import { authOptions } from "@/lib/auth";
+import { authOptions, findUserByEmail } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const h = z.object({
   name: z.string().min(1),
-  email: z.string().email(),
+  // Stored in lower case so sign-in and duplicate checks don't depend on how it was typed.
+  email: z.string().trim().toLowerCase().email(),
   password: z.string().min(6),
   role: z.enum(["ADMIN", "MANAGER"]),
 });
-export async function GET() {
+export const GET = withErrorHandler(async function GET() {
   const e = await getServerSession(authOptions);
   if (!e) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -25,8 +27,8 @@ export async function GET() {
     orderBy: { createdAt: "asc" },
   });
   return NextResponse.json(t);
-}
-export async function POST(e) {
+});
+export const POST = withErrorHandler(async function POST(e) {
   const t = await getServerSession(authOptions);
   if (!t) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -40,7 +42,7 @@ export async function POST(e) {
     return NextResponse.json({ error: o.error.flatten() }, { status: 400 });
   }
   const { name, email, password, role } = o.data;
-  if (await prisma.user.findUnique({ where: { email: email } })) {
+  if (await findUserByEmail(email)) {
     return NextResponse.json({ error: "Email already in use" }, { status: 409 });
   }
   const f = await bcrypt.hash(password, 12);
@@ -57,4 +59,4 @@ export async function POST(e) {
     console.error("[audit] Failed to log User CREATE:", e);
   }
   return NextResponse.json(v, { status: 201 });
-}
+});

@@ -2,12 +2,14 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { findUserByEmail } from "@/lib/auth";
 import { clientKey } from "@/lib/client-key";
 import { sendPasswordResetEmail } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 import { rateLimit } from "@/lib/rate-limit";
+import { withErrorHandler } from "@/lib/api-handler";
 const c = z.object({ email: z.string().email(), portal: z.enum(["ADMIN", "TENANT", "OWNER"]) });
-export async function POST(e) {
+export const POST = withErrorHandler(async function POST(e) {
   let t;
   if (!rateLimit({ key: `forgot-password:${clientKey(e)}`, limit: 5, windowMs: 9e5 }).allowed) {
     return NextResponse.json({ ok: true });
@@ -27,19 +29,19 @@ export async function POST(e) {
   let f = null;
   let y = "User";
   if (portal === "ADMIN") {
-    const e = await prisma.user.findUnique({ where: { email: email } });
+    const e = await findUserByEmail(email);
     if (e) {
       f = e.id;
       y = e.name;
     }
   } else if (portal === "TENANT") {
-    const e = await prisma.tenant.findFirst({ where: { email: email } });
+    const e = await prisma.tenant.findFirst({ where: { email: { equals: email.trim(), mode: "insensitive" } } });
     if (e) {
       f = e.id;
       y = `${e.firstName} ${e.lastName}`;
     }
   } else if (portal === "OWNER") {
-    const e = await prisma.propertyOwner.findUnique({ where: { email: email } });
+    const e = await prisma.propertyOwner.findFirst({ where: { email: { equals: email.trim(), mode: "insensitive" } } });
     if (e) {
       f = e.id;
       y = `${e.firstName} ${e.lastName}`;
@@ -69,4 +71,4 @@ export async function POST(e) {
     }
   }
   return NextResponse.json({ ok: true });
-}
+});

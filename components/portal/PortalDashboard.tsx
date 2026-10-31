@@ -111,13 +111,26 @@ function W() {
 }
 const K = "push_banner_dismissed";
 function CX() {
-  const [e, r] = useState(() => ("Notification" in window ? Notification.permission : "default"));
+  const [e, r] = useState("default");
   const [s, l] = useState(false);
   const [n, i] = useState(false);
-  const [d, o] = useState(() => localStorage.getItem(K) === "1");
-  const c = "serviceWorker" in navigator && "PushManager" in window;
+  const [d, o] = useState(false);
+  const [c, setPushSupported] = useState(false);
+  // Browser-only state is read after mount: the page is first rendered on the server, where
+  // window, navigator and localStorage don't exist (reading them there broke the render).
+  useEffect(() => {
+    if ("Notification" in window) {
+      r(Notification.permission);
+    }
+    setPushSupported("serviceWorker" in navigator && "PushManager" in window);
+    try {
+      o(localStorage.getItem(K) === "1");
+    } catch {}
+  }, []);
   function m() {
-    localStorage.setItem(K, "1");
+    try {
+      localStorage.setItem(K, "1");
+    } catch {}
     o(true);
   }
   async function x() {
@@ -535,7 +548,7 @@ function CEx({ onSwitchTab, hasOverdue, hasPending }) {
   ];
   return (
     <div className="grid grid-cols-2 gap-2">
-      {s.map(({ label, sub, icon, iconColor, iconBg, accent, subColor, tab }) => (
+      {s.map(({ label, sub, icon: Icon, iconColor, iconBg, accent, subColor, tab }) => (
         <button
           key={tab}
           onClick={() => onSwitchTab(tab)}
@@ -544,7 +557,7 @@ function CEx({ onSwitchTab, hasOverdue, hasPending }) {
           <div
             className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${iconBg}`}
           >
-            <s className={`w-4.5 h-4.5 ${iconColor}`} weight="duotone" />
+            <Icon className={`w-4.5 h-4.5 ${iconColor}`} weight="duotone" />
           </div>
           <div className="min-w-0">
             <p className="text-xs font-semibold text-gray-800 dark:text-gray-100 truncate">
@@ -2012,11 +2025,18 @@ function CES() {
   const [y, f] = useState([]);
   const [j, N] = useState("overview");
   const [w, k] = useState(0);
-  const [A, E] = useState(() => localStorage.getItem("portal_dark") === "1");
+  const [A, E] = useState(false);
+  useEffect(() => {
+    try {
+      E(localStorage.getItem("portal_dark") === "1");
+    } catch {}
+  }, []);
   const C = useCallback(() => {
     E((e) => {
       const t = !e;
-      localStorage.setItem("portal_dark", t ? "1" : "0");
+      try {
+        localStorage.setItem("portal_dark", t ? "1" : "0");
+      } catch {}
       return t;
     });
   }, []);

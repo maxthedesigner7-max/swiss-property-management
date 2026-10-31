@@ -804,6 +804,74 @@ section("P. payment rules");
   await sql(`delete from "Tenant" where id = $1`, [payTenant.id]);
 }
 
+// ------------------------------------------------------------------ Q. fixes from the full audit (2026-10-31)
+section("Q. audit fixes");
+{
+  // A fresh session: the main admin session has used up much of its per-minute write allowance.
+  const admin = new Session("admin-q");
+  await admin.login(ADMIN_EMAIL, ADMIN_PASSWORD);
+  admin.cookies.set("active-brand", "SWISS_PROPERTIES");
+  const png = Buffer.from(
+    "89504E470D0A1A0A0000000D49484452000000010000000108060000001F15C4890000000D49444154789C6360000002000154A24F5D0000000049454E44AE426082",
+    "hex",
+  );
+  const upload = async () => {
+    const form = new FormData();
+    form.append("file", new Blob([png], { type: "image/png" }), "audit.png");
+    return (await admin.call("POST", "/api/upload", form)).json?.url;
+  };
+  // Property photos and Emirates ID copies are stored on the record, not as Documents.
+  const photoUrl = await upload();
+  await admin.call("PATCH", `/api/properties/${property.id}`, { images: [photoUrl] });
+  await admin.call("GET", photoUrl, undefined, { raw: true, name: "staff can open a property photo" });
+  const idUrl = await upload();
+  await admin.call("PATCH", `/api/tenants/${tenant.id}`, { emiratesIdCopy: idUrl, portalPassword: "PortalPass789" });
+  await admin.call("GET", idUrl, undefined, { raw: true, name: "staff can open a tenant's Emirates ID copy" });
+  const strayUrl = await upload();
+  await admin.call("GET", strayUrl, undefined, { expect: 404, name: "a file attached to nothing stays hidden" });
+  admin.cookies.set("active-brand", "SWISS_HOMES");
+  await admin.call("GET", photoUrl, undefined, { expect: 404, name: "a photo is hidden in the other workspace" });
+  admin.cookies.set("active-brand", "SWISS_PROPERTIES");
+  const tenantPortal = new Session("tenant-q");
+  await tenantPortal.call("POST", "/api/portal/login", { email: tenant.email, password: "PortalPass789" });
+  await tenantPortal.call("GET", idUrl, undefined, { raw: true, name: "a tenant can open their own Emirates ID copy" });
+  await tenantPortal.call("GET", photoUrl, undefined, { expect: 404, name: "a tenant can't open property photos by link" });
+  await admin.call("PATCH", `/api/properties/${property.id}`, { images: [] });
+  await admin.call("PATCH", `/api/tenants/${tenant.id}`, { emiratesIdCopy: null });
+
+  // Sign-in ignores the email's letter case.
+  const upper = await new Session("upper-case").login(ADMIN_EMAIL.toUpperCase(), ADMIN_PASSWORD);
+  record("staff sign-in ignores email letter case", !!upper.session?.user?.id);
+
+  // A deleted staff account loses access at once (its login token would otherwise last 30 days).
+  const goneEmail = `api-test-gone-${stamp}@example.test`;
+  const gone = (await admin.call("POST", "/api/users", { name: "API-TEST Gone", email: goneEmail.toUpperCase(), password: "GonePass123", role: "MANAGER" })).json;
+  record("new staff emails are stored in lower case", gone?.email === goneEmail, gone?.email);
+  const goneSession = new Session("deleted-user");
+  goneSession.cookies.set("active-brand", "SWISS_PROPERTIES");
+  await goneSession.login(goneEmail, "GonePass123");
+  await goneSession.call("GET", "/api/properties", undefined, { name: "staff user can work before deletion" });
+  await admin.call("DELETE", `/api/users/${gone?.id}`);
+  await goneSession.call("GET", "/api/properties", undefined, { expect: 401, name: "deleted staff user is refused by the API" });
+  const page = await fetch(BASE + "/payments", { headers: { cookie: goneSession.header(), "x-real-ip": goneSession.ip }, redirect: "manual" });
+  record(
+    "deleted staff user is sent to sign-in and signed out",
+    page.status >= 300 && page.status < 400 && (page.headers.get("location") ?? "").includes("/login") &&
+      page.headers.getSetCookie().some((c) => /next-auth\.session-token=;|next-auth\.session-token=.*(max-age=0|expires=thu, 01 jan 1970)/i.test(c)),
+    `${page.status} ${page.headers.get("location")}`,
+  );
+
+  // Bad input is a 400 with a message, not a server error.
+  await admin.call("POST", "/api/payments", { leaseId, amount: 100, dueDate: "not-a-date", force: true }, { expect: 400, name: "a payment with an invalid date is rejected" });
+  await admin.call("POST", "/api/payments", { leaseId, amount: 1e15, dueDate: day(400), force: true }, { expect: 400, name: "a payment with an impossible amount is rejected" });
+
+  // The portals' bare addresses lead to their dashboards, not the staff sign-in.
+  for (const root of ["/portal", "/owner"]) {
+    const r = await fetch(BASE + root, { headers: { "x-real-ip": admin.ip }, redirect: "manual" });
+    record(`${root} leads to ${root}/dashboard`, (r.headers.get("location") ?? "").endsWith(`${root}/dashboard`), `${r.status} ${r.headers.get("location")}`);
+  }
+}
+
 // ------------------------------------------------------------------ cleanup
 section("cleanup");
 // Leases created with an agent book an "Agent commission" expense; remove the test ones so local

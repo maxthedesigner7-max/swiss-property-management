@@ -7,6 +7,7 @@ import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { buildPaymentSchedule, installmentsPerYearSchema } from "@/lib/payment-schedule";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const m = z
   .object({
     tenantId: z.string(),
@@ -26,7 +27,7 @@ const m = z
     message: "installmentsPerYear only applies to a fixed-term lease (endDate required)",
     path: ["installmentsPerYear"],
   });
-export async function GET(e) {
+export const GET = withErrorHandler(async function GET(e) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -69,8 +70,8 @@ export async function GET(e) {
     prisma.lease.count({ where: c }),
   ]);
   return NextResponse.json({ data: p, total: h, page: o, pageSize: 100 });
-}
-export async function POST(e) {
+});
+export const POST = withErrorHandler(async function POST(e) {
   let t;
   const a = await getServerSession(authOptions);
   if (!a) {
@@ -135,4 +136,4 @@ export async function POST(e) {
     console.error("[audit] Failed to log Lease CREATE:", e);
   }
   return NextResponse.json(R, { status: 201 });
-}
+});

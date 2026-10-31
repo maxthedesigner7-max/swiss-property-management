@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const p = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const f = StyleSheet.create({
   page: { fontFamily: "Helvetica", fontSize: 8, padding: 30, color: "#1a1a1a" },
@@ -342,7 +343,7 @@ function CH({ data }) {
     </Document>
   );
 }
-export async function GET(e) {
+export const GET = withErrorHandler(async function GET(e) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -446,4 +447,4 @@ export async function GET(e) {
       "Content-Length": String(m.byteLength),
     },
   });
-}
+});

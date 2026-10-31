@@ -3,12 +3,13 @@ import bcrypt from "bcryptjs";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const d = z.object({
   token: z.string().min(1),
   password: z.string().min(8, "Password must be at least 8 characters"),
   portal: z.enum(["ADMIN", "TENANT", "OWNER"]),
 });
-export async function POST(e) {
+export const POST = withErrorHandler(async function POST(e) {
   let t;
   try {
     t = await e.json();
@@ -44,4 +45,4 @@ export async function POST(e) {
   }
   await prisma.passwordResetToken.update({ where: { id: u.id }, data: { usedAt: new Date() } });
   return NextResponse.json({ ok: true });
-}
+});

@@ -8,6 +8,7 @@ import { emailPaymentReceived, paymentWithTenant } from "@/lib/payment-recording
 import { PaymentAmountError, resolvePaymentChange } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 import { generateReceiptNumber } from "@/lib/receipt-number";
+import { withErrorHandler } from "@/lib/api-handler";
 const updateSchema = z.object({
   amount: z.number().positive().optional(),
   amountPaid: z.number().min(0).optional().nullable(),
@@ -17,7 +18,7 @@ const updateSchema = z.object({
   method: z.enum(["BANK_TRANSFER", "CASH", "CARD", "CHEQUE"]).optional().nullable(),
   notes: z.string().optional().nullable(),
 });
-export async function GET(request, { params }) {
+export const GET = withErrorHandler(async function GET(request, { params }) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -36,8 +37,8 @@ export async function GET(request, { params }) {
   return brand && payment.lease.unit.property.brand !== brand
     ? NextResponse.json({ error: "Not found" }, { status: 404 })
     : NextResponse.json(payment);
-}
-export async function PATCH(request, { params }) {
+});
+export const PATCH = withErrorHandler(async function PATCH(request, { params }) {
   let body;
   const session = await getServerSession(authOptions);
   if (!session) {
@@ -132,8 +133,8 @@ export async function PATCH(request, { params }) {
     });
   }
   return NextResponse.json(updated);
-}
-export async function DELETE(request, { params }) {
+});
+export const DELETE = withErrorHandler(async function DELETE(request, { params }) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -151,4 +152,4 @@ export async function DELETE(request, { params }) {
   }
   await prisma.payment.delete({ where: { id: id } });
   return NextResponse.json({ success: true });
-}
+});

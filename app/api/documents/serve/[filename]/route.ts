@@ -7,6 +7,7 @@ import { getActiveBrand } from "@/lib/brand";
 import { getOwnerSession } from "@/lib/owner-auth";
 import { getPortalSession } from "@/lib/portal-auth";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const MIME_TYPES = {
   pdf: "application/pdf",
   jpg: "image/jpeg",
@@ -18,7 +19,20 @@ const MIME_TYPES = {
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   txt: "text/plain",
 };
-export async function GET(request, { params }) {
+/**
+ * Files uploaded through /api/upload but stored on a record rather than as a Document:
+ * property photos (Property.images) and tenant Emirates ID copies (Tenant.emiratesIdCopy).
+ */
+async function findAttachedFile(safeName: string) {
+  const url = `/api/documents/serve/${safeName}`;
+  const [property, tenant] = await Promise.all([
+    prisma.property.findFirst({ where: { images: { has: url } }, select: { id: true, brand: true } }),
+    prisma.tenant.findFirst({ where: { emiratesIdCopy: url }, select: { id: true, brand: true } }),
+  ]);
+  return { property, tenant };
+}
+
+export const GET = withErrorHandler(async function GET(request, { params }) {
   const staffSession = await getServerSession(authOptions);
   const tenantSession = staffSession ? null : await getPortalSession();
   const ownerSession = staffSession || tenantSession ? null : await getOwnerSession();
@@ -49,15 +63,16 @@ export async function GET(request, { params }) {
           maintenance: { select: { unit: { select: { property: { select: { brand: true } } } } } },
         },
       });
-      if (
-        !document ||
-        (document.property?.brand ??
+      const attached = document ? null : await findAttachedFile(safeName);
+      const fileBrand = document
+        ? (document.property?.brand ??
           document.tenant?.brand ??
           document.lease?.unit.property.brand ??
           document.payment?.lease.unit.property.brand ??
           document.maintenance?.unit.property.brand ??
-          null) !== activeBrand
-      ) {
+          null)
+        : (attached?.property?.brand ?? attached?.tenant?.brand ?? null);
+      if (fileBrand === null || fileBrand !== activeBrand) {
         return NextResponse.json({ error: "File not found" }, { status: 404 });
       }
     }
@@ -82,9 +97,19 @@ export async function GET(request, { params }) {
       },
     });
     if (!document) {
-      return NextResponse.json({ error: "File not found" }, { status: 404 });
-    }
-    if (
+      // A tenant may open their own ID copy; an owner the photos of properties they own.
+      const attached = await findAttachedFile(safeName);
+      const allowed = tenantSession
+        ? attached.tenant?.id === tenantSession.tenantId
+        : !!attached.property &&
+          !!(await prisma.ownerProperty.findFirst({
+            where: { ownerId: ownerSession.ownerId, propertyId: attached.property.id },
+            select: { propertyId: true },
+          }));
+      if (!allowed) {
+        return NextResponse.json({ error: "File not found" }, { status: 404 });
+      }
+    } else if (
       !(tenantSession
         ? ((tenantId = tenantSession.tenantId),
           !!(
@@ -124,4 +149,4 @@ export async function GET(request, { params }) {
   } catch {
     return NextResponse.json({ error: "File not found" }, { status: 404 });
   }
-}
+});

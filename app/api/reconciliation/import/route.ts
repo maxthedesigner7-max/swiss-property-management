@@ -5,6 +5,7 @@ import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { parseBankCsv } from "@/lib/reconciliation";
+import { withErrorHandler } from "@/lib/api-handler";
 const c = z.object({
   bankName: z.string().optional(),
   csv: z.string().optional(),
@@ -19,7 +20,7 @@ const c = z.object({
     )
     .optional(),
 });
-export async function POST(e) {
+export const POST = withErrorHandler(async function POST(e) {
   let t;
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -74,5 +75,5 @@ export async function POST(e) {
     { imported: d.count, skipped: l.length - u.length },
     { status: 201, headers: { "Cache-Control": "no-store" } },
   );
-}
+});
 export const dynamic = "force-dynamic";

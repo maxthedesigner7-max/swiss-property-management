@@ -6,13 +6,14 @@ import { z } from "zod";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand, leaseInActiveBrand } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const d = z.object({
   signerEmail: z.string().email(),
   signerName: z.string().min(1),
   documentUrl: z.string().url().optional(),
   message: z.string().max(500).optional(),
 });
-export async function POST(e, { params }) {
+export const POST = withErrorHandler(async function POST(e, { params }) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -76,8 +77,8 @@ export async function POST(e, { params }) {
     }
   }
   return NextResponse.json(x);
-}
-export async function GET(e, { params }) {
+});
+export const GET = withErrorHandler(async function GET(e, { params }) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -90,4 +91,4 @@ export async function GET(e, { params }) {
     orderBy: { createdAt: "desc" },
   });
   return NextResponse.json(r);
-}
+});

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { logAudit } from "@/lib/audit";
 import { getPortalSession } from "@/lib/portal-auth";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const d = z.object({
   moveOutDate: z
     .string()
@@ -11,7 +12,7 @@ const d = z.object({
     .refine((e) => new Date(e) > new Date(), { message: "moveOutDate must be in the future" }),
   reason: z.string().optional(),
 });
-export async function POST(e) {
+export const POST = withErrorHandler(async function POST(e) {
   let t;
   const r = await getPortalSession();
   if (!r) {
@@ -45,4 +46,4 @@ export async function POST(e) {
     unitNumber: x,
   });
   return NextResponse.json({ success: true });
-}
+});

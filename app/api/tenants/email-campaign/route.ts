@@ -8,6 +8,7 @@ import { logAudit } from "@/lib/audit";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";
+import { withErrorHandler } from "@/lib/api-handler";
 const f = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const g = process.env.RESEND_FROM_EMAIL ?? "Swiss Properties <noreply@swissproperties.net>";
 const v = z.object({
@@ -16,7 +17,7 @@ const v = z.object({
   body: z.string().min(1).max(1e4),
   tenantIds: z.array(z.string()).optional(),
 });
-export async function POST(e) {
+export const POST = withErrorHandler(async function POST(e) {
   let t;
   const a = await getServerSession(authOptions);
   if (!a) {
@@ -135,8 +136,8 @@ export async function POST(e) {
     });
   } catch {}
   return NextResponse.json({ sent: N, failed: y, total: w.length });
-}
-export async function GET(e) {
+});
+export const GET = withErrorHandler(async function GET(e) {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -172,4 +173,4 @@ export async function GET(e) {
     }),
   ]);
   return NextResponse.json({ all: d, overdue: c, expiring30: m, expiring60: h });
-}
+});

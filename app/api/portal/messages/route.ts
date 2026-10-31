@@ -2,7 +2,8 @@
 import { NextResponse } from "next/server";
 import { getPortalSession } from "@/lib/portal-auth";
 import { prisma } from "@/lib/prisma";
-export async function GET(e) {
+import { withErrorHandler } from "@/lib/api-handler";
+export const GET = withErrorHandler(async function GET(e) {
   const t = await getPortalSession();
   if (!t) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -25,4 +26,4 @@ export async function GET(e) {
     await prisma.message.updateMany({ where: { id: { in: i } }, data: { readAt: new Date() } });
   }
   return NextResponse.json(r);
-}
+});
