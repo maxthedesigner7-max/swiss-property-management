@@ -340,6 +340,26 @@ section("D. accounting");
   }
 }
 
+// ------------------------------------------------------------------ D2. dashboard figures
+section("D2. dashboard");
+{
+  // "YYYY-MM" of today in the UAE, where the business's calendar months are counted.
+  const thisMonth = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dubai", year: "numeric", month: "2-digit" }).format(new Date());
+  const before = (await admin.call("GET", "/api/dashboard?fresh=1", undefined, { name: "[admin] dashboard figures (fresh)" })).json?.stats;
+  const months = before?.monthlyRevenue?.map((month) => month.month) ?? [];
+  record("dashboard revenue covers the last 6 months, ending this month", months.length === 6 && months.at(-1) === thisMonth && months.every((month) => /^\d{4}-\d{2}$/.test(month)), months.join(","));
+  const trend = before?.occupancyTrend?.map((month) => month.month) ?? [];
+  record("dashboard occupancy trend covers the same 6 months", trend.join() === months.join(), trend.join(","));
+  record("dashboard counts leases ending within 30 days", typeof before?.leasesEndingSoon === "number", String(before?.leasesEndingSoon));
+  // A bill due at midnight on the 1st in the UAE is stored as 20:00 UTC the day before; it must count in this month.
+  const uaeMidnightFirst = new Date(`${thisMonth}-01T00:00:00+04:00`).toISOString().replace("T", " ").replace("Z", "");
+  await sql(`insert into "Payment" (id, "leaseId", amount, "dueDate", "updatedAt") values ($1, $2, 777, $3::timestamp, now())`, [`apidash${stamp}`, leaseId, uaeMidnightFirst]);
+  const after = (await admin.call("GET", "/api/dashboard?fresh=1", undefined, { name: "[admin] dashboard figures after a new bill" })).json?.stats;
+  const billed = (stats) => stats?.monthlyRevenue?.find((month) => month.month === thisMonth)?.expected ?? NaN;
+  record("a bill due on the 1st (UAE midnight) counts in that month", Math.round(billed(after) - billed(before)) === 777, `${billed(before)} -> ${billed(after)}`);
+  await sql(`delete from "Payment" where id = $1`, [`apidash${stamp}`]);
+}
+
 // ------------------------------------------------------------------ E. inventory, utilities, short-term rentals
 section("E. inventory, utilities, short-term rentals");
 {

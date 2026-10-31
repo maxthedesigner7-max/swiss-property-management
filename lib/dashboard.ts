@@ -1,6 +1,7 @@
 import type { Brand } from "@prisma/client";
 import { endOfMonth, startOfMonth } from "date-fns";
 import { bucketArrears } from "@/lib/arrears";
+import { BUSINESS_TIME_ZONE } from "@/lib/dates";
 import {
   arrearsWhere,
   balanceOf,
@@ -17,7 +18,8 @@ export async function getDashboardStats(brand: Brand) {
   const monthStart = startOfMonth(now);
   const monthEnd = endOfMonth(now);
   const moneyFields = { amount: true, amountPaid: true, status: true, dueDate: true } as const;
-  const [propertyCount, unitsByStatus, activeLeases, receivedThisMonth, overdueCandidates, openMaintenanceCount, maintenanceByCategory, monthlyRevenueRows, occupancyRows, unpaidPayments] = await Promise.all([
+  const timeZone = BUSINESS_TIME_ZONE;
+  const [propertyCount, unitsByStatus, activeLeases, receivedThisMonth, overdueCandidates, openMaintenanceCount, maintenanceByCategory, monthlyRevenueRows, occupancyRows, unpaidPayments, leasesEndingSoon] = await Promise.all([
     prisma.property.count({ where: { brand: brand } }),
     prisma.unit.groupBy({ by: ["status"], _count: true, where: { property: { brand: brand } } }),
     prisma.lease.findMany({
@@ -43,38 +45,55 @@ export async function getDashboardStats(brand: Brand) {
       _count: true,
       where: { status: { not: "CLOSED" }, unit: { property: { brand: brand } } },
     }),
+    // Rent billed and collected per calendar month (by due date): the last 6 months including this
+    // one, every month present even without bills. Months are "YYYY-MM" in the business time zone.
     prisma.$queryRaw<{ month: string; collected: number; expected: number }[]>`
+      WITH months AS (
+        SELECT generate_series(
+          DATE_TRUNC('month', NOW() AT TIME ZONE ${timeZone}) - INTERVAL '5 months',
+          DATE_TRUNC('month', NOW() AT TIME ZONE ${timeZone}),
+          INTERVAL '1 month'
+        ) AS month_start
+      ),
+      bills AS (
+        SELECT p."dueDate" AT TIME ZONE 'UTC' AT TIME ZONE ${timeZone} AS due_local, p.status, p.amount, p."amountPaid"
+        FROM "Payment" p
+        JOIN "Lease" l ON l.id = p."leaseId"
+        JOIN "Unit" u ON u.id = l."unitId"
+        JOIN "Property" pr ON pr.id = u."propertyId"
+        WHERE pr."brand" = ${brand}::"Brand"
+          AND p."dueDate" >= NOW() - INTERVAL '7 months'
+      )
       SELECT
-        TO_CHAR(DATE_TRUNC('month', p."dueDate"), 'Mon YY') as month,
-        COALESCE(SUM(CASE WHEN p.status = 'PAID' THEN p.amount WHEN p.status = 'PARTIAL' THEN p."amountPaid" ELSE 0 END), 0)::float as collected,
-        COALESCE(SUM(p.amount), 0)::float as expected
-      FROM "Payment" p
-      JOIN "Lease" l ON l.id = p."leaseId"
-      JOIN "Unit" u ON u.id = l."unitId"
-      JOIN "Property" pr ON pr.id = u."propertyId"
-      WHERE p."dueDate" >= NOW() - INTERVAL '6 months'
-        AND pr."brand" = ${brand}::"Brand"
-      GROUP BY DATE_TRUNC('month', p."dueDate")
-      ORDER BY DATE_TRUNC('month', p."dueDate") ASC
+        TO_CHAR(m.month_start, 'YYYY-MM') AS month,
+        COALESCE(SUM(CASE WHEN b.status = 'PAID' THEN b.amount WHEN b.status = 'PARTIAL' THEN b."amountPaid" ELSE 0 END), 0)::float AS collected,
+        COALESCE(SUM(b.amount), 0)::float AS expected
+      FROM months m
+      LEFT JOIN bills b ON b.due_local >= m.month_start AND b.due_local < m.month_start + INTERVAL '1 month'
+      GROUP BY m.month_start
+      ORDER BY m.month_start ASC
     `,
+    // Units with a lease covering each of the last 6 calendar months (business time zone). The
+    // workspace filter sits in the join, so a month never drops out of the series.
     prisma.$queryRaw<{ month: string; occupied: number }[]>`
       WITH months AS (
         SELECT generate_series(
-          DATE_TRUNC('month', NOW() - INTERVAL '5 months'),
-          DATE_TRUNC('month', NOW()),
+          DATE_TRUNC('month', NOW() AT TIME ZONE ${timeZone}) - INTERVAL '5 months',
+          DATE_TRUNC('month', NOW() AT TIME ZONE ${timeZone}),
           INTERVAL '1 month'
         ) AS month_start
       )
       SELECT
-        TO_CHAR(m.month_start, 'Mon YY') as month,
-        COUNT(DISTINCT l."unitId")::int as occupied
+        TO_CHAR(m.month_start, 'YYYY-MM') AS month,
+        COUNT(DISTINCT l."unitId")::int AS occupied
       FROM months m
       LEFT JOIN "Lease" l
-        ON l."startDate" <= (m.month_start + INTERVAL '1 month' - INTERVAL '1 day')
-        AND (l."endDate" IS NULL OR l."endDate" >= m.month_start)
-      LEFT JOIN "Unit" u ON u.id = l."unitId"
-      LEFT JOIN "Property" pr ON pr.id = u."propertyId"
-      WHERE l.id IS NULL OR pr."brand" = ${brand}::"Brand"
+        ON (l."startDate" AT TIME ZONE 'UTC' AT TIME ZONE ${timeZone}) < m.month_start + INTERVAL '1 month'
+        AND (l."endDate" IS NULL OR (l."endDate" AT TIME ZONE 'UTC' AT TIME ZONE ${timeZone}) >= m.month_start)
+        AND EXISTS (
+          SELECT 1 FROM "Unit" u JOIN "Property" pr ON pr.id = u."propertyId"
+          WHERE u.id = l."unitId" AND pr."brand" = ${brand}::"Brand"
+        )
       GROUP BY m.month_start
       ORDER BY m.month_start ASC
     `,
@@ -90,6 +109,13 @@ export async function getDashboardStats(brand: Brand) {
             unit: { select: { unitNumber: true, property: { select: { id: true, name: true } } } },
           },
         },
+      },
+    }),
+    prisma.lease.count({
+      where: {
+        status: "ACTIVE",
+        endDate: { gte: now, lte: new Date(now.getTime() + 30 * 864e5) },
+        unit: { property: { brand: brand } },
       },
     }),
   ]);
@@ -124,6 +150,7 @@ export async function getDashboardStats(brand: Brand) {
     collectedThisMonth: sumMoney(receivedThisMonth.map(receivedOf)),
     overdueAmount: sumMoney(overduePayments.map(balanceOf)),
     overduePaymentsCount: overduePayments.length,
+    leasesEndingSoon: leasesEndingSoon,
     openMaintenanceRequests: openMaintenanceCount,
     maintenanceByCategory: maintenanceByCategory,
     occupancyTrend: occupancyRows.map((month) => ({

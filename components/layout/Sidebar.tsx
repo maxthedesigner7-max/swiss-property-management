@@ -84,8 +84,9 @@ function NavLink({ item, active, collapsed }) {
       className={cn(
         "flex items-center gap-2.5 h-8 [@media(max-height:720px)]:h-7 rounded-lg text-sm font-medium transition-all duration-150",
         collapsed ? "justify-center w-9 mx-auto" : "px-2.5",
+        !collapsed && !active && "hover:translate-x-0.5",
         active
-          ? "bg-blue-600 text-white shadow-sm shadow-blue-200 dark:shadow-blue-950/50"
+          ? "bg-linear-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/25 dark:shadow-blue-950/60"
           : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-200",
       )}
     >

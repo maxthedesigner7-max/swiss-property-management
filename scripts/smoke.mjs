@@ -116,6 +116,9 @@ if (/\/properties\/[a-z0-9]{20,}$/.test(propertyUrl)) {
   await page.goto(propertyUrl);
   await settle();
   record("property edit", (await page.content()).includes("Sharjah"));
+  // Remove the test property again so repeated runs don't pile up "Smoke Tower" records.
+  const removed = await page.request.delete(propertyUrl.replace("/properties/", "/api/properties/"));
+  record("property delete (cleanup)", removed.ok(), `status ${removed.status()}`);
 }
 
 await browser.close();

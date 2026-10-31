@@ -27,3 +27,9 @@ export function addMonthsUTC(date: Date, months: number): Date {
 export function localDateInput(date: Date = new Date()): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
+
+/**
+ * The business's calendar. Stored dates are UTC instants; calendar months on the dashboard
+ * are counted in this zone so a bill due on the 1st (UAE) never lands in the previous month.
+ */
+export const BUSINESS_TIME_ZONE = "Asia/Dubai";

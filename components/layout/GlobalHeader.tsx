@@ -154,7 +154,7 @@ function N() {
       >
         <Bell className="w-5 h-5" weight="duotone" />
         {o > 0 && (
-          <span className="absolute top-1 right-1 min-w-[16px] h-4 px-0.5 rounded-full bg-blue-500 text-white text-[10px] font-bold flex items-center justify-center leading-none">
+          <span className="absolute top-1 right-1 min-w-[16px] h-4 px-0.5 rounded-full bg-linear-to-br from-blue-500 to-indigo-600 text-white text-[10px] font-bold flex items-center justify-center leading-none ring-2 ring-zinc-50 dark:ring-zinc-900">
             {o > 99 ? "99+" : o}
           </span>
         )}
@@ -247,8 +247,8 @@ export function GlobalHeader({ activeBrand }) {
         </div>
         <N />
         <div className="flex items-center gap-2">
-          <Avatar className="h-8 w-8">
-            <AvatarFallback className="bg-blue-50 text-blue-700 text-xs font-semibold dark:bg-blue-950/40 dark:text-blue-400">
+          <Avatar className="h-8 w-8 ring-2 ring-blue-500/20 ring-offset-2 ring-offset-zinc-50 dark:ring-offset-zinc-900">
+            <AvatarFallback className="bg-linear-to-br from-blue-500 to-indigo-600 text-white text-xs font-semibold">
               {getInitials(r)}
             </AvatarFallback>
           </Avatar>
@@ -262,6 +262,7 @@ export function GlobalHeader({ activeBrand }) {
           </div>
         </div>
       </div>
+      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-linear-to-r from-transparent via-blue-500/35 to-transparent" />
     </header>
   );
 }

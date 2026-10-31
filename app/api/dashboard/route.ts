@@ -6,21 +6,20 @@ import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { CacheKeys, cache } from "@/lib/cache";
 import { getDashboardStats } from "@/lib/dashboard";
-export const GET = withErrorHandler(async () => {
+export const GET = withErrorHandler(async (request: Request) => {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-  const e = await getActiveBrand();
-  if (!e) {
+  const brand = await getActiveBrand();
+  if (!brand) {
     return NextResponse.json({ error: "No workspace selected" }, { status: 400 });
   }
-  const t = await cache.wrap(
-    CacheKeys.dashboard(e),
-    async () => {
-      const t = await getDashboardStats(e);
-      return { stats: t };
-    },
-    120,
-  );
-  return NextResponse.json(t);
+  const load = async () => ({ stats: await getDashboardStats(brand) });
+  // ?fresh=1 (sent right after the dashboard records a payment or bill) skips the 2-minute cache.
+  if (new URL(request.url).searchParams.get("fresh") === "1") {
+    const body = await load();
+    await cache.set(CacheKeys.dashboard(brand), body, 120);
+    return NextResponse.json(body);
+  }
+  return NextResponse.json(await cache.wrap(CacheKeys.dashboard(brand), load, 120));
 });
