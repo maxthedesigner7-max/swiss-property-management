@@ -91,7 +91,11 @@ export const GET = withErrorHandler(async function GET(request, { params }) {
         },
         maintenance: {
           select: {
-            unit: { select: { propertyId: true, leases: { select: { tenantId: true } } } },
+            // Only the unit's current tenant, matching what the portal lists (former tenants
+            // could otherwise open documents of requests made after they left).
+            unit: {
+              select: { propertyId: true, leases: { where: { status: "ACTIVE" }, select: { tenantId: true } } },
+            },
           },
         },
       },

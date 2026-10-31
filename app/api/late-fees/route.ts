@@ -5,6 +5,7 @@ import { z } from "zod";
 import { withErrorHandler } from "@/lib/api-handler";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
+import { balanceOf } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 const c = z.object({ paymentId: z.string(), percentage: z.number().positive() });
 const p = {
@@ -33,7 +34,12 @@ export const POST = withErrorHandler(async (e) => {
   if (h && d.lease.unit.property.brand !== h) {
     return NextResponse.json({ error: "Payment not found" }, { status: 404 });
   }
-  const R = Number(d.amount) * (percentage / 100);
+  // Charged on what is still owed: a part-paid bill pays the fee on its remaining balance.
+  const owed = balanceOf(d);
+  if (owed <= 0) {
+    return NextResponse.json({ error: "Nothing is owed on this payment" }, { status: 400 });
+  }
+  const R = Math.round(owed * percentage) / 100;
   const v = await prisma.lateFee.create({
     data: { paymentId: paymentId, percentage: percentage, amount: R },
     include: p,

@@ -27,6 +27,13 @@ export const POST = withErrorHandler(async function POST(e, { params }) {
   if (!u.includes(c.propertyId)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
+  // A decision is final; staff editing the expense puts it back to PENDING for a new one.
+  if (c.approvalStatus !== "PENDING") {
+    return NextResponse.json(
+      { error: `This expense was already ${c.approvalStatus.toLowerCase()}` },
+      { status: 409 },
+    );
+  }
   try {
     r = await e.json();
   } catch {

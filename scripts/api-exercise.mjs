@@ -182,6 +182,9 @@ if (p2) {
   const fee = (await admin.call("POST", "/api/late-fees", { paymentId: p2.id, percentage: 5 })).json;
   const feeId = fee?.id ?? fee?.lateFee?.id;
   record("late fee created", !!feeId, JSON.stringify(fee).slice(0, 160));
+  // p2 is part-paid (1000 received): the fee is 5% of what is still owed.
+  const expectedFee = Math.round((Number(p2.amount) - 1000) * 5) / 100;
+  record("late fee is charged on the remaining balance", Number(fee?.amount) === expectedFee, `${fee?.amount} vs ${expectedFee}`);
   if (feeId) {
     await admin.call("PATCH", `/api/late-fees/${feeId}`, { waivedBy: "API test", notes: "waived in test" });
     await admin.call("DELETE", `/api/late-fees/${feeId}`);
@@ -568,6 +571,7 @@ section("J. owner portal");
     await investor.call("POST", `/api/owner/expenses/${expense.id}/approve`, { decision: "APPROVED", notes: "ok" });
     const [after] = await sql(`select "approvalStatus" from "Expense" where id = $1`, [expense.id]);
     record("owner approval stored", after?.approvalStatus === "APPROVED", after?.approvalStatus);
+    await investor.call("POST", `/api/owner/expenses/${expense.id}/approve`, { decision: "REJECTED" }, { expect: 409, name: "owner can't reverse a decision already made" });
     await admin.call("PATCH", `/api/expenses/${expense.id}`, { notes: "receipt attached" });
     const [notesOnly] = await sql(`select "approvalStatus" from "Expense" where id = $1`, [expense.id]);
     record("editing only notes keeps the owner's approval", notesOnly?.approvalStatus === "APPROVED", notesOnly?.approvalStatus);
@@ -837,6 +841,37 @@ section("Q. audit fixes");
   await tenantPortal.call("GET", idUrl, undefined, { raw: true, name: "a tenant can open their own Emirates ID copy" });
   await tenantPortal.call("GET", photoUrl, undefined, { expect: 404, name: "a tenant can't open property photos by link" });
   await admin.call("PATCH", `/api/properties/${property.id}`, { images: [] });
+
+  // Maintenance documents: the unit's current tenant only, not a former one.
+  const jobFile = await upload();
+  const jobDoc = (await admin.call("POST", "/api/documents", { name: "API-TEST job photo", url: jobFile, type: "PHOTO", maintenanceId: request.id })).json;
+  await tenantPortal.call("GET", jobFile, undefined, { raw: true, name: "the current tenant can open a maintenance document" });
+  // Renewals earlier in the run leave the tenant more than one lease on the unit: end them all.
+  const activeLeases = (await sql(`select id from "Lease" where "tenantId" = $1 and "unitId" = $2 and status = 'ACTIVE'`, [tenant.id, unit.id])).map((l) => l.id);
+  await sql(`update "Lease" set status = 'TERMINATED' where id = any($1)`, [activeLeases]);
+  try {
+    await tenantPortal.call("GET", jobFile, undefined, { expect: 403, name: "a former tenant can't open the unit's maintenance documents" });
+  } finally {
+    await sql(`update "Lease" set status = 'ACTIVE' where id = any($1)`, [activeLeases]);
+  }
+  if (jobDoc?.id) await admin.call("DELETE", `/api/documents/${jobDoc.id}`);
+
+  // The daily late-fee job also charges part-paid bills past their due date, on the balance.
+  const lateBill = (await admin.call("POST", "/api/payments", { leaseId, amount: 2000, dueDate: day(-30).endsWith("-01") ? day(-31) : day(-30), notes: "API-TEST late part-paid", force: true })).json;
+  if (lateBill?.id) {
+    await admin.call("PATCH", `/api/payments/${lateBill.id}`, { status: "PARTIAL", amountPaid: 500, paidDate: day(-20), method: "CASH" });
+    const [{ lateFeePercent, lateFeeGraceDays }] = await sql(`select "lateFeePercent", "lateFeeGraceDays" from "Lease" where id = $1`, [leaseId]);
+    await sql(`update "Lease" set "lateFeePercent" = 0.1, "lateFeeGraceDays" = 5 where id = $1`, [leaseId]);
+    try {
+      await new Session("cron-q").call("GET", "/api/cron/late-fees", undefined, { headers: { authorization: `Bearer ${process.env.CRON_SECRET}` } });
+      const fees = await sql(`select amount::float as amount from "LateFee" where "paymentId" = $1`, [lateBill.id]);
+      record("the late-fee job charges a part-paid bill on its balance", fees.length === 1 && fees[0].amount === 150, JSON.stringify(fees));
+    } finally {
+      await sql(`update "Lease" set "lateFeePercent" = $1, "lateFeeGraceDays" = $2 where id = $3`, [lateFeePercent, lateFeeGraceDays, leaseId]);
+      await sql(`delete from "LateFee" where "paymentId" = $1`, [lateBill.id]);
+      await sql(`delete from "Payment" where id = $1`, [lateBill.id]);
+    }
+  }
   await admin.call("PATCH", `/api/tenants/${tenant.id}`, { emiratesIdCopy: null });
 
   // Sign-in ignores the email's letter case.

@@ -22,7 +22,15 @@ export async function generateNotifications() {
     where: { status: { in: ["PENDING", "OVERDUE"] }, dueDate: { lt: now } },
     include: { lease: { include: { tenant: true, unit: { include: { property: true } } } } },
   })) {
-    await prisma.payment.update({ where: { id: payment.id }, data: { status: "OVERDUE" } });
+    // Conditional: the bill may have been paid since it was read (the sweep also runs in the
+    // background when the payments list opens) and must not be flipped back to OVERDUE.
+    const marked = await prisma.payment.updateMany({
+      where: { id: payment.id, status: { in: ["PENDING", "OVERDUE"] } },
+      data: { status: "OVERDUE" },
+    });
+    if (marked.count === 0) {
+      continue;
+    }
     const title = "Payment Overdue";
     if (
       await prisma.notification.findFirst({

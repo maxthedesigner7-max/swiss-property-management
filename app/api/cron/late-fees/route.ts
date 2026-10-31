@@ -2,6 +2,7 @@
 import { subDays } from "date-fns";
 import { NextResponse } from "next/server";
 import { withErrorHandler } from "@/lib/api-handler";
+import { balanceOf } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 import { sendPushToTenant } from "@/lib/push";
 export const GET = withErrorHandler(async (e) => {
@@ -12,7 +13,13 @@ export const GET = withErrorHandler(async (e) => {
   }
   const i = new Date();
   const l = await prisma.payment.findMany({
-    where: { status: "OVERDUE", lateFees: { none: {} }, lease: { lateFeePercent: { not: null } } },
+    // Part-paid bills past their due date count too (the overdue sweep leaves them PARTIAL).
+    where: {
+      status: { in: ["OVERDUE", "PARTIAL"] },
+      dueDate: { lt: i },
+      lateFees: { none: {} },
+      lease: { lateFeePercent: { not: null } },
+    },
     include: {
       lease: { include: { tenant: true, unit: { include: { property: true } } } },
       lateFees: true,
@@ -32,7 +39,12 @@ export const GET = withErrorHandler(async (e) => {
       d++;
       continue;
     }
-    const c = Number(e.amount);
+    // Charged on the remaining balance, not the full bill.
+    const c = balanceOf(e);
+    if (c <= 0) {
+      d++;
+      continue;
+    }
     const p = Math.round(c * lateFeePercent * 100) / 100;
     await prisma.lateFee.create({
       data: { paymentId: e.id, amount: p, percentage: 100 * lateFeePercent },
