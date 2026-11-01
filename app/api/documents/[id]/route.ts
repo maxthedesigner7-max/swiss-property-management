@@ -23,7 +23,6 @@ export const DELETE = withErrorHandler(async function DELETE(e, { params }) {
           lease: { select: { unit: { select: { property: { select: { brand: true } } } } } },
         },
       },
-      maintenance: { select: { unit: { select: { property: { select: { brand: true } } } } } },
     },
   });
   if (!d) {
@@ -36,7 +35,6 @@ export const DELETE = withErrorHandler(async function DELETE(e, { params }) {
       d.tenant?.brand ??
       d.lease?.unit.property.brand ??
       d.payment?.lease.unit.property.brand ??
-      d.maintenance?.unit.property.brand ??
       null) !== p
   ) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });

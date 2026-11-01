@@ -5,8 +5,6 @@ import {
   CalendarDots,
   CaretDown,
   CaretUpDown,
-  ChartBar,
-  Chat,
   ClipboardText,
   CreditCard,
   FileText,
@@ -35,7 +33,6 @@ const NAV_GROUPS: { id: string; label: string; items: NavItem[] }[] = [
     items: [
       { label: "Dashboard", href: "/", icon: SquaresFour },
       { label: "Calendar", href: "/calendar", icon: CalendarDots },
-      { label: "Messages", href: "/messages", icon: Chat },
     ],
   },
   {
@@ -54,7 +51,6 @@ const NAV_GROUPS: { id: string; label: string; items: NavItem[] }[] = [
     items: [
       { label: "Payments", href: "/payments", icon: CreditCard, badge: "overduePayments" },
       { label: "Accounting", href: "/accounting", icon: Calculator },
-      { label: "Reports", href: "/reports", icon: ChartBar },
     ],
   },
   {

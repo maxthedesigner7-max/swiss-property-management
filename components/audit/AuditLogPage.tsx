@@ -21,9 +21,6 @@ const u = [
   "Payment",
   "User",
   "Expense",
-  "Vendor",
-  "MaintenanceRequest",
-  "WorkOrder",
   "TenantApplication",
   "Document",
 ];

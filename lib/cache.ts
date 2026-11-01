@@ -87,7 +87,5 @@ export const CacheKeys = {
   property: (propertyId: string) => `property:${propertyId}`,
   tenants: () => "tenants:list",
   payments: (page: number | string) => `payments:page:${page}`,
-  reportSummary: (propertyId: string, month: string, year: string, brand: string) =>
-    `report:summary:${brand}:${propertyId}:${month}:${year}`,
   cashflow: (scope: string) => `cashflow:${scope}`,
 };

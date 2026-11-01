@@ -146,45 +146,6 @@ export async function sendPasswordResetEmail(email: {
     return false;
   }
 }
-export async function sendNewMessageEmail(email: {
-  tenantEmail: string;
-  tenantName: string;
-  subject: string;
-  body: string;
-  portalUrl: string;
-}) {
-  if (!resend) {
-    return dropEmail("new-message", email.tenantEmail);
-  }
-  try {
-    await resend.emails.send({
-      from: FROM_ADDRESS,
-      to: email.tenantEmail,
-      subject: `New Message: ${email.subject}`,
-      html: `
-        <div style="font-family:sans-serif;max-width:600px;margin:0 auto">
-          <div style="background:#f59e0b;height:4px;border-radius:2px 2px 0 0"></div>
-          <div style="padding:32px;border:1px solid #e7e5e4;border-top:none;border-radius:0 0 8px 8px">
-            <h2 style="color:#92400e;margin-top:0">New Message from Swiss Properties</h2>
-            <p>Dear ${escapeHtml(email.tenantName)},</p>
-            <p>You have a new message regarding: <strong>${escapeHtml(email.subject)}</strong></p>
-            <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:16px;margin:20px 0">
-              <p style="margin:0;white-space:pre-line">${escapeHtml(email.body)}</p>
-            </div>
-            <a href="${escapeHtml(email.portalUrl)}" style="display:inline-block;background:#f59e0b;color:#fff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:600;margin:16px 0">
-              View &amp; Reply in Portal
-            </a>
-            <p style="color:#6b7280;font-size:12px;margin-top:24px">Swiss Properties Management System</p>
-          </div>
-        </div>
-      `,
-    });
-    return true;
-  } catch (error) {
-    console.error("[email] sendNewMessageEmail failed:", error);
-    return false;
-  }
-}
 export async function sendPaymentReceivedEmail(
   email: TenantUnitEmail & { amount: string; receiptNumber?: string | null },
 ) {

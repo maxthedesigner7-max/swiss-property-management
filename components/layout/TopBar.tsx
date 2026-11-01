@@ -13,21 +13,15 @@ const SECTION_LABELS: Record<string, string> = {
   applications: "Applications",
   properties: "Properties",
   units: "Units",
-  maintenance: "Maintenance",
-  "work-orders": "Work Orders",
-  inspections: "Inspections",
-  vendors: "Vendors",
   accounting: "Accounting",
   billing: "Billing",
   cheques: "Cheques",
   "deposit-refunds": "Deposit Refunds",
   "bank-reconciliation": "Bank Reconciliation",
-  reports: "Reports",
   audit: "Audit Log",
   users: "Users",
   account: "Account",
   calendar: "Calendar",
-  messages: "Messages",
   ejari: "Ejari",
   contracts: "Contracts",
   "email-templates": "Email Templates",
@@ -42,11 +36,11 @@ const SECTION_LABELS: Record<string, string> = {
 };
 // Breadcrumb levels that are real pages; others (e.g. /units, /billing) are shown as text.
 const LINKABLE_SECTIONS = new Set([
-  "/calendar", "/messages", "/properties", "/tenants", "/leases", "/contracts", "/payments",
-  "/collections", "/accounting", "/reports", "/audit", "/users", "/account",
+  "/calendar", "/properties", "/tenants", "/leases", "/contracts", "/payments",
+  "/collections", "/accounting", "/audit", "/users", "/account",
 ]);
 const isLinkable = (href: string) =>
-  href === "/" || LINKABLE_SECTIONS.has(href) || /^\/(properties|tenants|leases|payments|messages|units)\/[^/]+$/.test(href);
+  href === "/" || LINKABLE_SECTIONS.has(href) || /^\/(properties|tenants|leases|payments|units)\/[^/]+$/.test(href);
 
 function crumbsFor(pathname: string) {
   const segments = pathname.split("/").filter(Boolean);

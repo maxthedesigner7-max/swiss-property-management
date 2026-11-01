@@ -1,7 +1,7 @@
 // Browser check of the dashboard on a LOCAL instance (default http://localhost:3100): the title bar,
 // the four key-figure cards count up to the server's numbers, the property cards (filters and
 // search), the rent chart draws and switches to a table, "Record payment" opens its dialog, the
-// top bar (export, new lease, account menu with sign-out) and sidebar badges, the page fits a
+// top bar (new lease, account menu with sign-out) and sidebar badges, the page fits a
 // phone, reduced-motion shows the final numbers at once, and nothing logs a page error.
 //   node scripts/ui-dashboard.mjs [base-url]
 import { chromium } from "playwright";
@@ -112,7 +112,6 @@ const shownFigure = async (page, heading) => (await card(page, heading).locator(
   await page.waitForTimeout(300);
 
   // Shell: top bar and sidebar
-  record("top bar: Export button", await page.getByRole("button", { name: "Export" }).isVisible());
   record("top bar: New lease goes to the lease form", (await page.getByRole("link", { name: "New lease" }).getAttribute("href")) === "/leases/new");
   await page.getByRole("button", { name: /Account menu/ }).click();
   record("account menu has Sign out", await page.getByRole("menuitem", { name: "Sign out" }).isVisible());

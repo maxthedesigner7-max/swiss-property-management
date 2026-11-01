@@ -82,6 +82,4 @@ export const NotifyTemplates = {
     `Hi ${payment.tenantName}, your rent payment of AED ${payment.amount} for Unit ${payment.unitNumber} at ${payment.propertyName} is overdue by ${payment.daysOverdue} day${payment.daysOverdue !== 1 ? "s" : ""}. Please contact us immediately to avoid late fees.`,
   leaseExpiring: (lease: TenantUnit & { endDate: string }) =>
     `Hi ${lease.tenantName}, your lease for Unit ${lease.unitNumber} at ${lease.propertyName} expires on ${lease.endDate}. Please contact us to discuss renewal options.`,
-  maintenanceUpdate: (request: { tenantName: string; title: string; status: string }) =>
-    `Hi ${request.tenantName}, your maintenance request "${request.title}" has been updated to status: ${request.status}. We will keep you informed of further progress.`,
 };

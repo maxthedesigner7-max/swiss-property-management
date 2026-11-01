@@ -190,13 +190,11 @@ export function DocumentsSection({
   leaseId,
   propertyId,
   paymentId,
-  maintenanceId,
 }: {
   tenantId?: string;
   leaseId?: string;
   propertyId?: string;
   paymentId?: string;
-  maintenanceId?: string;
 }) {
   const [m, o] = useState([]);
   const [u, CP] = useState(true);
@@ -208,7 +206,7 @@ export function DocumentsSection({
     try {
       let a;
       const t = await fetch(
-        `/api/documents?${((a = new URLSearchParams()), tenantId && a.set("tenantId", tenantId), leaseId && a.set("leaseId", leaseId), propertyId && a.set("propertyId", propertyId), paymentId && a.set("paymentId", paymentId), maintenanceId && a.set("maintenanceId", maintenanceId), a.toString())}`,
+        `/api/documents?${((a = new URLSearchParams()), tenantId && a.set("tenantId", tenantId), leaseId && a.set("leaseId", leaseId), propertyId && a.set("propertyId", propertyId), paymentId && a.set("paymentId", paymentId), a.toString())}`,
       );
       if (t.ok) {
         const e = await t.json();
@@ -235,9 +233,6 @@ export function DocumentsSection({
         if (paymentId) {
           a.set("paymentId", paymentId);
         }
-        if (maintenanceId) {
-          a.set("maintenanceId", maintenanceId);
-        }
         const t = await fetch(`/api/documents?${a.toString()}`);
         if (t.ok) {
           const e = await t.json();
@@ -247,7 +242,7 @@ export function DocumentsSection({
         CP(false);
       }
     })();
-  }, [tenantId, leaseId, propertyId, paymentId, maintenanceId]);
+  }, [tenantId, leaseId, propertyId, paymentId]);
   const w = async (a) => {
     v(true);
     try {
@@ -262,7 +257,6 @@ export function DocumentsSection({
               leaseId: leaseId ?? null,
               propertyId: propertyId ?? null,
               paymentId: paymentId ?? null,
-              maintenanceId: maintenanceId ?? null,
             }),
           })
         ).ok

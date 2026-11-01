@@ -7,7 +7,6 @@ import {
   CaretDown,
   CaretLeft,
   CaretRight,
-  Chat,
   CheckCircle,
   ClipboardText,
   Clock,
@@ -30,7 +29,6 @@ import {
   Translate,
   User,
   Warning,
-  Wrench,
   X,
   XCircle,
 } from "@phosphor-icons/react";
@@ -217,7 +215,7 @@ function CX() {
       <div className="flex-1 min-w-0">
         <p className="font-semibold text-gray-900 text-sm">Stay on top of payments</p>
         <p className="text-xs text-gray-600 mt-0.5">
-          Get notified 3 days before rent is due and when your maintenance request is updated.
+          Get notified 3 days before your rent is due.
         </p>
         <button
           onClick={x}
@@ -238,7 +236,6 @@ const Q = {
     signOut: "Sign Out",
     overview: "Overview",
     payments: "Payments",
-    maintenance: "Maintenance",
     documents: "Documents",
     profile: "Profile",
     currentLease: "Current Lease",
@@ -270,25 +267,8 @@ const Q = {
     noPaymentsYet: "No payments yet.",
     payOnline: "Pay Online",
     receipt: "Receipt",
-    submitNewRequest: "Submit New Request",
-    myRequests: "My Requests",
-    issueTitle: "Issue Title",
-    issueTitlePlaceholder: "e.g. Leaking tap in kitchen",
-    category: "Category",
-    priority: "Priority",
-    description: "Description (optional)",
-    descriptionPlaceholder: "Provide more details…",
     submitRequest: "Submit Request",
     submitting: "Submitting…",
-    requestSubmitted: "Request submitted successfully.",
-    noRequestsYet: "No maintenance requests yet.",
-    statusOpen: "Submitted",
-    statusInProgress: "In Progress",
-    statusResolved: "Resolved",
-    statusClosed: "Closed",
-    reportedOn: "Reported",
-    resolvedOn: "Resolved",
-    latestUpdate: "Latest Update",
     myDocuments: "My Documents",
     noDocuments: "No documents available yet.",
     noDocumentsDesc: "Your lease agreements, Ejari certificates, and receipts will appear here.",
@@ -312,14 +292,13 @@ const Q = {
     installApp: "Install App",
     notificationsEnabled: "Push notifications enabled.",
     turnOff: "Turn off",
-    enableNotifications: "Enable push notifications to stay updated on rent and maintenance.",
+    enableNotifications: "Enable push notifications to stay updated on your rent.",
     enable: "Enable",
   },
   ar: {
     signOut: "تسجيل الخروج",
     overview: "نظرة عامة",
     payments: "المدفوعات",
-    maintenance: "الصيانة",
     documents: "الوثائق",
     profile: "الملف الشخصي",
     currentLease: "عقد الإيجار الحالي",
@@ -351,25 +330,8 @@ const Q = {
     noPaymentsYet: "لا توجد مدفوعات بعد.",
     payOnline: "الدفع الإلكتروني",
     receipt: "إيصال",
-    submitNewRequest: "تقديم طلب جديد",
-    myRequests: "طلباتي",
-    issueTitle: "عنوان المشكلة",
-    issueTitlePlaceholder: "مثال: تسرب صنبور في المطبخ",
-    category: "الفئة",
-    priority: "الأولوية",
-    description: "الوصف (اختياري)",
-    descriptionPlaceholder: "قدّم مزيداً من التفاصيل…",
     submitRequest: "إرسال الطلب",
     submitting: "جارٍ الإرسال…",
-    requestSubmitted: "تم تقديم الطلب بنجاح.",
-    noRequestsYet: "لا توجد طلبات صيانة بعد.",
-    statusOpen: "مُقدَّم",
-    statusInProgress: "قيد التنفيذ",
-    statusResolved: "تم الحل",
-    statusClosed: "مغلق",
-    reportedOn: "تاريخ التقديم",
-    resolvedOn: "تاريخ الحل",
-    latestUpdate: "آخر تحديث",
     myDocuments: "وثائقي",
     noDocuments: "لا توجد وثائق متاحة بعد.",
     noDocumentsDesc: "ستظهر هنا عقود الإيجار وشهادات إيجاري والإيصالات.",
@@ -392,7 +354,7 @@ const Q = {
     installApp: "تثبيت التطبيق",
     notificationsEnabled: "تم تفعيل الإشعارات الفورية.",
     turnOff: "إيقاف",
-    enableNotifications: "فعّل الإشعارات لتبقى على اطلاع بالإيجار والصيانة.",
+    enableNotifications: "فعّل الإشعارات لتبقى على اطلاع بالإيجار.",
     enable: "تفعيل",
   },
 };
@@ -517,17 +479,6 @@ function CEx({ onSwitchTab, hasOverdue, hasPending }) {
       tab: "payments",
     },
     {
-      label: "Report Issue",
-      sub: "Submit maintenance",
-      icon: Wrench,
-      iconColor: "text-blue-500",
-      iconBg: "bg-blue-100 dark:bg-blue-900/40",
-      accent:
-        "border-stone-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:bg-blue-50 dark:hover:bg-blue-950/20 hover:border-blue-200",
-      subColor: "text-gray-400 dark:text-gray-500",
-      tab: "maintenance",
-    },
-    {
       label: "Documents",
       sub: "View your files",
       icon: FolderOpen,
@@ -551,12 +502,12 @@ function CEx({ onSwitchTab, hasOverdue, hasPending }) {
     },
   ];
   return (
-    <div className="grid grid-cols-2 gap-2">
-      {s.map(({ label, sub, icon: Icon, iconColor, iconBg, accent, subColor, tab }) => (
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      {s.map(({ label, sub, icon: Icon, iconColor, iconBg, accent, subColor, tab }, index) => (
         <button
           key={tab}
           onClick={() => onSwitchTab(tab)}
-          className={`flex items-center gap-3 p-3.5 rounded-xl border text-left transition-all shadow-sm hover:shadow-md ${accent}`}
+          className={`flex items-center gap-3 p-3.5 rounded-xl border text-left transition-all shadow-sm hover:shadow-md ${index === 0 ? "col-span-2 sm:col-span-1" : ""} ${accent}`}
         >
           <div
             className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${iconBg}`}
@@ -1104,349 +1055,6 @@ function CEf({ leasePayments }) {
     </Card>
   );
 }
-function CEj({ requestId }) {
-  const [r, s] = useState(0);
-  const [l, n] = useState("");
-  const [i, d] = useState(false);
-  const [o, c] = useState(false);
-  const [m, x] = useState(false);
-  useEffect(() => {
-    fetch(`/api/portal/maintenance/${requestId}/survey`)
-      .then((e) => e.json())
-      .then((e) => {
-        if (e && e.id) {
-          x(true);
-        }
-      })
-      .catch(() => {});
-  }, [requestId]);
-  if (m) {
-    return (
-      <div className="mt-3 flex items-center gap-2 text-xs text-green-600">
-        <CheckCircle className="w-3.5 h-3.5" />
-        {" Feedback submitted — thank you!"}
-      </div>
-    );
-  }
-  if (o) {
-    return (
-      <div className="mt-3 flex items-center gap-2 text-xs text-green-600">
-        <CheckCircle className="w-3.5 h-3.5" />
-        {" Thanks for your feedback!"}
-      </div>
-    );
-  }
-  const u = async () => {
-    if (r) {
-      d(true);
-      try {
-        if (
-          (
-            await fetch(`/api/portal/maintenance/${requestId}/survey`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ rating: r, feedback: l || undefined }),
-            })
-          ).ok
-        ) {
-          c(true);
-        }
-      } finally {
-        d(false);
-      }
-    }
-  };
-  return (
-    <div className="mt-3 p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-800 rounded-lg">
-      <p className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-2">
-        How was the service? Rate your experience:
-      </p>
-      <div className="flex gap-1 mb-2">
-        {[1, 2, 3, 4, 5].map((e) => (
-          <button aria-label={`${e} star${e === 1 ? "" : "s"}`}
-            key={e}
-            onClick={() => s(e)}
-            className={`text-xl transition-colors ${e <= r ? "text-amber-500" : "text-gray-300"}`}
-          >
-            <Star className="w-5 h-5" fill={e <= r ? "currentColor" : "none"} />
-          </button>
-        ))}
-      </div>
-      <Textarea
-        placeholder="Optional: any comments about the service?"
-        value={l}
-        onChange={(e) => n(e.target.value)}
-        rows={2}
-        className="text-xs mb-2"
-      />
-      <button
-        onClick={u}
-        disabled={!r || i}
-        className="text-xs bg-amber-500 hover:bg-amber-600 text-white px-3 py-1.5 rounded-lg disabled:opacity-50 transition-colors"
-      >
-        {i ? "Submitting…" : "Submit Feedback"}
-      </button>
-    </div>
-  );
-}
-function CEN({ request }) {
-  const { t } = ea();
-  const r = [
-    { key: "OPEN", label: t("statusOpen"), icon: Clock },
-    { key: "IN_PROGRESS", label: t("statusInProgress"), icon: Wrench },
-    { key: "RESOLVED", label: t("statusResolved"), icon: CheckCircle },
-  ];
-  const s = ["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"];
-  const l = s.indexOf(request.status);
-  const n = request.status === "CLOSED";
-  return (
-    <div className="mt-3 mb-1">
-      <div className="flex items-center gap-0">
-        {r.map((e, a) => {
-          const i = s.indexOf(e.key);
-          const d = n || l > i;
-          const o = l === i && !n;
-          const CC = e.icon;
-          return (
-            <div key={e.key} className="flex items-center flex-1 last:flex-none">
-              <div className="flex flex-col items-center gap-1">
-                <div
-                  className={`w-7 h-7 rounded-full flex items-center justify-center border-2 transition-colors ${d ? "bg-green-500 border-green-500 text-white" : o ? "bg-amber-500 border-amber-500 text-white" : "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-600 text-gray-300"}`}
-                >
-                  <CC className="w-3.5 h-3.5" />
-                </div>
-                <span
-                  className={`text-[10px] font-medium leading-tight text-center max-w-[56px] ${d || o ? "text-gray-700 dark:text-gray-300" : "text-gray-400 dark:text-gray-500"}`}
-                >
-                  {e.label}
-                </span>
-              </div>
-              {a < r.length - 1 && (
-                <div
-                  className={`flex-1 h-0.5 mb-4 mx-1 ${d ? "bg-green-400" : "bg-gray-200 dark:bg-gray-700"}`}
-                />
-              )}
-            </div>
-          );
-        })}
-        {n && (
-          <div className="flex flex-col items-center gap-1 ms-1">
-            <div className="w-7 h-7 rounded-full flex items-center justify-center border-2 bg-gray-400 border-gray-400 text-white">
-              <XCircle className="w-3.5 h-3.5" />
-            </div>
-            <span className="text-[10px] font-medium text-gray-400">{t("statusClosed")}</span>
-          </div>
-        )}
-      </div>
-      <div className="flex flex-col gap-0.5 mt-2 text-xs text-gray-400">
-        <span>
-          {t("reportedOn")}
-          {": "}
-          {es(request.reportedDate)}
-        </span>
-        {request.resolvedDate && (
-          <span>
-            {t("resolvedOn")}
-            {": "}
-            {es(request.resolvedDate)}
-          </span>
-        )}
-      </div>
-      {request.notes && (
-        <div className="mt-2 p-2.5 bg-amber-50 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-800 rounded-md text-xs text-amber-800 dark:text-amber-300">
-          <p className="font-medium mb-0.5">{t("latestUpdate")}</p>
-          <p>{request.notes}</p>
-        </div>
-      )}
-      {(request.status === "RESOLVED" || request.status === "CLOSED") && (
-        <CEj requestId={request.id} />
-      )}
-    </div>
-  );
-}
-function CEv({ requests, onAdd }) {
-  const { t } = ea();
-  const [l, n] = useState("");
-  const [i, c] = useState("PLUMBING");
-  const [m, x] = useState("");
-  const [u, g] = useState("MEDIUM");
-  const [h, CP] = useState(false);
-  const [b, y] = useState(false);
-  const [f, j] = useState(null);
-  const [N, v] = useState(false);
-  const w = requests.filter((e) => !e.assignedTo && e.assignedTo === null);
-  const k = N ? requests : w.length > 0 ? w : requests;
-  const A = async (e) => {
-    e.preventDefault();
-    CP(true);
-    j(null);
-    y(false);
-    try {
-      const e = await fetch("/api/portal/maintenance", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: l, category: i, description: m || undefined, priority: u }),
-      });
-      if (e.ok) {
-        const t = await e.json();
-        onAdd(t);
-        n("");
-        x("");
-        c("PLUMBING");
-        g("MEDIUM");
-        y(true);
-        setTimeout(() => y(false), 4e3);
-      } else {
-        const t = await e.json();
-        j(t.error ?? "Failed to submit request");
-      }
-    } catch {
-      j("An unexpected error occurred");
-    } finally {
-      CP(false);
-    }
-  };
-  return (
-    <div className="space-y-4">
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base flex items-center gap-2">
-            <Wrench className="w-4 h-4 text-amber-600" />
-            {t("submitNewRequest")}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={A} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="portal-dashboard-field">{t("issueTitle")}</Label>
-              <Input id="portal-dashboard-field"
-                placeholder={t("issueTitlePlaceholder")}
-                value={l}
-                onChange={(e) => n(e.target.value)}
-                required={true}
-              />
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="portal-dashboard-field-2">{t("category")}</Label>
-                <select id="portal-dashboard-field-2"
-                  value={i}
-                  onChange={(e) => c(e.target.value)}
-                  className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring dark:bg-gray-800 dark:border-gray-600 dark:text-gray-100"
-                >
-                  {["PLUMBING", "ELECTRICAL", "HVAC", "STRUCTURAL", "APPLIANCE", "OTHER"].map(
-                    (e) => (
-                      <option key={e} value={e}>
-                        {e.charAt(0) + e.slice(1).toLowerCase()}
-                      </option>
-                    ),
-                  )}
-                </select>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="portal-dashboard-field-3">{t("priority")}</Label>
-                <select id="portal-dashboard-field-3"
-                  value={u}
-                  onChange={(e) => g(e.target.value)}
-                  className="w-full h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring dark:bg-gray-800 dark:border-gray-600 dark:text-gray-100"
-                >
-                  {["LOW", "MEDIUM", "HIGH", "URGENT"].map((e) => (
-                    <option key={e} value={e}>
-                      {e.charAt(0) + e.slice(1).toLowerCase()}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="portal-dashboard-field-4">{t("description")}</Label>
-              <Textarea id="portal-dashboard-field-4"
-                placeholder={t("descriptionPlaceholder")}
-                value={m}
-                onChange={(e) => x(e.target.value)}
-                rows={3}
-              />
-            </div>
-            {b && (
-              <div className="p-3 bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-800 rounded-md text-sm text-green-700 dark:text-green-300">
-                {t("requestSubmitted")}
-              </div>
-            )}
-            {f && (
-              <div className="p-3 bg-red-50 border border-red-200 rounded-md text-sm text-red-600">
-                {f}
-              </div>
-            )}
-            <Button
-              type="submit"
-              disabled={h}
-              className="bg-amber-500 hover:bg-amber-600 text-white"
-            >
-              {t(h ? "submitting" : "submitRequest")}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base flex items-center justify-between">
-            <span className="flex items-center gap-2">
-              <ClipboardText className="w-4 h-4 text-amber-600" />
-              {t("myRequests")}
-            </span>
-            {requests.length > w.length && (
-              <button
-                onClick={() => v((e) => !e)}
-                className="text-xs text-amber-600 hover:underline font-normal"
-              >
-                {N ? "Show mine only" : `Show all (${requests.length})`}
-              </button>
-            )}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {k.length === 0 ? (
-            <p className="text-sm text-gray-500 text-center py-4">{t("noRequestsYet")}</p>
-          ) : (
-            <div className="space-y-4 divide-y divide-gray-100 dark:divide-gray-800">
-              {k.map((e) => (
-                <div key={e.id} className="pt-4 first:pt-0">
-                  <div className="flex items-start justify-between gap-3 mb-1">
-                    <div>
-                      <p className="font-medium text-gray-800 dark:text-gray-100 text-sm">
-                        {e.title}
-                      </p>
-                      <p className="text-xs text-gray-400 mt-0.5">
-                        {e.category.charAt(0) + e.category.slice(1).toLowerCase()}
-                        {e.assignedTo && (
-                          <span className="ml-1 text-blue-400">
-                            {"· Assigned to "}
-                            {e.assignedTo}
-                          </span>
-                        )}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-1.5 flex-shrink-0">
-                      <CEc
-                        label={e.priority}
-                        className={ei[e.priority] ?? "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300"}
-                      />
-                      <CEc
-                        label={e.status.replace("_", " ")}
-                        className={en[e.status] ?? "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300"}
-                      />
-                    </div>
-                  </div>
-                  <CEN request={e} />
-                </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
-    </div>
-  );
-}
 function CEw() {
   const { t } = ea();
   const [r, s] = useState([]);
@@ -1887,175 +1495,17 @@ function CEC({ tenant }) {
     </Card>
   );
 }
-function CEH({ onUnreadCleared }) {
-  const [r, s] = useState([]);
-  const [l, n] = useState(true);
-  const [i, d] = useState(null);
-  const [o, c] = useState("");
-  const [m, x] = useState(false);
-  useEffect(() => {
-    fetch("/api/portal/messages")
-      .then((e) => e.json())
-      .then((t) => {
-        if (Array.isArray(t)) {
-          s(t);
-        }
-        onUnreadCleared();
-      })
-      .finally(() => n(false));
-  }, []);
-  const u = r.find((e) => e.id === i);
-  async function g(e) {
-    e.preventDefault();
-    if (o.trim() && i) {
-      x(true);
-      try {
-        const e = await fetch(`/api/portal/messages/${i}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ body: o.trim() }),
-        });
-        if (e.ok) {
-          const t = await e.json();
-          s((e) => e.map((e) => (e.id === i ? { ...e, messages: [...e.messages, t] } : e)));
-          c("");
-        }
-      } finally {
-        x(false);
-      }
-    }
-  }
-  return l ? (
-    <div className="space-y-3 animate-pulse">
-      {[1, 2].map((e) => (
-        <div key={e} className="h-16 bg-gray-100 dark:bg-gray-800 rounded-xl" />
-      ))}
-    </div>
-  ) : r.length === 0 ? (
-    <Card>
-      <CardContent className="py-16 flex flex-col items-center text-center gap-3">
-        <div className="w-14 h-14 rounded-2xl bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
-          <Chat className="w-7 h-7 text-gray-300" />
-        </div>
-        <p className="font-semibold dark:text-white">No messages yet</p>
-        <p className="text-sm text-muted-foreground">
-          Messages from your property manager will appear here.
-        </p>
-      </CardContent>
-    </Card>
-  ) : u ? (
-    <Card>
-      <CardHeader className="flex flex-row items-center gap-3 pb-3">
-        <button aria-label="Back"
-          onClick={() => d(null)}
-          className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
-        >
-          <CaretDown className="w-5 h-5 rotate-90" />
-        </button>
-        <div className="flex-1 min-w-0">
-          <CardTitle className="text-base truncate dark:text-white">{u.subject}</CardTitle>
-          <p className="text-xs text-muted-foreground">
-            {u.messages.length}
-            {" message"}
-            {u.messages.length !== 1 ? "s" : ""}
-          </p>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
-          {u.messages.map((e) => {
-            const a = e.senderType === "ADMIN";
-            return (
-              <div key={e.id} className={`flex ${a ? "justify-start" : "justify-end"}`}>
-                <div
-                  className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm ${a ? "bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 rounded-tl-sm" : "bg-amber-500 text-white rounded-tr-sm"}`}
-                >
-                  <p className="whitespace-pre-wrap">{e.body}</p>
-                  <p className={`text-xs mt-1 ${a ? "text-gray-400" : "text-amber-100"}`}>
-                    {a ? "Swiss Properties" : "You"}
-                    {" · "}
-                    {new Date(e.createdAt).toLocaleDateString()}
-                  </p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-        <form onSubmit={g} className="flex gap-2 pt-2 border-t dark:border-gray-800">
-          <textarea
-            value={o}
-            onChange={(e) => c(e.target.value)}
-            placeholder="Type a reply…"
-            rows={2}
-            className="flex-1 text-sm border dark:border-gray-700 rounded-xl px-3 py-2 resize-none focus:outline-none focus:ring-2 focus:ring-amber-500 dark:bg-gray-800 dark:text-white dark:placeholder-gray-400"
-          />
-          <button aria-label="Send message"
-            type="submit"
-            disabled={m || !o.trim()}
-            className="self-end w-10 h-10 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-40 text-white flex items-center justify-center transition-colors"
-          >
-            <PaperPlaneTilt className="w-4 h-4" />
-          </button>
-        </form>
-      </CardContent>
-    </Card>
-  ) : (
-    <div className="space-y-3">
-      {r.map((e) => {
-        const a = e.messages[e.messages.length - 1];
-        const r = e.messages.some((e) => e.senderType === "ADMIN" && !e.readAt);
-        return (
-          <button key={e.id} onClick={() => d(e.id)} className="w-full text-left">
-            <Card
-              className={`transition-all hover:shadow-md ${r ? "border-amber-400 dark:border-amber-600" : ""}`}
-            >
-              <CardContent className="p-4 flex items-start gap-3">
-                <div
-                  className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5 ${r ? "bg-amber-100 dark:bg-amber-950" : "bg-gray-100 dark:bg-gray-800"}`}
-                >
-                  <Chat className={`w-4 h-4 ${r ? "text-amber-600" : "text-gray-400"}`} />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <p
-                      className={`text-sm truncate ${r ? "font-semibold dark:text-white" : "font-medium text-gray-700 dark:text-gray-300"}`}
-                    >
-                      {e.subject}
-                    </p>
-                    {r && <span className="w-2 h-2 rounded-full bg-amber-500 flex-shrink-0" />}
-                  </div>
-                  {a && (
-                    <p className="text-xs text-muted-foreground truncate mt-0.5">
-                      {a.senderType === "ADMIN" ? "Swiss Properties: " : "You: "}
-                      {a.body}
-                    </p>
-                  )}
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {new Date(e.updatedAt).toLocaleDateString()}
-                  </p>
-                </div>
-                <CaretDown className="w-4 h-4 text-gray-400 -rotate-90 flex-shrink-0 self-center" />
-              </CardContent>
-            </Card>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-const PORTAL_TABS = ["overview", "payments", "maintenance", "documents", "messages", "profile"];
+const PORTAL_TABS = ["overview", "payments", "documents", "profile"];
 
 function CES() {
   const e = useRouter();
   const { t, dir, locale, toggle } = ea();
   const [u, g] = useState(null);
   const [h, b] = useState(true);
-  const [y, f] = useState([]);
   const [j, N] = useState("overview");
-  const [w, k] = useState(0);
   const [paidNotice, setPaidNotice] = useState(false);
   // Links into the portal can name a tab: card payments return with ?tab=payments&paid=1,
-  // notifications link to ?tab=payments / ?tab=maintenance. Read it once on load...
+  // notifications link to ?tab=payments. Read it once on load...
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const tab = params.get("tab");
@@ -2102,18 +1552,6 @@ function CES() {
       } catch {
         b(false);
       }
-      try {
-        const e = await fetch("/api/portal/maintenance");
-        const t = await e.json();
-        f(Array.isArray(t) ? t : []);
-      } catch {}
-      try {
-        const e = await fetch("/api/portal/messages?count=1");
-        if (e.ok) {
-          const t = await e.json();
-          k(t.unread ?? 0);
-        }
-      } catch {}
     })();
   }, [e]);
   const H = async () => {
@@ -2132,16 +1570,13 @@ function CES() {
   }
   const S = u.leases[0] ?? null;
   const M = S?.payments.filter((e) => e.status === "OVERDUE").length ?? 0;
-  const D = y.filter((e) => e.status === "OPEN" || e.status === "IN_PROGRESS").length;
   const V = [
     { id: "overview", label: t("overview"), icon: Buildings },
     { id: "payments", label: t("payments"), icon: CreditCard },
-    { id: "maintenance", label: t("maintenance"), icon: Wrench },
     { id: "documents", label: t("documents"), icon: FolderOpen },
-    { id: "messages", label: "Messages", icon: Chat },
     { id: "profile", label: t("profile"), icon: User },
   ];
-  const L = { overview: 0, payments: M, maintenance: D, documents: 0, messages: w, profile: 0 };
+  const L = { overview: 0, payments: M, documents: 0, profile: 0 };
   return (
     <div className={A ? "dark" : ""}>
       <div
@@ -2240,9 +1675,7 @@ function CES() {
             <>
               {j === "overview" && S && <CEh tenant={u} lease={S} onSwitchTab={N} />}
               {j === "payments" && <CEf leasePayments={S?.payments ?? []} />}
-              {j === "maintenance" && <CEv requests={y} onAdd={(e) => f((t) => [e, ...t])} />}
               {j === "documents" && <CEw />}
-              {j === "messages" && <CEH onUnreadCleared={() => k(0)} />}
               {j === "profile" && <CEC tenant={u} />}
             </>
           ) : (

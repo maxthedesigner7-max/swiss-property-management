@@ -36,13 +36,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 export const metadata: Metadata = {
   title: { default: "Swiss Properties | Property Management", template: "%s | Swiss Properties" },
   description:
-    "Swiss Properties — a comprehensive property management system for tracking leases, tenants, maintenance, and payments.",
+    "Swiss Properties — a comprehensive property management system for tracking leases, tenants and payments.",
   manifest: "/manifest.json",
   robots: { index: false, follow: false },
   openGraph: {
     title: "Swiss Properties | Property Management",
     description:
-      "Comprehensive property management system for tracking leases, tenants, maintenance, and payments.",
+      "Comprehensive property management system for tracking leases, tenants and payments.",
     type: "website",
   },
   appleWebApp: { capable: true, statusBarStyle: "default", title: "Swiss Properties" },

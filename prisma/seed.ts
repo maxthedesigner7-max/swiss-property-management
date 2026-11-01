@@ -291,59 +291,6 @@ async function main() {
 
   console.log("✅ Created payments");
 
-  // Maintenance Requests
-  await Promise.all([
-    prisma.maintenanceRequest.create({
-      data: {
-        unitId: units1[0].id, title: "Broken dishwasher",
-        description: "Dishwasher not draining properly. Water pools at the bottom after cycle.",
-        priority: "MEDIUM", status: "IN_PROGRESS", category: "APPLIANCE",
-        assignedTo: "Gulf Appliance Services LLC",
-      },
-    }),
-    prisma.maintenanceRequest.create({
-      data: {
-        unitId: units1[2].id, title: "Heating not working in bedroom",
-        description: "The radiator in the master bedroom is cold even when heating is on.",
-        priority: "HIGH", status: "OPEN", category: "HVAC",
-      },
-    }),
-    prisma.maintenanceRequest.create({
-      data: {
-        unitId: units2[2].id, title: "Water leak in bathroom",
-        description: "Pipe under bathroom sink is leaking. Needs urgent attention.",
-        priority: "URGENT", status: "IN_PROGRESS", category: "PLUMBING",
-        assignedTo: "Emirates Plumbing Solutions",
-      },
-    }),
-    prisma.maintenanceRequest.create({
-      data: {
-        unitId: units3[0].id, title: "Flickering lights in kitchen",
-        description: "Kitchen ceiling light flickers intermittently.",
-        priority: "LOW", status: "OPEN", category: "ELECTRICAL",
-      },
-    }),
-    prisma.maintenanceRequest.create({
-      data: {
-        unitId: units2[0].id, title: "Front door lock sticky",
-        description: "Commercial unit front door lock is difficult to operate. Key gets stuck.",
-        priority: "MEDIUM", status: "RESOLVED", category: "STRUCTURAL",
-        assignedTo: "Ajman Locksmith Services",
-        resolvedDate: new Date("2025-04-10"),
-      },
-    }),
-    prisma.maintenanceRequest.create({
-      data: {
-        unitId: units1[4].id, title: "Balcony door doesn't close properly",
-        description: "The balcony sliding door doesn't seal when closed, causing draft.",
-        priority: "MEDIUM", status: "CLOSED", category: "STRUCTURAL",
-        resolvedDate: new Date("2025-03-15"),
-        notes: "Replaced weatherstrip. Problem resolved.",
-      },
-    }),
-  ]);
-
-  console.log("✅ Created maintenance requests");
   console.log("\n🎉 Seed complete!");
   console.log("\n📋 Demo credentials:");
   console.log("   Admin: admin@swissproperties.net / [password set via SEED_ADMIN_PASSWORD or CHANGE_ME_IN_PRODUCTION]");

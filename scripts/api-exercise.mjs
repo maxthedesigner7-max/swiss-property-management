@@ -228,17 +228,8 @@ for (const kind of ["yearly", "monthly", "tasdeeq"]) {
   record(`${kind} contract PDF`, isPdf(await admin.call("GET", `/api/contracts/${leaseId}/${kind}`, undefined, { raw: true })));
 }
 
-// ------------------------------------------------------------------ B. maintenance
-section("B. maintenance");
-// The staff maintenance API was removed (2026-11-01; requests come in through the tenant portal).
-// One request is added directly for the portal survey and maintenance-document checks below.
-const [request] = await sql(
-  `insert into "MaintenanceRequest" (id, "unitId", title, category, priority, "updatedAt") values ($1, $2, 'API-TEST sink leak', 'PLUMBING', 'HIGH', now()) returning id`,
-  [`apimaint${stamp}`, unit.id],
-);
-
-// ------------------------------------------------------------------ C. documents, uploads, messages
-section("C. documents, uploads, messages");
+// ------------------------------------------------------------------ C. documents, uploads
+section("C. documents, uploads");
 {
   const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
   const form = new FormData();
@@ -255,10 +246,6 @@ section("C. documents, uploads, messages");
     globalThis.uploadedTenantFile = { url, docId: doc?.id };
   }
 }
-const thread = (await admin.call("POST", "/api/messages", { tenantId: tenant.id, subject: "API-TEST hello", body: "Message from the API test" })).json;
-const threadId = thread?.threadId ?? thread?.id;
-record("message thread created", !!threadId, JSON.stringify(thread).slice(0, 160));
-if (threadId) await admin.call("POST", `/api/messages/${threadId}/reply`, { body: "Follow-up from the API test" });
 
 // ------------------------------------------------------------------ D. accounting (journal, invoice PDF, reports)
 section("D. accounting");
@@ -345,7 +332,6 @@ section("D. accounting");
     `/api/accounting/export?format=csv&year=${year}`,
     `/api/accounting/export?format=pl&year=${year}`,
     `/api/accounting/export?format=quickbooks&year=${year}`,
-    `/api/reports/summary?month=${month}&year=${year}`,
     `/api/reports/arrears`,
     `/api/reports/risk`,
     `/api/search?q=API-TEST`,
@@ -355,10 +341,6 @@ section("D. accounting");
   }
   record("statement PDF", isPdf(await admin.call("GET", `/api/accounting/statement?propertyId=${property.id}&month=${month}&year=${year}`, undefined, { raw: true })));
   record("monthly report PDF", isPdf(await admin.call("GET", `/api/accounting/monthly-report/pdf?year=${year}&month=${month}`, undefined, { raw: true })));
-  record("portfolio report PDF", isPdf(await admin.call("GET", `/api/reports/pdf?month=${month}&year=${year}`, undefined, { raw: true })));
-  for (const [entity, groupBy] of [["payments", "month"], ["payments", "status"], ["payments", "property"], ["maintenance", "status"], ["leases", "status"], ["payments", "none"]]) {
-    await admin.call("POST", "/api/reports/builder", { entity, groupBy, filters: {}, limit: 50 }, { name: `[admin] report builder ${entity}/${groupBy}` });
-  }
 }
 
 // ------------------------------------------------------------------ D2. dashboard figures
@@ -498,7 +480,6 @@ const portal = new Session("tenant");
   const payments = (await portal.call("GET", "/api/portal/payments")).json;
   record("portal lists the tenant's payments", JSON.stringify(payments ?? "").includes(schedule[0]?.id ?? "none"));
   await portal.call("GET", "/api/portal/documents");
-  await portal.call("GET", "/api/portal/messages");
   const download = await portal.call("GET", "/api/portal/payments/download");
   record("receipt download includes payments from before the renewal", download.buffer.toString().includes(schedule[0]?.receiptNumber ?? "REC-"), download.buffer.toString().slice(0, 80));
   if (globalThis.uploadedTenantFile) {
@@ -510,13 +491,6 @@ const portal = new Session("tenant");
   if (schedule[0]) record("portal receipt PDF", isPdf(await portal.call("GET", `/api/portal/receipts/${schedule[0].id}`, undefined, { raw: true })));
   const otherPayment = (await sql(`select p.id from "Payment" p join "Lease" l on l.id = p."leaseId" where l."tenantId" <> $1 limit 1`, [tenant.id]))[0];
   if (otherPayment) await portal.call("GET", `/api/portal/receipts/${otherPayment.id}`, undefined, { expect: [403, 404], name: "portal can't open another tenant's receipt", raw: true });
-  const portalRequest = (await portal.call("POST", "/api/portal/maintenance", { title: "API-TEST AC not cooling", category: "HVAC" })).json;
-  await portal.call("GET", "/api/portal/maintenance");
-  if (request?.id) {
-    await sql(`update "MaintenanceRequest" set status = 'CLOSED', "updatedAt" = now() where id = $1`, [request.id]);
-    await portal.call("POST", `/api/portal/maintenance/${request.id}/survey`, { rating: 5, wouldRecommend: true, feedback: "quick fix" }, { expect: [200, 201, 400, 404, 409] });
-  }
-  if (threadId) await portal.call("POST", `/api/portal/messages/${threadId}`, { body: "Reply from the tenant portal" });
   await portal.call("PATCH", "/api/portal/profile", { phone: "+971509998877", emergencyContact: "Mum +41 79 000 00 00" });
   await portal.call("PATCH", "/api/portal/profile/password", { currentPassword: "PortalPass123", newPassword: "PortalPass456" });
   await portal.call("POST", "/api/portal/lease/renewal", { message: "I would like to renew" });
@@ -527,7 +501,6 @@ const portal = new Session("tenant");
   if (schedule[3]) await portal.call("POST", "/api/portal/checkout", { paymentId: schedule[3].id }, { expect: [200, 400, 501, 502, 503], name: "portal checkout (Stripe not configured) fails gracefully" });
   await portal.call("POST", "/api/portal/logout");
   await portal.call("GET", "/api/portal/me", undefined, { expect: 401, name: "portal logged out" });
-  if (portalRequest?.id) await sql(`delete from "MaintenanceRequest" where id = $1`, [portalRequest.id]);
 }
 
 // ------------------------------------------------------------------ J. owner (investor) portal
@@ -806,20 +779,6 @@ section("Q. audit fixes");
   await tenantPortal.call("GET", idUrl, undefined, { raw: true, name: "a tenant can open their own Emirates ID copy" });
   await tenantPortal.call("GET", photoUrl, undefined, { expect: 404, name: "a tenant can't open property photos by link" });
   await admin.call("PATCH", `/api/properties/${property.id}`, { images: [] });
-
-  // Maintenance documents: the unit's current tenant only, not a former one.
-  const jobFile = await upload();
-  const jobDoc = (await admin.call("POST", "/api/documents", { name: "API-TEST job photo", url: jobFile, type: "PHOTO", maintenanceId: request.id })).json;
-  await tenantPortal.call("GET", jobFile, undefined, { raw: true, name: "the current tenant can open a maintenance document" });
-  // Renewals earlier in the run leave the tenant more than one lease on the unit: end them all.
-  const activeLeases = (await sql(`select id from "Lease" where "tenantId" = $1 and "unitId" = $2 and status = 'ACTIVE'`, [tenant.id, unit.id])).map((l) => l.id);
-  await sql(`update "Lease" set status = 'TERMINATED' where id = any($1)`, [activeLeases]);
-  try {
-    await tenantPortal.call("GET", jobFile, undefined, { expect: 403, name: "a former tenant can't open the unit's maintenance documents" });
-  } finally {
-    await sql(`update "Lease" set status = 'ACTIVE' where id = any($1)`, [activeLeases]);
-  }
-  if (jobDoc?.id) await admin.call("DELETE", `/api/documents/${jobDoc.id}`);
 
   // The daily late-fee job also charges part-paid bills past their due date, on the balance.
   const lateBill = (await admin.call("POST", "/api/payments", { leaseId, amount: 2000, dueDate: day(-30).endsWith("-01") ? day(-31) : day(-30), notes: "API-TEST late part-paid", force: true })).json;

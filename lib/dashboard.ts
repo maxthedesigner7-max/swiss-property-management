@@ -178,7 +178,7 @@ export async function getDashboardStats(brand: Brand) {
   const monthEnd = endOfMonth(now);
   const moneyFields = { amount: true, amountPaid: true, status: true, dueDate: true } as const;
   const timeZone = BUSINESS_TIME_ZONE;
-  const [propertyCount, unitsByStatus, activeLeases, receivedThisMonth, overdueCandidates, openMaintenanceCount, maintenanceByCategory, monthlyRevenueRows, occupancyRows, unpaidPayments, leasesEndingSoon] = await Promise.all([
+  const [propertyCount, unitsByStatus, activeLeases, receivedThisMonth, overdueCandidates, monthlyRevenueRows, occupancyRows, unpaidPayments, leasesEndingSoon] = await Promise.all([
     prisma.property.count({ where: { brand: brand } }),
     prisma.unit.groupBy({ by: ["status"], _count: true, where: { property: { brand: brand } } }),
     prisma.lease.findMany({
@@ -195,14 +195,6 @@ export async function getDashboardStats(brand: Brand) {
     prisma.payment.findMany({
       where: { ...overdueCandidatesWhere(now), lease: { unit: { property: { brand: brand } } } },
       select: moneyFields,
-    }),
-    prisma.maintenanceRequest.count({
-      where: { status: { in: ["OPEN", "IN_PROGRESS"] }, unit: { property: { brand: brand } } },
-    }),
-    prisma.maintenanceRequest.groupBy({
-      by: ["category"],
-      _count: true,
-      where: { status: { not: "CLOSED" }, unit: { property: { brand: brand } } },
     }),
     // Rent billed and collected per calendar month (by due date): the last 6 months including this
     // one, every month present even without bills. Months are "YYYY-MM" in the business time zone.
@@ -316,8 +308,6 @@ export async function getDashboardStats(brand: Brand) {
     overdueAmount: sumMoney(overduePayments.map(balanceOf)),
     overduePaymentsCount: overduePayments.length,
     leasesEndingSoon: leasesEndingSoon,
-    openMaintenanceRequests: openMaintenanceCount,
-    maintenanceByCategory: maintenanceByCategory,
     occupancyTrend: occupancyRows.map((month) => ({
       month: month.month,
       occupancyRate: totalUnits > 0 ? Math.round((Number(month.occupied) / totalUnits) * 100) : 0,

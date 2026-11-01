@@ -29,7 +29,6 @@ const documentSchema = z.object({
   leaseId: z.string().optional().nullable(),
   propertyId: z.string().optional().nullable(),
   paymentId: z.string().optional().nullable(),
-  maintenanceId: z.string().optional().nullable(),
 });
 export const POST = withErrorHandler(async (request) => {
   if (!(await getServerSession(authOptions))) {
@@ -40,10 +39,10 @@ export const POST = withErrorHandler(async (request) => {
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
-  const { name, url, type, size, tenantId, leaseId, propertyId, paymentId, maintenanceId } = parsed.data;
+  const { name, url, type, size, tenantId, leaseId, propertyId, paymentId } = parsed.data;
   const activeBrand = await getActiveBrand();
   if (activeBrand) {
-    const [property, tenant, lease, payment, maintenance] = await Promise.all([
+    const [property, tenant, lease, payment] = await Promise.all([
       propertyId
         ? prisma.property.findUnique({ where: { id: propertyId }, select: { brand: true } })
         : null,
@@ -64,19 +63,12 @@ export const POST = withErrorHandler(async (request) => {
             },
           })
         : null,
-      maintenanceId
-        ? prisma.maintenanceRequest.findUnique({
-            where: { id: maintenanceId },
-            select: { unit: { select: { property: { select: { brand: true } } } } },
-          })
-        : null,
     ]);
     if (
       (propertyId && (!property || property.brand !== activeBrand)) ||
       (tenantId && (!tenant || tenant.brand !== activeBrand)) ||
       (leaseId && (!lease || lease.unit.property.brand !== activeBrand)) ||
-      (paymentId && (!payment || payment.lease.unit.property.brand !== activeBrand)) ||
-      (maintenanceId && (!maintenance || maintenance.unit.property.brand !== activeBrand))
+      (paymentId && (!payment || payment.lease.unit.property.brand !== activeBrand))
     ) {
       return NextResponse.json({ error: "Referenced record not found" }, { status: 404 });
     }
@@ -95,7 +87,6 @@ export const POST = withErrorHandler(async (request) => {
       leaseId: leaseId ?? null,
       propertyId: propertyId ?? null,
       paymentId: paymentId ?? null,
-      maintenanceId: maintenanceId ?? null,
     },
   });
   return NextResponse.json(document, { status: 201 });
@@ -109,7 +100,6 @@ export const GET = withErrorHandler(async (request) => {
   const leaseId = searchParams.get("leaseId");
   const propertyId = searchParams.get("propertyId");
   const paymentId = searchParams.get("paymentId");
-  const maintenanceId = searchParams.get("maintenanceId");
   const activeBrand = await getActiveBrand();
   if (!activeBrand) {
     return NextResponse.json([]);
@@ -120,13 +110,11 @@ export const GET = withErrorHandler(async (request) => {
       ...(leaseId ? { leaseId: leaseId } : {}),
       ...(propertyId ? { propertyId: propertyId } : {}),
       ...(paymentId ? { paymentId: paymentId } : {}),
-      ...(maintenanceId ? { maintenanceId: maintenanceId } : {}),
       OR: [
         { property: { brand: activeBrand } },
         { tenant: { brand: activeBrand } },
         { lease: { unit: { property: { brand: activeBrand } } } },
         { payment: { lease: { unit: { property: { brand: activeBrand } } } } },
-        { maintenance: { unit: { property: { brand: activeBrand } } } },
       ],
     },
     orderBy: { createdAt: "desc" },

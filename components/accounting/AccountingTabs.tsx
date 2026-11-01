@@ -1374,12 +1374,6 @@ function W({ year, propertyId }) {
     },
     { label: "Subscribe: Leases", icon: Calendar, href: "/api/calendar?type=leases", copy: true },
     {
-      label: "Subscribe: Maintenance",
-      icon: Calendar,
-      href: "/api/calendar?type=maintenance",
-      copy: true,
-    },
-    {
       label: "Download Calendar (.ics)",
       icon: Calendar,
       href: "/api/calendar?type=all",

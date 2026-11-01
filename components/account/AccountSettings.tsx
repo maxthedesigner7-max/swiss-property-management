@@ -26,7 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CompanySettingsPanel } from "@/components/account/CompanySettingsPanel";
-const _ = { maintenanceRequest: true, overduePayment: true, leaseExpiring: true, newMessage: true };
+const _ = { overduePayment: true, leaseExpiring: true };
 const P = "admin_notif_prefs";
 const M = [
   { id: "profile", label: "Profile", icon: User, description: "Your name and password" },
@@ -263,11 +263,6 @@ function H() {
       <div className="divide-y divide-zinc-100 dark:divide-zinc-800">
         {[
           {
-            key: "maintenanceRequest",
-            label: "New Maintenance Request",
-            desc: "When a tenant submits a maintenance request via the portal",
-          },
-          {
             key: "overduePayment",
             label: "Overdue Payment",
             desc: "When a payment passes its due date without being marked paid",
@@ -276,11 +271,6 @@ function H() {
             key: "leaseExpiring",
             label: "Lease Expiring Soon",
             desc: "60 days before a lease end date",
-          },
-          {
-            key: "newMessage",
-            label: "New Tenant Message",
-            desc: "When a tenant sends you a message via the portal",
           },
         ].map(({ key, label, desc }) => (
           <div key={key} className="flex items-center justify-between py-3.5 first:pt-0 last:pb-0">

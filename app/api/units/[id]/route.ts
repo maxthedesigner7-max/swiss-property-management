@@ -76,7 +76,6 @@ export const GET = withErrorHandler(async (e, { params }) => {
         include: { tenant: true, payments: { orderBy: { dueDate: "desc" } } },
         orderBy: { startDate: "desc" },
       },
-      maintenance: { orderBy: { createdAt: "desc" } },
     },
   });
   if (!o) {

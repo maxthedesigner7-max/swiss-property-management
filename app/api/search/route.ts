@@ -18,10 +18,9 @@ export const GET = withErrorHandler(async (e) => {
       properties: [],
       leases: [],
       payments: [],
-      maintenance: [],
     });
   }
-  const [u, d, c, p, h] = await Promise.all([
+  const [u, d, c, p] = await Promise.all([
     prisma.tenant.findMany({
       where: {
         brand: o,
@@ -82,22 +81,6 @@ export const GET = withErrorHandler(async (e) => {
       },
       take: 5,
     }),
-    prisma.maintenanceRequest.findMany({
-      where: {
-        unit: { property: { brand: o } },
-        OR: [
-          { title: { contains: a, mode: "insensitive" } },
-          { description: { contains: a, mode: "insensitive" } },
-        ],
-      },
-      select: {
-        id: true,
-        title: true,
-        status: true,
-        unit: { select: { unitNumber: true, property: { select: { name: true } } } },
-      },
-      take: 5,
-    }),
   ]);
-  return NextResponse.json({ tenants: u, properties: d, leases: c, payments: p, maintenance: h });
+  return NextResponse.json({ tenants: u, properties: d, leases: c, payments: p });
 });

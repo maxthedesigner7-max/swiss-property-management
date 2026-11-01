@@ -7,7 +7,6 @@ import {
   FileText,
   MagnifyingGlass,
   Users,
-  Wrench,
 } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useEffect, useRef, useState } from "react";
@@ -104,8 +103,7 @@ function CH({ onClose }) {
     (b.tenants.length > 0 ||
       b.properties.length > 0 ||
       b.leases.length > 0 ||
-      b.payments.length > 0 ||
-      b.maintenance.length > 0);
+      b.payments.length > 0);
   return (
     <div
       className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4"
@@ -194,19 +192,6 @@ function CH({ onClose }) {
                       primary={`${e.lease.tenant.firstName} ${e.lease.tenant.lastName}`}
                       secondary={`Unit ${e.lease.unit.unitNumber} \xb7 ${e.lease.unit.property.name}`}
                       onClick={() => Z(`/payments/${e.id}`)}
-                    />
-                  ))}
-                </CM>
-              )}
-              {b.maintenance.length > 0 && (
-                <CM label="Maintenance">
-                  {b.maintenance.map((e) => (
-                    <CU
-                      key={e.id}
-                      icon={Wrench}
-                      primary={e.title}
-                      secondary={`Unit ${e.unit.unitNumber} \xb7 ${e.unit.property.name}`}
-                      onClick={() => Z(`/maintenance/${e.id}`)}
                     />
                   ))}
                 </CM>

@@ -93,73 +93,6 @@ export const GET = withErrorHandler(async (e) => {
       }
     }
   }
-  if (R === "maintenance" || R === "all") {
-    for (let e of await prisma.workOrder.findMany({
-      where: {
-        status: { in: ["DRAFT", "SENT", "ACCEPTED", "IN_PROGRESS"] },
-        scheduledDate: { not: null },
-        maintenanceRequest: { unit: d },
-      },
-      include: {
-        maintenanceRequest: {
-          include: {
-            unit: { include: { property: { select: { name: true, street: true, city: true } } } },
-          },
-        },
-      },
-    })) {
-      if (!e.scheduledDate || !e.maintenanceRequest) {
-        continue;
-      }
-      const t = e.maintenanceRequest;
-      E.push({
-        uid: h("wo", e.id),
-        summary: `Work Order: ${e.title}`,
-        description: `Status: ${e.status}\\nRequest: ${t.title}\\n${e.description ?? ""}`,
-        dtstart: new Date(e.scheduledDate),
-        dtend: addDays(new Date(e.scheduledDate), 1),
-        location: `${t.unit.property.street}, ${t.unit.property.city}`,
-        categories: "MAINTENANCE",
-      });
-    }
-    for (let e of await prisma.maintenanceRequest.findMany({
-      where: { status: { in: ["OPEN", "IN_PROGRESS"] }, unit: d },
-      include: {
-        unit: { include: { property: { select: { name: true, street: true, city: true } } } },
-      },
-      take: 50,
-    })) {
-      E.push({
-        uid: h("maint", e.id),
-        summary: `Maintenance Open: ${e.title}`,
-        description: `Priority: ${e.priority}\\nCategory: ${e.category}\\nStatus: ${e.status}\\n${e.description ?? ""}`,
-        dtstart: new Date(e.reportedDate),
-        dtend: addDays(new Date(e.reportedDate), 1),
-        location: `${e.unit.property.street}, ${e.unit.property.city}`,
-        categories: "MAINTENANCE",
-      });
-    }
-    for (let e of await prisma.preventiveMaintenanceSchedule.findMany({
-      where: { isActive: true, unit: d },
-      include: {
-        unit: { include: { property: { select: { name: true, street: true, city: true } } } },
-      },
-    })) {
-      if (!e.nextDueDate) {
-        continue;
-      }
-      const t = new Date(e.nextDueDate);
-      E.push({
-        uid: h("prev-maint", e.id),
-        summary: `Preventive Maintenance Due: ${e.title}`,
-        description: `${e.description ?? ""}\\nUnit: ${e.unit.unitNumber}\\nProperty: ${e.unit.property.name}`,
-        dtstart: t,
-        dtend: addDays(t, 1),
-        location: `${e.unit.property.street}, ${e.unit.property.city}`,
-        categories: "PREVENTIVE_MAINTENANCE",
-      });
-    }
-  }
   const m = (function (e, t) {
     const n = [
       "BEGIN:VCALENDAR",
@@ -204,11 +137,7 @@ export const GET = withErrorHandler(async (e) => {
     );
   })(
     E,
-    R === "leases"
-      ? "Swiss PM — Leases"
-      : R === "maintenance"
-        ? "Swiss PM — Maintenance"
-        : "Swiss Property Management",
+    R === "leases" ? "Swiss PM — Leases" : "Swiss Property Management",
   );
   return new NextResponse(m, {
     headers: {

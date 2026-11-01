@@ -87,7 +87,7 @@ export function Footer() {
           </span>
         </div>
         <nav aria-label="Footer" className="flex shrink-0 items-center gap-x-5">
-          <Link href="/reports" className={LINK} title={healthy === false ? "System issue detected" : "All systems operational"}>
+          <span className="inline-flex items-center gap-1.5 whitespace-nowrap" title={healthy === false ? "System issue detected" : "All systems operational"}>
             <span
               aria-hidden="true"
               className={cn(
@@ -97,7 +97,7 @@ export function Footer() {
             />
             <span className="hidden md:inline">{healthy === false ? "System issue detected" : "All systems operational"}</span>
             <span className="md:hidden">{healthy === false ? "Issue" : "Online"}</span>
-          </Link>
+          </span>
           <Link href="/audit" className={cn(LINK, "hidden lg:inline-flex")}>
             <ShieldCheck className="h-3.5 w-3.5" />
             Security & audit

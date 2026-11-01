@@ -336,7 +336,7 @@ Portal link: ${O}
 Login email: ${h.email}
 Password: (the one provided to you separately)
 
-You can view your lease, payments, and submit maintenance requests there.`,
+You can view your lease, payments, receipts and documents there.`,
                     "all",
                   )
                 }

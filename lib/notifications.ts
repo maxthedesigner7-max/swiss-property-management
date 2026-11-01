@@ -6,17 +6,18 @@ function daysBetween(from: Date, to: Date) {
 }
 /**
  * Daily notification sweep: marks past-due payments OVERDUE and creates a dashboard
- * notification for each overdue payment, lease expiring within 30 days and
- * maintenance request open for more than a day (each only once; tenants are also
- * emailed/messaged about overdue rent and expiring leases). Notifications older
- * than 30 days are deleted. Returns how many notifications were created.
+ * notification for each overdue payment and lease expiring within 30 days (each only
+ * once; tenants are also emailed/messaged about them). Notifications older than 30 days
+ * are deleted. Returns how many notifications were created.
  */
 export async function generateNotifications() {
   const now = new Date();
   const in30Days = new Date(now.getTime() + 2592e6);
-  const oneDayAgo = new Date(now.getTime() - 864e5);
   const thirtyDaysAgo = new Date(now.getTime() - 2592e6);
   await prisma.notification.deleteMany({ where: { createdAt: { lt: thirtyDaysAgo } } });
+  // Maintenance requests were removed from the app (2026-11-01): clear their old alerts, whose
+  // links pointed at a page that no longer exists.
+  await prisma.notification.deleteMany({ where: { type: "MAINTENANCE_PENDING" } });
   let createdCount = 0;
   for (let payment of await prisma.payment.findMany({
     where: { status: { in: ["PENDING", "OVERDUE"] }, dueDate: { lt: now } },
@@ -121,30 +122,6 @@ export async function generateNotifications() {
         });
       } catch {}
     }
-  }
-  for (let request of await prisma.maintenanceRequest.findMany({
-    where: { status: { in: ["OPEN", "IN_PROGRESS"] }, reportedDate: { lt: oneDayAgo } },
-    include: { unit: { include: { property: true } } },
-  })) {
-    const title = "Maintenance Overdue";
-    if (
-      await prisma.notification.findFirst({
-        where: { type: "MAINTENANCE_PENDING", title: title, link: `/maintenance/${request.id}` },
-      })
-    ) {
-      continue;
-    }
-    const unit = request.unit;
-    const daysOpen = daysBetween(request.reportedDate, now);
-    await prisma.notification.create({
-      data: {
-        type: "MAINTENANCE_PENDING",
-        title: title,
-        message: `${request.title} at Unit ${unit.unitNumber}, ${unit.property.name} has been open for ${daysOpen} day${daysOpen !== 1 ? "s" : ""}`,
-        link: `/maintenance/${request.id}`,
-      },
-    });
-    createdCount++;
   }
   return createdCount;
 }

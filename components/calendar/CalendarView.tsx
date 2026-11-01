@@ -232,10 +232,6 @@ export function CalendarView() {
           <span className="w-3 h-3 rounded-full bg-orange-400 inline-block" />
           Lease Expiry
         </div>
-        <div className="flex items-center gap-2">
-          <span className="w-3 h-3 rounded-full bg-amber-400 inline-block" />
-          Maintenance
-        </div>
       </div>
     </div>
   );

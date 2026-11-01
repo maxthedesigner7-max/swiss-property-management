@@ -3,17 +3,14 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import {
   Bell,
   CaretDown,
-  Chat,
   CheckCircle,
   Clock,
-  DownloadSimple,
   FileText,
   GearSix,
   MagnifyingGlass,
   Plus,
   SignOut,
   Warning,
-  Wrench,
 } from "@phosphor-icons/react";
 import { formatDistanceToNow } from "date-fns";
 import { signOut, useSession } from "next-auth/react";
@@ -22,7 +19,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { MobileNavButton } from "@/components/layout/MobileNav";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
-import { BUSINESS_TIME_ZONE } from "@/lib/dates";
 import { cn, getInitials } from "@/lib/utils";
 
 interface AppNotification {
@@ -49,8 +45,6 @@ function NotificationIcon({ type }: { type: string }) {
       return wrap("bg-red-100 dark:bg-red-950/40", <Warning className="h-4 w-4 text-red-600 dark:text-red-400" weight="duotone" />);
     case "LEASE_EXPIRING":
       return wrap("bg-orange-100 dark:bg-orange-950/40", <Clock className="h-4 w-4 text-orange-600 dark:text-orange-400" weight="duotone" />);
-    case "MAINTENANCE_PENDING":
-      return wrap("bg-amber-100 dark:bg-amber-950/40", <Wrench className="h-4 w-4 text-amber-600 dark:text-amber-400" weight="duotone" />);
     case "PAYMENT_RECEIVED":
       return wrap("bg-emerald-100 dark:bg-emerald-950/40", <CheckCircle className="h-4 w-4 text-emerald-600 dark:text-emerald-400" weight="duotone" />);
     case "LEASE_CREATED":
@@ -220,41 +214,6 @@ function SearchButton() {
   );
 }
 
-/** Downloads this month's portfolio report (PDF) for the active workspace. */
-function ExportButton() {
-  const [busy, setBusy] = useState(false);
-  const download = async () => {
-    setBusy(true);
-    try {
-      const parts = new Intl.DateTimeFormat("en-CA", { timeZone: BUSINESS_TIME_ZONE, year: "numeric", month: "numeric" }).formatToParts(new Date());
-      const year = parts.find((part) => part.type === "year")?.value ?? "";
-      const month = parts.find((part) => part.type === "month")?.value ?? "";
-      const response = await fetch(`/api/reports/pdf?month=${month}&year=${year}`);
-      if (!response.ok) {
-        throw new Error("Failed to generate the report");
-      }
-      const url = URL.createObjectURL(await response.blob());
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `portfolio-report-${year}-${month.padStart(2, "0")}.pdf`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
-    } catch {
-      alert("The report could not be downloaded. Please try again.");
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <button type="button" onClick={download} disabled={busy} title="Download this month's portfolio report (PDF)" className={cn(OUTLINE_BUTTON, "hidden lg:inline-flex")}>
-      <DownloadSimple className="h-[18px] w-[18px]" />
-      {busy ? "Exporting…" : "Export"}
-    </button>
-  );
-}
-
 /** Avatar, name and role; opens a menu with account settings and sign-out. */
 export function AccountMenu() {
   const { data } = useSession();
@@ -324,7 +283,7 @@ function useScrolled() {
 }
 
 /**
- * The top bar beside the sidebar: search, export, new lease, messages, theme, notifications, account.
+ * The top bar beside the sidebar: search, new lease, theme, notifications and the account menu.
  * It stays pinned while the page scrolls underneath (frosted glass, see .app-topbar).
  */
 export function GlobalHeader() {
@@ -340,7 +299,6 @@ export function GlobalHeader() {
       </Link>
       <SearchButton />
       <div className="ml-auto flex items-center gap-1 sm:gap-2">
-        <ExportButton />
         <Link
           href="/leases/new"
           aria-label="New lease"
@@ -350,9 +308,6 @@ export function GlobalHeader() {
           <span className="hidden sm:inline">New lease</span>
         </Link>
         <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-[var(--shell-border)] sm:block" />
-        <Link href="/messages" aria-label="Messages" className={cn(ICON_BUTTON, "hidden sm:grid")}>
-          <Chat className="h-5 w-5" />
-        </Link>
         <div className="hidden sm:block">
           <ThemeToggle />
         </div>

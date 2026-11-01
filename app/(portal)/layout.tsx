@@ -4,7 +4,7 @@ export default function RootLayout({ children }) {
 }
 export const metadata = {
   title: "My Home · Swiss Properties",
-  description: "Manage your rent, maintenance, and lease — anytime, anywhere.",
+  description: "Your rent, receipts and lease — anytime, anywhere.",
   manifest: "/portal-manifest.json",
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "My Home" },
 };

@@ -60,7 +60,6 @@ export const GET = withErrorHandler(async function GET(request, { params }) {
               lease: { select: { unit: { select: { property: { select: { brand: true } } } } } },
             },
           },
-          maintenance: { select: { unit: { select: { property: { select: { brand: true } } } } } },
         },
       });
       const attached = document ? null : await findAttachedFile(safeName);
@@ -69,7 +68,6 @@ export const GET = withErrorHandler(async function GET(request, { params }) {
           document.tenant?.brand ??
           document.lease?.unit.property.brand ??
           document.payment?.lease.unit.property.brand ??
-          document.maintenance?.unit.property.brand ??
           null)
         : (attached?.property?.brand ?? attached?.tenant?.brand ?? null);
       if (fileBrand === null || fileBrand !== activeBrand) {
@@ -88,15 +86,6 @@ export const GET = withErrorHandler(async function GET(request, { params }) {
         lease: { select: { tenantId: true, unit: { select: { propertyId: true } } } },
         payment: {
           select: { lease: { select: { tenantId: true, unit: { select: { propertyId: true } } } } },
-        },
-        maintenance: {
-          select: {
-            // Only the unit's current tenant, matching what the portal lists (former tenants
-            // could otherwise open documents of requests made after they left).
-            unit: {
-              select: { propertyId: true, leases: { where: { status: "ACTIVE" }, select: { tenantId: true } } },
-            },
-          },
         },
       },
     });
@@ -119,8 +108,7 @@ export const GET = withErrorHandler(async function GET(request, { params }) {
           !!(
             document.tenantId === tenantId ||
             document.lease?.tenantId === tenantId ||
-            document.payment?.lease.tenantId === tenantId ||
-            document.maintenance?.unit.leases.some((lease) => lease.tenantId === tenantId)
+            document.payment?.lease.tenantId === tenantId
           ))
         : ((ownedPropertyIds = (
             await prisma.ownerProperty.findMany({
@@ -131,8 +119,7 @@ export const GET = withErrorHandler(async function GET(request, { params }) {
           !!(
             (document.propertyId && ownedPropertyIds.includes(document.propertyId)) ||
             (document.lease && ownedPropertyIds.includes(document.lease.unit.propertyId)) ||
-            (document.payment && ownedPropertyIds.includes(document.payment.lease.unit.propertyId)) ||
-            (document.maintenance && ownedPropertyIds.includes(document.maintenance.unit.propertyId))
+            (document.payment && ownedPropertyIds.includes(document.payment.lease.unit.propertyId))
           )))
     ) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
