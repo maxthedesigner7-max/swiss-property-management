@@ -215,8 +215,6 @@ if (p2) {
     await admin.call("DELETE", `/api/late-fees/${feeId}`);
   }
 }
-const plan = (await admin.call("POST", "/api/payment-plans", { leaseId, totalAmount: 3000, installments: 3, startDate: day(5) })).json;
-record("payment plan created for 3 installments", plan?.installments === 3 && plan?.status === "ACTIVE", JSON.stringify(plan).slice(0, 160));
 await admin.call("POST", `/api/leases/${leaseId}/generate-next-payment`, undefined, { expect: [200, 201, 400, 409] });
 await admin.call("POST", `/api/leases/${leaseId}/commission`, { commissionAmount: 2500 }, { expect: 400, name: "commission refused without an agent" });
 await admin.call("PATCH", `/api/leases/${leaseId}`, { rentAmount: 5100, agentName: "API Agent", commissionRate: 5 });
@@ -232,15 +230,12 @@ for (const kind of ["yearly", "monthly", "tasdeeq"]) {
 
 // ------------------------------------------------------------------ B. maintenance
 section("B. maintenance");
-const triage = (await admin.call("POST", "/api/maintenance/triage", { title: "Water leaking everywhere from ceiling", category: "PLUMBING" })).json;
-record("triage flags an emergency", triage?.suggestedPriority === "URGENT", JSON.stringify(triage).slice(0, 160));
-const request = (await admin.call("POST", "/api/maintenance", { unitId: unit.id, title: "API-TEST sink leak", category: "PLUMBING", priority: "HIGH" })).json;
-if (request?.id) {
-  await admin.call("PATCH", `/api/maintenance/${request.id}`, { status: "IN_PROGRESS", assignedTo: "Test Plumber" });
-  await admin.call("PATCH", `/api/maintenance/${request.id}`, { status: "RESOLVED", resolvedDate: day(0), notes: "fixed" });
-  const resolved = (await admin.call("GET", `/api/maintenance/${request.id}`)).json;
-  record("maintenance resolved with date", resolved?.status === "RESOLVED" && !!resolved?.resolvedDate);
-}
+// The staff maintenance API was removed (2026-11-01; requests come in through the tenant portal).
+// One request is added directly for the portal survey and maintenance-document checks below.
+const [request] = await sql(
+  `insert into "MaintenanceRequest" (id, "unitId", title, category, priority, "updatedAt") values ($1, $2, 'API-TEST sink leak', 'PLUMBING', 'HIGH', now()) returning id`,
+  [`apimaint${stamp}`, unit.id],
+);
 
 // ------------------------------------------------------------------ C. documents, uploads, messages
 section("C. documents, uploads, messages");
@@ -347,14 +342,12 @@ section("D. accounting");
   for (const path of [
     `/api/accounting/pl?year=${year}`,
     `/api/accounting/ledger?year=${year}`,
-    `/api/accounting/forecast`,
     `/api/accounting/export?format=csv&year=${year}`,
     `/api/accounting/export?format=pl&year=${year}`,
     `/api/accounting/export?format=quickbooks&year=${year}`,
     `/api/reports/summary?month=${month}&year=${year}`,
     `/api/reports/arrears`,
     `/api/reports/risk`,
-    `/api/reports/vat?year=${year}&quarter=${Math.ceil(month / 3)}`,
     `/api/search?q=API-TEST`,
     `/api/calendar?month=${month}&year=${year}`,
   ]) {
@@ -388,15 +381,9 @@ section("D2. dashboard");
   await sql(`delete from "Payment" where id = $1`, [`apidash${stamp}`]);
 }
 
-// ------------------------------------------------------------------ E. inventory, utilities, short-term rentals
-section("E. inventory, utilities, short-term rentals");
+// ------------------------------------------------------------------ E. utilities
+section("E. utilities");
 {
-  const item = (await admin.call("POST", "/api/inventory", { name: "API-TEST towels", category: "LINEN", quantity: 10, minQuantity: 4, propertyId: property.id })).json;
-  if (item?.id) {
-    await admin.call("PATCH", `/api/inventory/${item.id}`, { quantity: 2 });
-    await admin.call("GET", `/api/inventory/${item.id}`);
-    await admin.call("DELETE", `/api/inventory/${item.id}`);
-  }
   const utility = (await admin.call("POST", "/api/utilities", { unitId: unit.id, type: "FEWA", accountNumber: "API-1" })).json;
   if (utility?.id) {
     await admin.call("PATCH", `/api/utilities/${utility.id}`, { providerName: "FEWA Ajman" });
@@ -407,41 +394,11 @@ section("E. inventory, utilities, short-term rentals");
     }
     await admin.call("DELETE", `/api/utilities/${utility.id}`);
   }
-  const account = (await admin.call("POST", "/api/str/accounts", { name: "API-TEST Booking", channel: "BOOKING_COM", unitId: unit.id, nightlyRate: 300 })).json;
-  if (account?.id) {
-    const reservation = (
-      await admin.call("POST", "/api/str/reservations", {
-        bookingAccountId: account.id,
-        bookingRef: `API-${stamp}`,
-        guestName: "Api Guest",
-        checkIn: day(20),
-        checkOut: day(23),
-        totalAmount: 900,
-        commission: 135,
-        netPayout: 765,
-      })
-    ).json;
-    const reservationId = reservation?.id ?? reservation?.data?.id;
-    if (reservationId) {
-      await admin.call("PATCH", `/api/str/reservations/${reservationId}`, { status: "CHECKED_IN", checkIn: day(21) });
-      await admin.call("GET", `/api/str/reservations/${reservationId}`);
-      await admin.call("DELETE", `/api/str/reservations/${reservationId}`);
-    }
-    await admin.call("PATCH", `/api/str/accounts/${account.id}`, { nightlyRate: 320 });
-    await admin.call("DELETE", `/api/str/accounts/${account.id}`);
-  }
 }
 
-// ------------------------------------------------------------------ F. bank reconciliation, payment import
-section("F. reconciliation, import");
+// ------------------------------------------------------------------ F. payment import
+section("F. payment import");
 {
-  const pending = schedule[2];
-  if (pending) {
-    const csv = `Date,Description,Amount,Reference\n${day(0)},API-TEST transfer,${Number(pending.amount).toFixed(2)},APIREF${stamp}\n${day(0)},API-TEST unknown,12.34,X`;
-    await admin.call("POST", "/api/reconciliation/import", { bankName: "API Bank", csv });
-    await admin.call("POST", "/api/reconciliation?dryRun=1");
-    await admin.call("GET", "/api/reconciliation?status=UNMATCHED");
-  }
   const imported = await admin.call("POST", "/api/payments/import", [
     { leaseId, amount: 123.45, dueDate: day(40), status: "PENDING", notes: "API-TEST import" },
     { leaseId: "does-not-exist", amount: 5, dueDate: day(40) },
@@ -556,7 +513,7 @@ const portal = new Session("tenant");
   const portalRequest = (await portal.call("POST", "/api/portal/maintenance", { title: "API-TEST AC not cooling", category: "HVAC" })).json;
   await portal.call("GET", "/api/portal/maintenance");
   if (request?.id) {
-    await admin.call("PATCH", `/api/maintenance/${request.id}`, { status: "CLOSED" });
+    await sql(`update "MaintenanceRequest" set status = 'CLOSED', "updatedAt" = now() where id = $1`, [request.id]);
     await portal.call("POST", `/api/portal/maintenance/${request.id}/survey`, { rating: 5, wouldRecommend: true, feedback: "quick fix" }, { expect: [200, 201, 400, 404, 409] });
   }
   if (threadId) await portal.call("POST", `/api/portal/messages/${threadId}`, { body: "Reply from the tenant portal" });
@@ -570,7 +527,7 @@ const portal = new Session("tenant");
   if (schedule[3]) await portal.call("POST", "/api/portal/checkout", { paymentId: schedule[3].id }, { expect: [200, 400, 501, 502, 503], name: "portal checkout (Stripe not configured) fails gracefully" });
   await portal.call("POST", "/api/portal/logout");
   await portal.call("GET", "/api/portal/me", undefined, { expect: 401, name: "portal logged out" });
-  if (portalRequest?.id) await admin.call("DELETE", `/api/maintenance/${portalRequest.id}`);
+  if (portalRequest?.id) await sql(`delete from "MaintenanceRequest" where id = $1`, [portalRequest.id]);
 }
 
 // ------------------------------------------------------------------ J. owner (investor) portal
@@ -735,7 +692,7 @@ section("P. payment rules");
   record("arrears report counts the 24,000 as owed again", arrears?.rows?.find((r) => r.paymentId === yBill.id)?.outstanding === 24000);
   await admin.call("PATCH", `/api/payments/${yBill.id}`, { status: "PENDING", amountPaid: 5 }, { expect: 400, name: "pending with money received is rejected" });
 
-  // Part payment completed by bank matching; ambiguous and outgoing transactions left alone
+  // Part payment
   const [q0, q1, q2, q3] = qBills;
   const reference = `QREF${stamp}`;
   await admin.call("PATCH", `/api/payments/${q0.id}`, { status: "PARTIAL", amountPaid: 1000, paidDate: day(-3), method: "CHEQUE", notes: `Cheque ${reference}` });
@@ -743,22 +700,6 @@ section("P. payment rules");
   record("part payment stores 1,000 received on its date", b.status === "PARTIAL" && b.amountPaid === 1000 && b.paid === day(-3), JSON.stringify(b));
   const arrearsPartial = (await admin.call("GET", "/api/reports/arrears")).json;
   record("arrears report shows the 2,000 still owed on the part-paid bill", arrearsPartial?.rows?.find((r) => r.paymentId === q0.id)?.outstanding === 2000);
-  const bankCsv = [
-    "Date,Description,Amount,Reference",
-    `${day(0)},API-TEST rest of cheque,2000.00,${reference}`,
-    `${day(0)},API-TEST refund paid out,-3000.00,OUT${stamp}`,
-    `${q1.due},API-TEST same rent no reference,3000.00,`,
-  ].join("\n");
-  await admin.call("POST", "/api/reconciliation/import", { bankName: "API Bank", csv: bankCsv });
-  await admin.call("POST", "/api/reconciliation");
-  b = await bill(q0.id);
-  record("bank transfer with a matching reference completes the part-paid bill", b.status === "PAID" && b.amountPaid === 3000 && /^REC-/.test(b.receiptNumber ?? ""), JSON.stringify(b));
-  const q1After = await bill(q1.id);
-  record("same-amount transfer without a reference is only suggested, not applied", q1After.status !== "PAID" && q1After.amountPaid === 0, JSON.stringify(q1After));
-  const [outgoing] = await sql(`select status from "BankTransaction" where reference = $1`, [`OUT${stamp}`]);
-  record("money going out is never matched to rent", outgoing?.status === "UNMATCHED", JSON.stringify(outgoing));
-  const [matched] = await sql(`select status, "matchedPaymentId" from "BankTransaction" where reference = $1`, [reference]);
-  record("matched bank transaction points at the bill", matched?.status === "MATCHED" && matched.matchedPaymentId === q0.id, JSON.stringify(matched));
 
   // Bulk updates
   await admin.call("POST", "/api/payments/bulk-update", { ids: [q2.id, q3.id], status: "PAID", method: "BANK_TRANSFER" });
@@ -828,7 +769,6 @@ section("P. payment rules");
 
   const bigPage = (await admin.call("GET", "/api/payments?pageSize=500")).json;
   record("payments list returns up to 500 bills per page", bigPage?.pageSize === 500 && Array.isArray(bigPage?.data));
-  await sql(`delete from "BankTransaction" where description like 'API-TEST%'`);
   await sql(`delete from "Property" where id = $1`, [payProperty.id]);
   await sql(`delete from "Tenant" where id = $1`, [payTenant.id]);
 }

@@ -1,20 +1,17 @@
 import { Prisma } from "@prisma/client";
-import { captureException } from "@sentry/nextjs";
 import { NextResponse } from "next/server";
 
 /**
  * Wraps a route handler so thrown errors become JSON responses: known Prisma
- * errors map to 404/409/400 (incl. out-of-range values), malformed JSON to 400, anything else to 500.
- * Every error is reported to Sentry.
+ * errors map to 404/409/400 (incl. out-of-range values), malformed JSON to 400, anything else to 500
+ * (logged to the server log). Route files are typed individually; until then their handler
+ * arguments stay loosely typed.
  */
-// Route files are typed individually; until then their handler arguments stay loosely typed.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function withErrorHandler<Args extends any[]>(handler: (...args: Args) => Promise<Response>) {
   return async (...args: Args) => {
     try {
       return await handler(...args);
     } catch (error) {
-      captureException(error);
       if (error instanceof Prisma.PrismaClientKnownRequestError) {
         if (error.code === "P2025") {
           return NextResponse.json({ error: "Record not found" }, { status: 404 });

@@ -1,13 +1,10 @@
 "use client";
 // Last-resort error screen: shown when the root layout itself fails, so it renders its own
-// <html>. (The rebuilt version inlined half of Sentry and crashed on `process.default`.)
-import { captureException } from "@sentry/nextjs";
+// <html>.
 import { useEffect } from "react";
 
 export default function RootGlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
-    // A no-op when Sentry isn't configured (no NEXT_PUBLIC_SENTRY_DSN).
-    captureException(error);
     console.error("Global error boundary caught:", error);
   }, [error]);
   return (
