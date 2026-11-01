@@ -60,7 +60,7 @@
     --secondary: 60 4.8% 95.9%;
     --secondary-foreground: 24 9.8% 10%;
     --muted: 60 4.8% 95.9%;
-    --muted-foreground: 25 5.3% 44.7%;
+    --muted-foreground: 25 5.3% 40%;
     --accent: 60 4.8% 95.9%;
     --accent-foreground: 24 9.8% 10%;
     --destructive: 0 84.2% 60.2%;
@@ -599,7 +599,7 @@ select:focus {
    content is hidden beneath them (top bar: once scrolled; footer: while more is below). */
 .app-bar,
 .app-topbar {
-  background: color-mix(in srgb, var(--shell-bg) 80%, transparent);
+  background: color-mix(in srgb, var(--shell-bg) 88%, transparent);
   -webkit-backdrop-filter: saturate(160%) blur(14px);
   backdrop-filter: saturate(160%) blur(14px);
   transition: box-shadow 0.2s, background-color 0.2s;

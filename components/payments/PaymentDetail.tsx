@@ -554,7 +554,7 @@ export function PaymentDetail({ id }) {
               </div>
             )}
             {K && (
-              <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2">
+              <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2">
                 {K}
               </p>
             )}
@@ -653,7 +653,7 @@ export function PaymentDetail({ id }) {
               <Input id="payment-detail-date-paid" type="date" value={L} onChange={(e) => S(e.target.value)} />
             </div>
             {R && (
-              <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-md px-3 py-2">
+              <p role="alert" className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2">
                 {R}
               </p>
             )}

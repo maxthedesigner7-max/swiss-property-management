@@ -373,7 +373,7 @@ export function PropertyForm({ property, defaultBrand }) {
                       <UploadSimple className="w-8 h-8 text-zinc-400 group-hover:text-brand-500 transition-colors" />
                       <p className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
                         {"Drag & drop or "}
-                        <span className="text-brand-500">browse</span>
+                        <span className="font-semibold text-brand-ink">browse</span>
                       </p>
                       <p className="text-xs text-zinc-400 dark:text-zinc-500">
                         Supports PNG, JPG, JPEG, WEBP (multiple allowed)

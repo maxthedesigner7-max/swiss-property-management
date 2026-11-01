@@ -252,7 +252,7 @@ function C({ property }) {
           </div>
         )}
         <div className="absolute top-3 right-3 z-10">
-          <span className="text-xs font-semibold text-white bg-black/40 backdrop-blur-sm px-2 py-0.5 rounded-full">
+          <span className="text-xs font-semibold text-white bg-black/65 backdrop-blur-sm px-2 py-0.5 rounded-full">
             {propertyTypeLabel(property.type)}
           </span>
         </div>

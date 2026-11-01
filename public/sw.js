@@ -29,6 +29,9 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
+  // Other sites (e.g. property photos linked from images.unsplash.com) load normally: fetching
+  // them from here is blocked by the site's connect-src, which broke every external image.
+  if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
 
   const isPortal = url.pathname.startsWith("/portal/");

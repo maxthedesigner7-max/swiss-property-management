@@ -111,6 +111,19 @@ export function RecordPaymentDialog({ open, onClose, onSuccess }) {
       x(String(e.rentAmount));
     }
   }, [d, c]);
+  // Escape closes the dialog, as it does in the app's other dialogs.
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [open, onClose]);
   if (!open) {
     return null;
   }

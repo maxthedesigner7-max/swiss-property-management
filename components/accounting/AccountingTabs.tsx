@@ -273,7 +273,7 @@ function CZ() {
                           "px-4 py-3 text-right font-semibold",
                           e.net >= 0
                             ? "text-emerald-700 dark:text-emerald-400"
-                            : "text-red-600 dark:text-red-400",
+                            : "text-red-700 dark:text-red-400",
                         )}
                       >
                         {formatCurrency(e.net)}
@@ -300,7 +300,7 @@ function CZ() {
                   <td className="px-4 py-3 text-right text-emerald-700 dark:text-emerald-400">
                     {formatCurrency(z.totals.income)}
                   </td>
-                  <td className="px-4 py-3 text-right text-red-600 dark:text-red-400">
+                  <td className="px-4 py-3 text-right text-red-700 dark:text-red-400">
                     {formatCurrency(z.totals.expenses)}
                   </td>
                   <td
@@ -308,7 +308,7 @@ function CZ() {
                       "px-4 py-3 text-right",
                       z.totals.net >= 0
                         ? "text-emerald-700 dark:text-emerald-400"
-                        : "text-red-600 dark:text-red-400",
+                        : "text-red-700 dark:text-red-400",
                     )}
                   >
                     {formatCurrency(z.totals.net)}

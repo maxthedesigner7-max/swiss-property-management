@@ -63,8 +63,8 @@ function CC() {
                   Choose a new password for your admin account.
                 </p>
                 {!c && (
-                  <div className="p-3 rounded-md bg-red-50 border border-red-200 mb-4">
-                    <p className="text-sm text-red-600">
+                  <div role="alert" className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 dark:border-red-500/30 dark:bg-red-500/10">
+                    <p className="text-sm text-red-700 dark:text-red-300">
                       {"Invalid or missing reset link. "}
                       <Link href="/forgot-password" className="underline">
                         Request a new one.
@@ -95,7 +95,7 @@ function CC() {
                       required={true}
                     />
                   </div>
-                  {b && <p className="text-sm text-red-500">{b}</p>}
+                  {b && <p className="text-sm text-red-600 dark:text-red-400">{b}</p>}
                   <Button type="submit" className="w-full" disabled={h || !c}>
                     {h ? (
                       <>

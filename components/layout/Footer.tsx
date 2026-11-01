@@ -74,7 +74,7 @@ export function Footer() {
   return (
     <footer
       data-more={moreBelow}
-      className="app-bar app-footbar sticky bottom-0 z-20 flex h-11 shrink-0 items-center border-t border-[var(--shell-border)] px-3 text-xs text-zinc-600 md:h-12 md:px-6 lg:px-8 dark:text-zinc-400"
+      className="app-bar app-footbar sticky bottom-0 z-20 flex h-11 shrink-0 items-center border-t border-[var(--shell-border)] px-3 text-xs text-zinc-600 md:h-12 md:px-6 lg:px-8 dark:text-zinc-300"
     >
       <div className="flex w-full min-w-0 items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-2.5">

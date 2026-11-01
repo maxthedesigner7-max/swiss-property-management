@@ -70,7 +70,7 @@ export default function ForgotPasswordPage() {
                       required={true}
                     />
                   </div>
-                  {h && <p className="text-sm text-red-500">{h}</p>}
+                  {h && <p className="text-sm text-red-600 dark:text-red-400">{h}</p>}
                   <Button type="submit" className="w-full" disabled={d}>
                     {d ? (
                       <>

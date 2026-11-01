@@ -13,7 +13,7 @@ export function ThreadView({ threadId }) {
   const [f, g] = useState(false);
   useEffect(() => {
     fetch(`/api/messages/${threadId}`)
-      .then((e) => e.json())
+      .then((e) => (e.ok ? e.json() : null))
       .then((e) => {
         m(e);
         h(false);
@@ -99,6 +99,15 @@ export function ThreadView({ threadId }) {
       <p className="text-xs text-zinc-400 dark:text-zinc-500 mt-1">Ctrl+Enter to send</p>
     </div>
   ) : (
-    <div className="p-6 text-red-500 dark:text-red-400">Thread not found</div>
+    <div className="flex-1 p-6">
+      <Link href="/messages" className="mb-4 flex items-center gap-1 text-sm font-semibold text-brand-ink hover:underline">
+        <ArrowLeft className="h-4 w-4" />
+        {" Back to messages"}
+      </Link>
+      <div className="dash-card max-w-lg p-6">
+        <h2 className="font-display text-lg font-bold text-zinc-950 dark:text-zinc-50">Conversation not found</h2>
+        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">It may have been deleted, or the link is out of date.</p>
+      </div>
+    </div>
   );
 }

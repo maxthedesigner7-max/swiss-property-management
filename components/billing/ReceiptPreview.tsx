@@ -161,7 +161,7 @@ export function ReceiptPreview({ receipt, company }: { receipt: ReceiptData; com
         {/* Words + totals */}
         <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start">
           <div className="flex-1 rounded-md border-l-[3px] border-[#E37016] bg-[#fdf3ea] p-3.5">
-            <p className={`${label} !text-[#B4560E]`}>Amount in words</p>
+            <p className={`${label} !text-[#8E440D]`}>Amount in words</p>
             <p className="mt-1 text-sm italic">UAE {receipt.amountInWords}</p>
           </div>
           <div className="sm:w-72">
@@ -217,7 +217,7 @@ export function ReceiptPreview({ receipt, company }: { receipt: ReceiptData; com
             </div>
           )}
           <div className="relative flex-1">
-            <div className="absolute -top-3 left-1/3 -rotate-[9deg] rounded-md border-[2.5px] border-[#15803d] px-3 py-0.5 text-center text-[#15803d] opacity-80">
+            <div className="absolute -top-3 left-1/3 -rotate-[9deg] rounded-md border-[2.5px] border-[#15803d] px-3 py-0.5 text-center text-[#15803d]">
               <p className="text-xl font-bold tracking-[0.2em]">PAID</p>
               <p className="text-[8px] font-bold tracking-widest">{day(receipt.paidDate).toUpperCase()}</p>
             </div>
