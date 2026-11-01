@@ -1,5 +1,3 @@
-import type { JournalEntryType } from "@prisma/client";
-
 const INCOME_CATEGORIES = [
   "Rent Income",
   "Late Fee",
@@ -24,6 +22,8 @@ const EXPENSE_CATEGORIES = [
 const ADJUSTMENT_CATEGORIES = ["Rent Discount", "Write-Off", "Correction", "Credit Note", "Other Adjustment"];
 
 /** Category choices for a journal entry of the given type. */
-export function categoriesForType(type: JournalEntryType) {
-  return type === "INCOME" ? INCOME_CATEGORIES : type === "EXPENSE" ? EXPENSE_CATEGORIES : ADJUSTMENT_CATEGORIES;
+export function categoriesForType(type: string): string[] {
+  if (type === "INCOME") return INCOME_CATEGORIES;
+  if (type === "EXPENSE") return EXPENSE_CATEGORIES;
+  return ADJUSTMENT_CATEGORIES;
 }

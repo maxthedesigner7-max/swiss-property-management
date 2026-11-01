@@ -97,7 +97,7 @@ export const GET = withErrorHandler(async function GET(e) {
     ].sort((e, t) => new Date(e.date).getTime() - new Date(t.date).getTime()),
     generatedAt: new Date().toISOString(),
   };
-  const b = React.createElement(StatementDocument, { data: R });
+  const b = React.createElement(StatementDocument, { data: R }) as never;
   const v = await renderToBuffer(b);
   const S = new Date(h, m - 1).toLocaleString("en-AE", { month: "long" });
   const N = `statement-${p.name.replace(/\s+/g, "-")}-${S}-${h}.pdf`;

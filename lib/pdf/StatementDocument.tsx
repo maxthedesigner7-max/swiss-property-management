@@ -107,7 +107,7 @@ function formatShortDate(date) {
     year: "numeric",
   });
 }
-export function StatementDocument({ data }) {
+export function StatementDocument({ data }: { data: any }) {
   const { property, period, payments, expenses, generatedAt } = data;
   const monthName = new Date(period.year, period.month - 1).toLocaleString("en-AE", { month: "long" });
   const periodLabel = `${monthName} ${period.year}`;

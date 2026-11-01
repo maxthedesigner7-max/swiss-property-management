@@ -127,7 +127,7 @@ export function BulkImportPage() {
                     v(null);
                     const a = new FileReader();
                     a.onload = (e) => {
-                      const t = e.target?.result;
+                      const t = typeof e.target?.result === "string" ? e.target.result : new TextDecoder().decode(e.target.result ?? new ArrayBuffer(0));
                       try {
                         let e;
                         let a;

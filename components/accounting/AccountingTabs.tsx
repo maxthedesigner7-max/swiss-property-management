@@ -718,7 +718,14 @@ function K() {
   const [Z, H] = useState(false);
   const [I, F] = useState(null);
   const [K, q] = useState("ALL");
-  const [_, Q] = useState({ open: false, message: "", onConfirm: () => {} });
+  const [_, Q] = useState<{
+    open: boolean;
+    message: string;
+    title?: string;
+    confirmLabel?: string;
+    variant?: "destructive" | "default";
+    onConfirm: () => void;
+  }>({ open: false, message: "", onConfirm: () => {} });
   useEffect(() => {
     fetch("/api/properties")
       .then((e) => e.json())
@@ -1324,7 +1331,7 @@ function K() {
     </div>
   );
 }
-function W({ year, propertyId }) {
+function W({ year, propertyId = "ALL" }) {
   const [n, l] = useState(false);
   const s = useRef(null);
   useEffect(() => {
