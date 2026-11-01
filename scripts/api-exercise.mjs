@@ -173,10 +173,35 @@ if (p2) {
   record("partial payment keeps amountPaid", Number(partial?.amountPaid) === 1000 && partial?.status === "PARTIAL");
   await admin.call("PATCH", `/api/payments/${p2.id}`, { status: "PARTIAL", amountPaid: 999999 }, { expect: 400, name: "overpayment rejected with 400" });
 }
-const manual = (await admin.call("POST", "/api/payments", { leaseId, amount: 250, dueDate: day(10), notes: "API-TEST parking" })).json;
+// An extra bill beside the rent: "force" skips the one-bill-a-month check (from the 1st to the ~20th
+// the lease's first installment is due in the same month as this bill).
+const manual = (await admin.call("POST", "/api/payments", { leaseId, amount: 250, dueDate: day(10), notes: "API-TEST parking", force: true })).json;
 if (manual?.id) {
   await admin.call("POST", "/api/payments/bulk-update", { ids: [manual.id], status: "PAID", paidDate: day(0), method: "CARD" });
   record("bulk-update marks PAID", (await admin.call("GET", `/api/payments/${manual.id}`)).json?.status === "PAID");
+}
+// A bill due at midnight UAE time on the 1st is stored as 20:00 UTC the day before; the
+// one-bill-a-month check must count it in its own (UAE) month, not in the month before.
+{
+  // Own session (own client address): the main admin session is near the per-minute write limit.
+  const admin = new Session("month-admin");
+  await admin.login(ADMIN_EMAIL, ADMIN_PASSWORD);
+  admin.cookies.set("active-brand", "SWISS_PROPERTIES");
+  const nextMonth = monthStart(1).slice(0, 7); // the quarterly test lease has no installment here…
+  const monthAfter = monthStart(2).slice(0, 7); // …nor here
+  const uaeMidnight = new Date(`${monthAfter}-01T00:00:00+04:00`).toISOString().replace("T", " ").replace("Z", "");
+  await sql(`insert into "Payment" (id, "leaseId", amount, "dueDate", "updatedAt") values ($1, $2, 333, $3::timestamp, now())`, [`apimonth${stamp}`, leaseId, uaeMidnight]);
+  await admin.call("POST", "/api/payments", { leaseId, amount: 50, dueDate: `${nextMonth}-15`, notes: "API-TEST month check" }, {
+    expect: [200, 201],
+    name: "a mid-month bill is not a duplicate of the next month's bill (stored at UAE midnight)",
+  });
+  const second = await admin.call("POST", "/api/payments", { leaseId, amount: 50, dueDate: `${monthAfter}-10`, notes: "API-TEST month check" }, {
+    expect: 409,
+    name: "a second bill in the month of a UAE-midnight bill is flagged",
+  });
+  const monthName = new Date(`${monthAfter}-10T12:00:00Z`).toLocaleString("en-AE", { month: "long", year: "numeric", timeZone: "UTC" });
+  record("the duplicate warning names the UAE month", (second.json?.error ?? "").includes(monthName), second.json?.error ?? "");
+  await sql(`delete from "Payment" where id = $1 or ("leaseId" = $2 and notes = 'API-TEST month check')`, [`apimonth${stamp}`, leaseId]);
 }
 if (p2) {
   const fee = (await admin.call("POST", "/api/late-fees", { paymentId: p2.id, percentage: 5 })).json;

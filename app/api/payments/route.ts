@@ -9,6 +9,7 @@ import { finishPaidPayment } from "@/lib/payment-recording";
 import { PaymentAmountError, resolvePaymentChange } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 import { getCompany } from "@/lib/company";
+import { BUSINESS_TIME_ZONE } from "@/lib/dates";
 import { ensureTaxInvoice } from "@/lib/tax-documents";
 import { vatInTotal } from "@/lib/vat";
 import { withErrorHandler } from "@/lib/api-handler";
@@ -101,15 +102,22 @@ export const POST = withErrorHandler(async function POST(request) {
   // The amount entered is the total the tenant owes; on a VAT-able bill it includes VAT.
   const vat = vatInTotal(fields.amount, dueDate, { ...lease, brand: lease.unit.property.brand }, await getCompany());
   if (!force) {
-    const monthStart = new Date(Date.UTC(dueDate.getUTCFullYear(), dueDate.getUTCMonth(), 1));
-    const nextMonthStart = new Date(Date.UTC(dueDate.getUTCFullYear(), dueDate.getUTCMonth() + 1, 1));
+    // Months are counted in the UAE: a bill due at midnight there is stored as 20:00 UTC the day
+    // before, so UTC months would match the next month's bill and miss this month's.
+    const [year, month] = new Intl.DateTimeFormat("en-CA", { timeZone: BUSINESS_TIME_ZONE, year: "numeric", month: "2-digit" })
+      .format(dueDate)
+      .split("-")
+      .map(Number);
+    const UAE_OFFSET_MS = 4 * 3600e3; // UTC+4 all year (no daylight saving)
+    const monthStart = new Date(Date.UTC(year, month - 1, 1) - UAE_OFFSET_MS);
+    const nextMonthStart = new Date(Date.UTC(year, month, 1) - UAE_OFFSET_MS);
     if (
       await prisma.payment.findFirst({
         where: { leaseId: fields.leaseId, dueDate: { gte: monthStart, lt: nextMonthStart } },
         select: { id: true },
       })
     ) {
-      const monthName = dueDate.toLocaleString("en-AE", { month: "long", year: "numeric", timeZone: "UTC" });
+      const monthName = dueDate.toLocaleString("en-AE", { month: "long", year: "numeric", timeZone: BUSINESS_TIME_ZONE });
       return NextResponse.json(
         {
           error: `A bill already exists for this lease in ${monthName}. Mark that bill as paid instead, or choose "Add anyway" to record a second one.`,
