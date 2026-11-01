@@ -3,8 +3,6 @@
 import {
   ArrowCounterClockwise,
   ArrowLeft,
-  CalendarDots,
-  Check,
   CheckCircle,
   CircleNotch,
   DownloadSimple,
@@ -31,11 +29,10 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import type { ContractContent, ContractKind, ContractRow } from "@/lib/contracts/content";
+import type { ContractContent, ContractRow } from "@/lib/contracts/content";
 
 interface ContractEditorProps {
   leaseId: string;
-  kind: ContractKind;
 }
 
 interface ContractApiResponse {
@@ -47,7 +44,7 @@ interface ContractApiResponse {
   issues?: string[];
 }
 
-export function ContractEditor({ leaseId, kind }: ContractEditorProps) {
+export function ContractEditor({ leaseId }: ContractEditorProps) {
   const [content, setContent] = useState<ContractContent | null>(null);
   const [initialJson, setInitialJson] = useState<string>("");
   const [edited, setEdited] = useState(false);
@@ -64,13 +61,13 @@ export function ContractEditor({ leaseId, kind }: ContractEditorProps) {
   const [validationIssues, setValidationIssues] = useState<string[]>([]);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  const [activeTab, setActiveTab] = useState<"general" | "parties" | "details" | "terms" | "clauses" | "notice" | "signatures">("general");
+  const [activeTab, setActiveTab] = useState<"general" | "parties" | "details" | "clauses" | "notice" | "signatures">("general");
 
   const loadContract = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`/api/contracts/${leaseId}/content?kind=${kind}`);
+      const res = await fetch(`/api/contracts/${leaseId}/content?kind=hosting`);
       if (!res.ok) {
         throw new Error(`Failed to load contract (${res.status})`);
       }
@@ -85,7 +82,7 @@ export function ContractEditor({ leaseId, kind }: ContractEditorProps) {
     } finally {
       setLoading(false);
     }
-  }, [leaseId, kind]);
+  }, [leaseId]);
 
   useEffect(() => {
     loadContract();
@@ -103,7 +100,7 @@ export function ContractEditor({ leaseId, kind }: ContractEditorProps) {
     setValidationIssues([]);
     setSuccessMessage(null);
     try {
-      const res = await fetch(`/api/contracts/${leaseId}/content?kind=${kind}`, {
+      const res = await fetch(`/api/contracts/${leaseId}/content?kind=hosting`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content }),
@@ -134,7 +131,7 @@ export function ContractEditor({ leaseId, kind }: ContractEditorProps) {
     setValidationIssues([]);
     setSuccessMessage(null);
     try {
-      const res = await fetch(`/api/contracts/${leaseId}/content?kind=${kind}`, {
+      const res = await fetch(`/api/contracts/${leaseId}/content?kind=hosting`, {
         method: "DELETE",
       });
       if (!res.ok) {
@@ -161,15 +158,14 @@ export function ContractEditor({ leaseId, kind }: ContractEditorProps) {
     setDownloading(true);
     setError(null);
     try {
-      const endpoint = kind === "hosting" ? "monthly" : "yearly";
-      const res = await fetch(`/api/contracts/${leaseId}/${endpoint}`);
+      const res = await fetch(`/api/contracts/${leaseId}/monthly`);
       if (!res.ok) {
         throw new Error(await res.text());
       }
       const blob = await res.blob();
       const disposition = res.headers.get("Content-Disposition");
       const match = disposition?.match(/filename="?([^";]+)"?/);
-      const filename = match?.[1] || `${kind}-contract.pdf`;
+      const filename = match?.[1] || "hosting-contract.pdf";
 
       const link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
@@ -179,13 +175,12 @@ export function ContractEditor({ leaseId, kind }: ContractEditorProps) {
       link.remove();
       URL.revokeObjectURL(link.href);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to download contract PDF");
+      setError(err instanceof Error ? err.message : "Failed to download hosting contract PDF");
     } finally {
       setDownloading(false);
     }
   };
 
-  // Row manipulation helpers
   const updateDetailRow = (index: number, key: keyof ContractRow, val: string) => {
     if (!content) return;
     const next = [...content.details];
@@ -221,47 +216,6 @@ export function ContractEditor({ leaseId, kind }: ContractEditorProps) {
     if (!content) return;
     const target = content[party];
     setContent({ ...content, [party]: { ...target, rows: target.rows.filter((_, i) => i !== index) } });
-  };
-
-  const updateTermRow = (index: number, key: keyof ContractRow, val: string) => {
-    if (!content) return;
-    const next = [...content.term];
-    next[index] = { ...next[index], [key]: val };
-    setContent({ ...content, term: next });
-  };
-
-  const addTermRow = () => {
-    if (!content) return;
-    setContent({ ...content, term: [...content.term, { label: "Term", value: "" }] });
-  };
-
-  const removeTermRow = (index: number) => {
-    if (!content) return;
-    setContent({ ...content, term: content.term.filter((_, i) => i !== index) });
-  };
-
-  const updateScheduleRow = (index: number, field: "dueDate" | "rent" | "vat", value: string | number) => {
-    if (!content) return;
-    const next = [...content.schedule];
-    const current = next[index];
-    if (field === "dueDate") {
-      next[index] = { ...current, dueDate: String(value) };
-    } else {
-      const num = Number(value) || 0;
-      next[index] = { ...current, [field]: num };
-    }
-    setContent({ ...content, schedule: next });
-  };
-
-  const addScheduleRow = () => {
-    if (!content) return;
-    const today = new Date().toISOString().slice(0, 10);
-    setContent({ ...content, schedule: [...content.schedule, { dueDate: today, rent: 0, vat: 0 }] });
-  };
-
-  const removeScheduleRow = (index: number) => {
-    if (!content) return;
-    setContent({ ...content, schedule: content.schedule.filter((_, i) => i !== index) });
   };
 
   const updateClauseTitle = (index: number, title: string) => {
@@ -359,11 +313,6 @@ export function ContractEditor({ leaseId, kind }: ContractEditorProps) {
 
   if (!content) return null;
 
-  const scheduleTotals = content.schedule.reduce(
-    (acc, row) => ({ rent: acc.rent + Number(row.rent || 0), vat: acc.vat + Number(row.vat || 0) }),
-    { rent: 0, vat: 0 },
-  );
-
   return (
     <div className="min-h-full pb-16">
       {/* Action Header Banner */}
@@ -379,7 +328,7 @@ export function ContractEditor({ leaseId, kind }: ContractEditorProps) {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                  {kind === "hosting" ? "Monthly Hosting Contract" : "Annual Tenancy Agreement"}
+                  Monthly Hosting Contract
                 </h1>
                 {edited ? (
                   <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-zinc-900 dark:text-zinc-100">
@@ -387,7 +336,7 @@ export function ContractEditor({ leaseId, kind }: ContractEditorProps) {
                   </span>
                 ) : (
                   <span className="rounded-full bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-zinc-600 dark:text-zinc-400">
-                    Generated from lease
+                    Default from lease
                   </span>
                 )}
                 {hasUnsavedChanges && (
@@ -475,10 +424,9 @@ export function ContractEditor({ leaseId, kind }: ContractEditorProps) {
           {[
             { id: "general", label: "General", icon: FileText },
             { id: "parties", label: "Parties", icon: User },
-            { id: "details", label: kind === "hosting" ? "Stay Details" : "Premises", icon: IdentificationBadge },
-            ...(kind === "tenancy" ? [{ id: "terms", label: "Term & Schedule", icon: CalendarDots }] : []),
+            { id: "details", label: "Stay Details", icon: IdentificationBadge },
             { id: "clauses", label: "Clauses", icon: Scales },
-            ...(kind === "hosting" ? [{ id: "notice", label: "Notice Box", icon: Warning }] : []),
+            { id: "notice", label: "Notice Box", icon: Warning },
             { id: "signatures", label: "Signatures", icon: NotePencil },
           ].map((tab) => {
             const Icon = tab.icon;
@@ -514,7 +462,7 @@ export function ContractEditor({ leaseId, kind }: ContractEditorProps) {
                 <Input
                   value={content.title}
                   onChange={(e) => setContent({ ...content, title: e.target.value })}
-                  placeholder="e.g. TENANCY CONTRACT"
+                  placeholder="e.g. HOSTING CONTRACT"
                 />
               </div>
               <div>
@@ -522,7 +470,7 @@ export function ContractEditor({ leaseId, kind }: ContractEditorProps) {
                 <Input
                   value={content.subtitle}
                   onChange={(e) => setContent({ ...content, subtitle: e.target.value })}
-                  placeholder="e.g. Residential lease agreement"
+                  placeholder="e.g. Monthly hosting agreement"
                 />
               </div>
               <div>
@@ -563,8 +511,8 @@ export function ContractEditor({ leaseId, kind }: ContractEditorProps) {
             <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Party A (Landlord / Host)</h2>
-                  <p className="text-xs text-zinc-500">First party to the contract</p>
+                  <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Party A (Host)</h2>
+                  <p className="text-xs text-zinc-500">First party to the agreement</p>
                 </div>
                 <Button size="sm" variant="outline" className="h-7 text-xs gap-1" onClick={() => addPartyRow("partyA")}>
                   <Plus className="w-3 h-3" />
@@ -576,7 +524,7 @@ export function ContractEditor({ leaseId, kind }: ContractEditorProps) {
                 <Input
                   value={content.partyA.heading}
                   onChange={(e) => setContent({ ...content, partyA: { ...content.partyA, heading: e.target.value } })}
-                  placeholder="e.g. LANDLORD / LESSOR"
+                  placeholder="e.g. FIRST PARTY (HOST)"
                 />
               </div>
               <div className="space-y-2.5">
@@ -611,8 +559,8 @@ export function ContractEditor({ leaseId, kind }: ContractEditorProps) {
             <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Party B (Tenant / Guest)</h2>
-                  <p className="text-xs text-zinc-500">Second party to the contract</p>
+                  <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Party B (Guest)</h2>
+                  <p className="text-xs text-zinc-500">Second party to the agreement</p>
                 </div>
                 <Button size="sm" variant="outline" className="h-7 text-xs gap-1" onClick={() => addPartyRow("partyB")}>
                   <Plus className="w-3 h-3" />
@@ -624,7 +572,7 @@ export function ContractEditor({ leaseId, kind }: ContractEditorProps) {
                 <Input
                   value={content.partyB.heading}
                   onChange={(e) => setContent({ ...content, partyB: { ...content.partyB, heading: e.target.value } })}
-                  placeholder="e.g. TENANT / LESSEE"
+                  placeholder="e.g. SECOND PARTY (GUEST)"
                 />
               </div>
               <div className="space-y-2.5">
@@ -657,19 +605,13 @@ export function ContractEditor({ leaseId, kind }: ContractEditorProps) {
           </div>
         )}
 
-        {/* Tab 3: Premises / Details */}
+        {/* Tab 3: Stay Details */}
         {activeTab === "details" && (
           <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                  {kind === "hosting" ? "Stay & Unit Details" : "Premises Details"}
-                </h2>
-                <p className="text-xs text-zinc-500">
-                  {kind === "hosting"
-                    ? "Top information table (period, apartment, etc.)"
-                    : "Premises grid (property, unit number, floor, size, address)"}
-                </p>
+                <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Stay & Unit Details</h2>
+                <p className="text-xs text-zinc-500">Information banner table under the title (hosting period, apartment no, etc.)</p>
               </div>
               <Button size="sm" variant="outline" className="h-8 text-xs gap-1.5" onClick={addDetailRow}>
                 <Plus className="w-3.5 h-3.5" />
@@ -705,149 +647,7 @@ export function ContractEditor({ leaseId, kind }: ContractEditorProps) {
           </div>
         )}
 
-        {/* Tab 4: Term & Schedule (Tenancy) */}
-        {activeTab === "terms" && kind === "tenancy" && (
-          <div className="space-y-6">
-            {/* Term Highlights */}
-            <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-6 space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Term & Rent Overview</h2>
-                  <p className="text-xs text-zinc-500">Featured summary boxes (the final box is highlighted with brand accent)</p>
-                </div>
-                <Button size="sm" variant="outline" className="h-7 text-xs gap-1" onClick={addTermRow}>
-                  <Plus className="w-3 h-3" />
-                  Add box
-                </Button>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
-                {content.term.map((row, idx) => (
-                  <div key={idx} className="p-3 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/40 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <Input
-                        className="text-xs font-semibold h-7"
-                        value={row.label}
-                        onChange={(e) => updateTermRow(idx, "label", e.target.value)}
-                        placeholder="Label"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => removeTermRow(idx)}
-                        className="text-zinc-400 hover:text-red-600 ml-1"
-                      >
-                        <Trash className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                    <Input
-                      className="text-sm font-bold"
-                      value={row.value}
-                      onChange={(e) => updateTermRow(idx, "value", e.target.value)}
-                      placeholder="Value (e.g. AED 120,000)"
-                    />
-                  </div>
-                ))}
-              </div>
-              <div>
-                <label className="text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1 block">
-                  Rent Note (Amount in words and payment terms)
-                </label>
-                <Textarea
-                  rows={2}
-                  value={content.rentNote}
-                  onChange={(e) => setContent({ ...content, rentNote: e.target.value })}
-                  placeholder="e.g. (One Hundred Twenty Thousand Dirhams)..."
-                />
-              </div>
-            </div>
-
-            {/* Payment Schedule Table */}
-            <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-6 space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Payment Schedule</h2>
-                  <p className="text-xs text-zinc-500">Breakdown of planned installment bills</p>
-                </div>
-                <Button size="sm" variant="outline" className="h-8 text-xs gap-1.5" onClick={addScheduleRow}>
-                  <Plus className="w-3.5 h-3.5" />
-                  Add Installment
-                </Button>
-              </div>
-
-              <div className="border border-zinc-200 dark:border-zinc-800 rounded-lg overflow-hidden">
-                <table className="w-full text-xs text-left">
-                  <thead className="bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 font-semibold border-b border-zinc-200 dark:border-zinc-700">
-                    <tr>
-                      <th className="py-2 px-3 w-10 text-center">#</th>
-                      <th className="py-2 px-3 w-40">Due Date</th>
-                      <th className="py-2 px-3">Rent (AED)</th>
-                      <th className="py-2 px-3">VAT (AED)</th>
-                      <th className="py-2 px-3 text-right">Total (AED)</th>
-                      <th className="py-2 px-3 w-10"></th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
-                    {content.schedule.map((row, idx) => (
-                      <tr key={idx} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-800/30">
-                        <td className="py-2 px-3 text-center text-zinc-400 font-mono">{idx + 1}</td>
-                        <td className="py-2 px-3">
-                          <Input
-                            type="date"
-                            className="h-8 text-xs font-mono"
-                            value={row.dueDate}
-                            onChange={(e) => updateScheduleRow(idx, "dueDate", e.target.value)}
-                          />
-                        </td>
-                        <td className="py-2 px-3">
-                          <Input
-                            type="number"
-                            step="any"
-                            className="h-8 text-xs"
-                            value={row.rent}
-                            onChange={(e) => updateScheduleRow(idx, "rent", e.target.value)}
-                          />
-                        </td>
-                        <td className="py-2 px-3">
-                          <Input
-                            type="number"
-                            step="any"
-                            className="h-8 text-xs"
-                            value={row.vat}
-                            onChange={(e) => updateScheduleRow(idx, "vat", e.target.value)}
-                          />
-                        </td>
-                        <td className="py-2 px-3 text-right font-medium text-zinc-800 dark:text-zinc-200">
-                          {(Number(row.rent || 0) + Number(row.vat || 0)).toLocaleString("en-AE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                        </td>
-                        <td className="py-2 px-3 text-center">
-                          <button
-                            type="button"
-                            onClick={() => removeScheduleRow(idx)}
-                            className="text-zinc-400 hover:text-red-600"
-                          >
-                            <Trash className="w-4 h-4" />
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                  <tfoot className="bg-zinc-50 dark:bg-zinc-800/60 font-semibold text-zinc-900 dark:text-zinc-100 border-t border-zinc-200 dark:border-zinc-700">
-                    <tr>
-                      <td colSpan={2} className="py-2.5 px-3 text-right">Totals:</td>
-                      <td className="py-2.5 px-3">AED {scheduleTotals.rent.toLocaleString("en-AE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                      <td className="py-2.5 px-3">AED {scheduleTotals.vat.toLocaleString("en-AE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                      <td className="py-2.5 px-3 text-right text-brand-600 dark:text-brand-400">
-                        AED {(scheduleTotals.rent + scheduleTotals.vat).toLocaleString("en-AE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                      </td>
-                      <td></td>
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Tab 5: Clauses */}
+        {/* Tab 4: Clauses */}
         {activeTab === "clauses" && (
           <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-6 space-y-5">
             <div className="flex items-center justify-between">
@@ -872,7 +672,7 @@ export function ContractEditor({ leaseId, kind }: ContractEditorProps) {
                       className="font-semibold text-sm flex-1"
                       value={clause.title}
                       onChange={(e) => updateClauseTitle(cIdx, e.target.value)}
-                      placeholder="Clause Title (e.g. Use of Premises)"
+                      placeholder="Clause Title (e.g. Hosting Fee)"
                     />
                     <Button
                       size="sm"
@@ -934,8 +734,8 @@ export function ContractEditor({ leaseId, kind }: ContractEditorProps) {
           </div>
         )}
 
-        {/* Tab 6: Notice Box (Hosting) */}
-        {activeTab === "notice" && kind === "hosting" && (
+        {/* Tab 5: Notice Box */}
+        {activeTab === "notice" && (
           <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div>
@@ -994,7 +794,7 @@ export function ContractEditor({ leaseId, kind }: ContractEditorProps) {
           </div>
         )}
 
-        {/* Tab 7: Signatures */}
+        {/* Tab 6: Signatures */}
         {activeTab === "signatures" && (
           <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-6 space-y-5">
             <div className="flex items-center justify-between">
@@ -1003,7 +803,7 @@ export function ContractEditor({ leaseId, kind }: ContractEditorProps) {
                   <NotePencil className="w-4 h-4 text-brand-600" />
                   Signature Blocks
                 </h2>
-                <p className="text-xs text-zinc-500">Signoff boxes at the bottom of the contract</p>
+                <p className="text-xs text-zinc-500">Signoff boxes at the bottom of the hosting contract</p>
               </div>
               <Button size="sm" variant="outline" className="h-8 text-xs gap-1.5" onClick={addSignatureRow}>
                 <Plus className="w-3.5 h-3.5" />
@@ -1021,7 +821,7 @@ export function ContractEditor({ leaseId, kind }: ContractEditorProps) {
               />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {content.signatures.map((sig, idx) => (
                 <div key={idx} className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-800/30 space-y-3">
                   <div className="flex items-center justify-between">
@@ -1029,7 +829,7 @@ export function ContractEditor({ leaseId, kind }: ContractEditorProps) {
                       className="font-bold text-xs"
                       value={sig.label}
                       onChange={(e) => updateSignatureRow(idx, "label", e.target.value)}
-                      placeholder="Role (e.g. LANDLORD)"
+                      placeholder="Role (e.g. FIRST PARTY (HOST))"
                     />
                     <button
                       type="button"

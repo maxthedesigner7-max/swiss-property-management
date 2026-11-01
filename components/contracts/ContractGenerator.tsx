@@ -4,15 +4,12 @@ import {
   Buildings,
   CalendarDots,
   CaretDown,
-  CheckCircle,
   CircleNotch,
-  Clock,
   DownloadSimple,
   FileText,
   MagnifyingGlass,
   PencilSimple,
   User,
-  Warning,
 } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -39,33 +36,7 @@ function f(e) {
   }).format(e);
 }
 const j = "swiss-hosting-contract-host-details";
-const N = {
-  ACTIVE: {
-    label: "Active",
-    icon: <CheckCircle className="w-3.5 h-3.5" />,
-    cls: "text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/40",
-  },
-  REGISTERED: {
-    label: "Registered",
-    icon: <CheckCircle className="w-3.5 h-3.5" />,
-    cls: "text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/40",
-  },
-  DRAFT: {
-    label: "Not Registered",
-    icon: <Clock className="w-3.5 h-3.5" />,
-    cls: "text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900/40",
-  },
-  EXPIRED: {
-    label: "Expired",
-    icon: <Warning className="w-3.5 h-3.5" />,
-    cls: "text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-900/40",
-  },
-  CANCELLED: {
-    label: "Cancelled",
-    icon: <Warning className="w-3.5 h-3.5" />,
-    cls: "text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700",
-  },
-};
+
 /** Marks a contract that was edited by hand (its PDF prints the saved version). */
 function EditedBadge() {
   return (
@@ -93,35 +64,25 @@ async function v(e, t) {
 }
 function CK({ lease, onCollapse }) {
   const [m, x] = useState(false);
-  const [w, y] = useState(false);
-  const [z, C] = useState(false);
   const [D, E] = useState(null);
   const [L, S] = useState(false);
   const [A, R] = useState("");
   const [F, T] = useState("");
   const [V, H] = useState("");
   const [hostContact, setHostContact] = useState("");
-  const I = N[lease.ejariRegistration?.status ?? "DRAFT"];
   const edited = lease.editedContracts ?? {};
-  const X = async (t, a?) => {
-    const r = t === "monthly" ? x : t === "yearly" ? y : C;
-    r(true);
+  const X = async (a?) => {
+    x(true);
     E(null);
     try {
       const r = a ? `?${new URLSearchParams(a).toString()}` : "";
-      const s = `/api/contracts/${lease.id}/${t}${r}`;
+      const s = `/api/contracts/${lease.id}/monthly${r}`;
       const n = `CTR-${lease.id.slice(0, 8).toUpperCase()}`;
-      const i =
-        t === "monthly"
-          ? `hosting-contract-${n}.pdf`
-          : t === "yearly"
-            ? `annual-agreement-${n}-Y.pdf`
-            : `tasdeeq-${lease.ejariRegistration?.ejariNumber ?? lease.ejariRegistration?.tawtheeqNumber ?? n}.pdf`;
-      await v(s, i);
+      await v(s, `hosting-contract-${n}.pdf`);
     } catch (e) {
       E(e instanceof Error ? e.message : "Failed to generate PDF");
     } finally {
-      r(false);
+      x(false);
     }
   };
   const U = async () => {
@@ -129,7 +90,7 @@ function CK({ lease, onCollapse }) {
       localStorage.setItem(j, JSON.stringify({ fullName: A, nationality: F, emiratesId: V, contactNumber: hostContact }));
     } catch {}
     S(false);
-    await X("monthly", { hostFullName: A, hostNationality: F, hostEmiratesId: V, hostContactNumber: hostContact });
+    await X({ hostFullName: A, hostNationality: F, hostEmiratesId: V, hostContactNumber: hostContact });
   };
   return (
     <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-sm overflow-hidden">
@@ -183,157 +144,81 @@ function CK({ lease, onCollapse }) {
           <p className="font-semibold text-zinc-900 dark:text-zinc-100">{f(lease.rentAmount)}</p>
         </div>
         <div>
-          <p className="text-xs text-zinc-400 dark:text-zinc-500 mb-0.5">Tasdeeq / Ejari</p>
-          <span
-            className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full border ${I.cls}`}
-          >
-            {I.icon} {I.label}
-          </span>
-          {lease.ejariRegistration?.ejariNumber && (
-            <p className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-1">
-              {lease.ejariRegistration.ejariNumber}
-            </p>
+          <p className="text-xs text-zinc-400 dark:text-zinc-500 mb-0.5">Contract Status</p>
+          {edited.hosting ? (
+            <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-soft text-zinc-900 dark:text-zinc-100 border border-brand-200 dark:border-brand-800">
+              Customized
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border border-zinc-200 dark:border-zinc-700">
+              Default from lease
+            </span>
           )}
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-3 px-5 py-4">
-        <div className="flex-1 min-w-[240px] bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 rounded-lg p-4">
-          <div className="flex items-start gap-2 mb-3">
-            <FileText className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
-            <div>
-              <p className="flex items-center gap-2 text-sm font-semibold text-amber-900 dark:text-amber-300">
-                Monthly Hosting Contract
-                {edited.hosting && <EditedBadge />}
-              </p>
-              <p className="text-xs text-amber-700 dark:text-amber-400 mt-0.5">
-                Swiss Properties hosting agreement — confirm the signing host's details, then
-                generate.
-              </p>
+      <div className="px-5 py-4">
+        <div className="bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 rounded-xl p-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-lg bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <FileText className="w-5 h-5 text-amber-700 dark:text-amber-400" />
+              </div>
+              <div>
+                <p className="flex items-center gap-2 text-base font-semibold text-amber-950 dark:text-amber-200">
+                  Monthly Hosting Contract
+                  {edited.hosting && <EditedBadge />}
+                </p>
+                <p className="text-xs text-amber-800 dark:text-amber-400 mt-1 max-w-xl">
+                  Swiss Properties monthly hosting agreement — customizable terms, signing host, guest details, and house rules.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2.5 flex-shrink-0">
+              <Button asChild size="sm" variant="outline" className="gap-1.5 h-9 bg-white dark:bg-zinc-900">
+                <Link href={`/contracts/${lease.id}/edit?kind=hosting`}>
+                  <PencilSimple className="w-3.5 h-3.5" />
+                  Edit contract
+                </Link>
+              </Button>
+              <Button
+                size="sm"
+                className="gap-1.5 h-9 bg-brand-500 hover:bg-brand-600 text-white"
+                onClick={() => {
+                  try {
+                    const e = localStorage.getItem(j);
+                    const t = e ? JSON.parse(e) : null;
+                    R(t?.fullName ?? "");
+                    T(t?.nationality ?? "");
+                    H(t?.emiratesId ?? "");
+                    setHostContact(t?.contactNumber ?? "");
+                  } catch {
+                    R("");
+                    T("");
+                    H("");
+                    setHostContact("");
+                  }
+                  if (edited.hosting) {
+                    X();
+                    return;
+                  }
+                  S(true);
+                }}
+                disabled={m}
+              >
+                {m ? (
+                  <>
+                    <CircleNotch className="w-3.5 h-3.5 animate-spin" />
+                    {" Generating…"}
+                  </>
+                ) : (
+                  <>
+                    <DownloadSimple className="w-3.5 h-3.5" />
+                    {" Generate & Download"}
+                  </>
+                )}
+              </Button>
             </div>
           </div>
-          <div className="flex gap-2">
-          <Button asChild size="sm" variant="outline" className="gap-1.5">
-            <Link href={`/contracts/${lease.id}/edit?kind=hosting`}>
-              <PencilSimple className="w-3.5 h-3.5" />
-              Edit contract
-            </Link>
-          </Button>
-          <Button
-            size="sm"
-            className="gap-1.5 flex-1"
-            onClick={() => {
-              try {
-                const e = localStorage.getItem(j);
-                const t = e ? JSON.parse(e) : null;
-                R(t?.fullName ?? "");
-                T(t?.nationality ?? "");
-                H(t?.emiratesId ?? "");
-                setHostContact(t?.contactNumber ?? "");
-              } catch {
-                R("");
-                T("");
-                H("");
-                setHostContact("");
-              }
-              // An edited contract already holds the host's details: print it as saved.
-              if (edited.hosting) {
-                X("monthly");
-                return;
-              }
-              S(true);
-            }}
-            disabled={m}
-          >
-            {m ? (
-              <>
-                <CircleNotch className="w-3.5 h-3.5 animate-spin" />
-                {" Generating…"}
-              </>
-            ) : (
-              <>
-                <DownloadSimple className="w-3.5 h-3.5" />
-                {" Generate & Download"}
-              </>
-            )}
-          </Button>
-          </div>
-        </div>
-        <div className="flex-1 min-w-[240px] bg-brand-50 dark:bg-brand-950/20 border border-brand-200 dark:border-brand-900/40 rounded-lg p-4">
-          <div className="flex items-start gap-2 mb-3">
-            <FileText className="w-5 h-5 text-brand-600 dark:text-brand-400 flex-shrink-0 mt-0.5" />
-            <div>
-              <p className="flex items-center gap-2 text-sm font-semibold text-brand-900 dark:text-brand-300">
-                Annual Tenancy Agreement
-                {edited.tenancy && <EditedBadge />}
-              </p>
-              <p className="text-xs text-brand-700 dark:text-brand-400 mt-0.5">
-                Fixed 12-month contract with annual rent total, monthly installment breakdown, and
-                90-day notice clause.
-              </p>
-            </div>
-          </div>
-          <div className="flex gap-2">
-          <Button asChild size="sm" variant="outline" className="gap-1.5">
-            <Link href={`/contracts/${lease.id}/edit?kind=tenancy`}>
-              <PencilSimple className="w-3.5 h-3.5" />
-              Edit contract
-            </Link>
-          </Button>
-          <Button
-            size="sm"
-            className="gap-1.5 flex-1"
-            onClick={() => X("yearly")}
-            disabled={w}
-          >
-            {w ? (
-              <>
-                <CircleNotch className="w-3.5 h-3.5 animate-spin" />
-                {" Generating…"}
-              </>
-            ) : (
-              <>
-                <DownloadSimple className="w-3.5 h-3.5" />
-                {" Generate & Download"}
-              </>
-            )}
-          </Button>
-          </div>
-        </div>
-        <div className="flex-1 min-w-[260px] bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/40 rounded-lg p-4">
-          <div className="flex items-start gap-2 mb-3">
-            <CheckCircle className="w-5 h-5 text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
-            <div>
-              <p className="text-sm font-semibold text-emerald-900 dark:text-emerald-300">
-                Tasdeeq Certificate
-              </p>
-              <p className="text-xs text-emerald-700 dark:text-emerald-400 mt-0.5">
-                Annual registration certificate. Includes Ejari/Tawtheeq number, validity dates, and
-                stamp.
-                {lease.ejariRegistration?.ejariNumber || lease.ejariRegistration?.tawtheeqNumber
-                  ? ""
-                  : " (Will show as DRAFT — register Ejari first to populate the number.)"}
-              </p>
-            </div>
-          </div>
-          <Button
-            size="sm"
-            variant="outline"
-            className="border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-950/40 gap-1.5 w-full"
-            onClick={() => X("tasdeeq")}
-            disabled={z}
-          >
-            {z ? (
-              <>
-                <CircleNotch className="w-3.5 h-3.5 animate-spin" />
-                {" Generating…"}
-              </>
-            ) : (
-              <>
-                <DownloadSimple className="w-3.5 h-3.5" />
-                {" Generate & Download"}
-              </>
-            )}
-          </Button>
         </div>
       </div>
       {D && (
@@ -472,7 +357,7 @@ export function ContractGenerator() {
           Contract Generator
         </h1>
         <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
-          Select a lease to generate a Monthly Hosting Contract or a Tasdeeq / Ejari certificate.
+          Select a lease to generate or customize a Monthly Hosting Contract.
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
@@ -480,7 +365,7 @@ export function ContractGenerator() {
           <MagnifyingGlass className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
           <Input
             className="pl-9"
-            placeholder="Search tenant, property, Ejari #…"
+            placeholder="Search tenant, property, unit…"
             value={d}
             onChange={(e) => o(e.target.value)}
           />

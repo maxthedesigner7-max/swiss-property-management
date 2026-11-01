@@ -40,11 +40,11 @@ async function checkLeaseInWorkspace(leaseId: string) {
 }
 
 function kindOf(request: Request): ContractKind | null {
-  const kind = new URL(request.url).searchParams.get("kind") ?? "";
+  const kind = new URL(request.url).searchParams.get("kind") || "hosting";
   return (CONTRACT_KINDS as readonly string[]).includes(kind) ? (kind as ContractKind) : null;
 }
 
-const badKind = () => NextResponse.json({ error: "kind must be tenancy or hosting" }, { status: 400 });
+const badKind = () => NextResponse.json({ error: "kind must be hosting" }, { status: 400 });
 
 /** The contract to edit: the saved edit, or built from the lease (?kind=tenancy|hosting). */
 export const GET = withErrorHandler(async (request: Request, { params }: Context) => {
