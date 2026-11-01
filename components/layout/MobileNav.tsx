@@ -22,7 +22,7 @@ export function useMobileNav() {
   return useContext(MobileNavContext);
 }
 
-/** The header's menu button; only shown below the md breakpoint, where the sidebar is a drawer. */
+/** The header's menu button; only shown below the lg breakpoint, where the sidebar is a drawer. */
 export function MobileNavButton() {
   const { open, setOpen } = useMobileNav();
   return (
@@ -32,7 +32,7 @@ export function MobileNavButton() {
       aria-label="Open menu"
       aria-expanded={open}
       aria-controls="mobile-nav"
-      className="md:hidden -ml-1 p-2 rounded-lg text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800 transition-colors"
+      className="lg:hidden -ml-1 grid h-10 w-10 shrink-0 place-items-center rounded-[10px] text-zinc-700 transition-colors hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-white/5"
     >
       <List className="w-5 h-5" />
     </button>

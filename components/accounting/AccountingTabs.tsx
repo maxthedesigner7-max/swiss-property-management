@@ -553,7 +553,7 @@ function H() {
             className={cn(
               "rounded-xl border p-4",
               f.summary.net >= 0
-                ? "border-blue-100 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-900/40"
+                ? "border-brand-100 bg-brand-50 dark:bg-brand-950/20 dark:border-brand-900/40"
                 : "border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-900/40",
             )}
           >
@@ -561,7 +561,7 @@ function H() {
               className={cn(
                 "text-xs font-medium uppercase tracking-wide",
                 f.summary.net >= 0
-                  ? "text-blue-700 dark:text-blue-400"
+                  ? "text-brand-700 dark:text-brand-400"
                   : "text-red-700 dark:text-red-400",
               )}
             >
@@ -572,7 +572,7 @@ function H() {
               className={cn(
                 "text-xl font-bold mt-1",
                 f.summary.net >= 0
-                  ? "text-blue-800 dark:text-blue-300"
+                  ? "text-brand-800 dark:text-brand-300"
                   : "text-red-800 dark:text-red-300",
               )}
             >
@@ -607,7 +607,7 @@ function H() {
                 <th className="text-right px-4 py-3 font-medium text-zinc-600 dark:text-zinc-400">
                   Amount
                 </th>
-                <th className="text-right px-4 py-3 font-medium text-blue-600 dark:text-blue-400">
+                <th className="text-right px-4 py-3 font-medium text-brand-600 dark:text-brand-400">
                   Balance
                 </th>
               </tr>
@@ -646,9 +646,9 @@ function H() {
                   </td>
                   <td
                     className={cn(
-                      "px-4 py-3 text-right font-semibold bg-blue-50 dark:bg-blue-950/20",
+                      "px-4 py-3 text-right font-semibold bg-brand-50 dark:bg-brand-950/20",
                       e.balance >= 0
-                        ? "text-blue-700 dark:text-blue-400"
+                        ? "text-brand-700 dark:text-brand-400"
                         : "text-red-600 dark:text-red-400",
                     )}
                   >
@@ -1037,7 +1037,7 @@ function K() {
                         href={`/api/accounting/journal/${e.id}/pdf`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-full bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 px-2.5 py-0.5 font-mono text-xs text-blue-700 dark:text-blue-400 font-medium hover:bg-blue-100 dark:hover:bg-blue-950/50"
+                        className="inline-flex items-center gap-1 rounded-full bg-brand-50 dark:bg-brand-950/30 border border-brand-200 dark:border-brand-800 px-2.5 py-0.5 font-mono text-xs text-brand-700 dark:text-brand-400 font-medium hover:bg-brand-100 dark:hover:bg-brand-950/50"
                       >
                         <Receipt className="w-3 h-3" />
                         {e.invoiceNumber}

@@ -47,31 +47,19 @@ function CC() {
   };
   return (
     <AuthBackdrop>
-      <div className="dash-enter w-full max-w-md">
-        <div className="bg-white rounded-3xl shadow-2xl shadow-black/40 ring-1 ring-white/10 overflow-hidden">
-          <div
-            style={{
-              height: 140,
-              backgroundImage: "url('/logo.png')",
-              backgroundSize: "50%",
-              backgroundRepeat: "no-repeat",
-              backgroundPosition: "center",
-            }}
-            className="logo-plate"
-            role="img"
-            aria-label="Swiss Properties"
-          />
-          <div className="px-8 py-6">
+      <div className="w-full">
+        <div>
+          <div>
             {y ? (
               <div className="text-center py-4">
                 <CheckCircle className="w-14 h-14 text-green-500 mx-auto mb-4" />
-                <h2 className="text-xl font-bold text-gray-900 mb-2">Password reset!</h2>
+                <h1 className="font-display text-[28px] font-bold leading-tight tracking-[-0.02em] text-zinc-950 dark:text-zinc-50 mb-2">Password reset!</h1>
                 <p className="text-sm text-gray-500">Redirecting you to login…</p>
               </div>
             ) : (
               <>
-                <h2 className="text-xl font-bold text-gray-900 mb-1">Set new password</h2>
-                <p className="text-sm text-gray-500 mb-6">
+                <h1 className="font-display text-[28px] font-bold leading-tight tracking-[-0.02em] text-zinc-950 dark:text-zinc-50 mb-2">Set new password</h1>
+                <p className="text-[15px] text-zinc-600 dark:text-zinc-400 mb-8">
                   Choose a new password for your admin account.
                 </p>
                 {!c && (

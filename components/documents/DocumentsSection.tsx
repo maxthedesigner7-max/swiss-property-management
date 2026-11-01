@@ -134,7 +134,7 @@ function M({ onSubmit, onCancel, saving }) {
         </Label>
         <label
           htmlFor="doc-file"
-          className={`flex flex-col items-center justify-center gap-2 border-2 border-dashed rounded-lg p-6 cursor-pointer transition-colors ${d ? "border-emerald-400 dark:border-emerald-600 bg-emerald-50 dark:bg-emerald-950/20" : "border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/20"}`}
+          className={`flex flex-col items-center justify-center gap-2 border-2 border-dashed rounded-lg p-6 cursor-pointer transition-colors ${d ? "border-emerald-400 dark:border-emerald-600 bg-emerald-50 dark:bg-emerald-950/20" : "border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-950/20"}`}
         >
           <UploadSimple
             className={`w-6 h-6 ${d ? "text-emerald-500 dark:text-emerald-400" : "text-zinc-400"}`}
@@ -326,7 +326,7 @@ export function DocumentsSection({
                     href={e.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 truncate"
+                    className="text-sm font-medium text-brand-600 dark:text-brand-400 hover:underline flex items-center gap-1 truncate"
                   >
                     {e.name}
                     <ArrowSquareOut className="w-3 h-3 flex-shrink-0" />
@@ -339,7 +339,7 @@ export function DocumentsSection({
                   ) {
                     switch (e) {
                       case "LEASE":
-                        return "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300";
+                        return "bg-brand-100 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300";
                       case "RECEIPT":
                         return "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300";
                       case "PHOTO":

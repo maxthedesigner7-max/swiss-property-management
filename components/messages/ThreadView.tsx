@@ -46,7 +46,7 @@ export function ThreadView({ threadId }) {
       <div className="mb-4">
         <Link
           href="/messages"
-          className="flex items-center gap-1 text-sm text-blue-600 dark:text-blue-400 hover:underline mb-3"
+          className="flex items-center gap-1 text-sm text-brand-600 dark:text-brand-400 hover:underline mb-3"
         >
           <ArrowLeft className="w-4 h-4" />
           {" Back to messages"}
@@ -63,11 +63,11 @@ export function ThreadView({ threadId }) {
             className={`flex ${e.senderType === "ADMIN" ? "justify-end" : "justify-start"}`}
           >
             <div
-              className={`max-w-[70%] rounded-2xl px-4 py-3 ${e.senderType === "ADMIN" ? "bg-blue-600 text-white rounded-br-sm" : "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 rounded-bl-sm"}`}
+              className={`max-w-[70%] rounded-2xl px-4 py-3 ${e.senderType === "ADMIN" ? "bg-brand-500 text-zinc-950 rounded-br-sm" : "bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 rounded-bl-sm"}`}
             >
               <p className="text-sm">{e.body}</p>
               <p
-                className={`text-xs mt-1 ${e.senderType === "ADMIN" ? "text-blue-200" : "text-zinc-400 dark:text-zinc-500"}`}
+                className={`text-xs mt-1 ${e.senderType === "ADMIN" ? "text-zinc-900/75" : "text-zinc-400 dark:text-zinc-500"}`}
               >
                 {formatDistanceToNow(new Date(e.createdAt), { addSuffix: true })}
               </p>

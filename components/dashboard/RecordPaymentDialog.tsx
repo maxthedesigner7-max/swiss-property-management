@@ -127,8 +127,8 @@ export function RecordPaymentDialog({ open, onClose, onSuccess }) {
       <div className="relative z-10 w-full max-w-md rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 shadow-2xl">
         <div className="flex items-center justify-between px-6 pt-5 pb-4 border-b border-zinc-100 dark:border-zinc-800">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/40 flex items-center justify-center">
-              <CreditCard className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+            <div className="w-9 h-9 rounded-xl bg-brand-50 dark:bg-brand-950/40 flex items-center justify-center">
+              <CreditCard className="w-5 h-5 text-brand-600 dark:text-brand-400" />
             </div>
             <div>
               <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
@@ -183,7 +183,7 @@ export function RecordPaymentDialog({ open, onClose, onSuccess }) {
                   D();
                   onClose();
                 }}
-                className="px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 transition-colors"
+                className="px-4 py-2 rounded-lg text-sm font-medium bg-brand-500 text-zinc-950 hover:bg-brand-400 transition-colors"
               >
                 Done
               </button>
@@ -198,7 +198,7 @@ export function RecordPaymentDialog({ open, onClose, onSuccess }) {
               <select id="record-payment-dialog-tenant-lease"
                 value={d}
                 onChange={(e) => u(e.target.value)}
-                className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500"
               >
                 <option value="">Select tenant…</option>
                 {c.map((e) => (
@@ -224,7 +224,7 @@ export function RecordPaymentDialog({ open, onClose, onSuccess }) {
                   value={m}
                   onChange={(e) => x(e.target.value)}
                   placeholder="0.00"
-                  className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
               </div>
               <div>
@@ -234,7 +234,7 @@ export function RecordPaymentDialog({ open, onClose, onSuccess }) {
                 <select id="record-payment-dialog-status"
                   value={h}
                   onChange={(e) => CP(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500"
                 >
                   <option value="PAID">Paid</option>
                   <option value="PARTIAL">Partial</option>
@@ -254,7 +254,7 @@ export function RecordPaymentDialog({ open, onClose, onSuccess }) {
                   value={b}
                   onChange={(e) => g(e.target.value)}
                   placeholder="0.00"
-                  className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
                 {
                   ((i = parseFloat(m)),
@@ -277,7 +277,7 @@ export function RecordPaymentDialog({ open, onClose, onSuccess }) {
                   type="date"
                   value={f}
                   onChange={(e) => v(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
               </div>
               {(h === "PAID" || h === "PARTIAL") && (
@@ -289,7 +289,7 @@ export function RecordPaymentDialog({ open, onClose, onSuccess }) {
                     type="date"
                     value={y}
                     onChange={(e) => j(e.target.value)}
-                    className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500"
                   />
                 </div>
               )}
@@ -308,8 +308,8 @@ export function RecordPaymentDialog({ open, onClose, onSuccess }) {
                       className={cn(
                         "py-2 rounded-lg border text-xs font-medium transition-all",
                         z === e
-                          ? "bg-blue-600 border-blue-600 text-white"
-                          : "border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:border-blue-400 hover:text-blue-600",
+                          ? "bg-brand-500 border-brand-500 text-zinc-950"
+                          : "border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:border-brand-400 hover:text-brand-600",
                       )}
                     >
                       {e === "BANK_TRANSFER"
@@ -332,7 +332,7 @@ export function RecordPaymentDialog({ open, onClose, onSuccess }) {
                 onChange={(e) => A(e.target.value)}
                 rows={2}
                 placeholder="e.g. Cash received at office, receipt #123"
-                className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 px-3 py-2.5 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-zinc-300 dark:placeholder:text-zinc-600"
+                className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-zinc-900 dark:text-zinc-100 px-3 py-2.5 resize-none focus:outline-none focus:ring-2 focus:ring-brand-500 placeholder:text-zinc-300 dark:placeholder:text-zinc-600"
               />
             </div>
             {S && (
@@ -354,7 +354,7 @@ export function RecordPaymentDialog({ open, onClose, onSuccess }) {
               <button
                 type="submit"
                 disabled={C}
-                className="px-5 py-2 rounded-lg text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="px-5 py-2 rounded-lg text-sm font-semibold bg-brand-500 text-zinc-950 hover:bg-brand-400 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
               >
                 {C ? "Saving…" : "Record Payment"}
               </button>

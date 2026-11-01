@@ -22,7 +22,7 @@ function CF({ name, description, stats, isCurrent, loading, disabled, accent, ma
       className={cn(
         "dash-card dash-card--interactive group relative flex flex-col gap-4 text-left rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm px-6 py-6 transition-all duration-200",
         "hover:-translate-y-1 hover:shadow-lg hover:border-zinc-300 dark:hover:border-zinc-700",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500",
         disabled && "opacity-60 cursor-not-allowed hover:translate-y-0 hover:shadow-sm",
       )}
     >
@@ -47,7 +47,7 @@ function CF({ name, description, stats, isCurrent, loading, disabled, accent, ma
         className={cn(
           "flex items-center gap-1.5 text-sm font-semibold transition-opacity",
           accent === "blue"
-            ? "text-blue-600 dark:text-blue-400"
+            ? "text-brand-600 dark:text-brand-400"
             : "text-amber-600 dark:text-amber-400",
           loading ? "opacity-100" : "opacity-0 group-hover:opacity-100",
         )}
@@ -124,13 +124,13 @@ export function WorkspacePicker({ swissProperties, swissHomes, currentBrand }) {
         <span aria-hidden="true" className="dash-hero-glow -bottom-40 -right-24 h-[28rem] w-[28rem] bg-fuchsia-500/25 [animation-delay:-6s]" />
         <span aria-hidden="true" className="dash-hero-glow -top-40 left-1/3 h-80 w-80 bg-violet-500/30 [animation-delay:-11s]" />
         <div className="dash-enter text-center mb-10 relative">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-200 mb-3">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-200 mb-3">
             One login, two portfolios
           </p>
           <h1 className="text-2xl sm:text-4xl font-semibold tracking-tight text-white mb-3">
             Which workspace would you like to open?
           </h1>
-          <p className="text-sm text-blue-100/75 max-w-md mx-auto">
+          <p className="text-sm text-brand-100/75 max-w-md mx-auto">
             Pick a workspace to continue — everything inside will be scoped to it. You can switch
             anytime from the top bar.
           </p>

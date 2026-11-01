@@ -112,7 +112,7 @@ const A = {
     label: "All Tenants",
     sub: "Everyone with an email address",
     icon: Users,
-    color: "border-blue-200 bg-blue-50 dark:bg-blue-950/30 hover:border-blue-400",
+    color: "border-brand-200 bg-brand-50 dark:bg-brand-950/30 hover:border-brand-400",
     countKey: "all",
   },
   overdue: {
@@ -205,7 +205,7 @@ function L() {
       )}
       <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-5">
         <div className="flex items-center gap-2 mb-4">
-          <span className="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 text-xs font-bold flex items-center justify-center">
+          <span className="w-6 h-6 rounded-full bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300 text-xs font-bold flex items-center justify-center">
             1
           </span>
           <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">Choose Recipients</h3>
@@ -220,21 +220,21 @@ function L() {
               <button
                 key={t}
                 onClick={() => n(t)}
-                className={`flex flex-col items-start p-3 rounded-xl border-2 text-left transition-all ${c ? "border-blue-500 bg-blue-50 dark:bg-blue-950/40" : l.color}`}
+                className={`flex flex-col items-start p-3 rounded-xl border-2 text-left transition-all ${c ? "border-brand-500 bg-brand-50 dark:bg-brand-950/40" : l.color}`}
               >
                 <CS
-                  className={`w-4 h-4 mb-1.5 ${c ? "text-blue-600 dark:text-blue-400" : "text-zinc-500"}`}
+                  className={`w-4 h-4 mb-1.5 ${c ? "text-brand-600 dark:text-brand-400" : "text-zinc-500"}`}
                   weight="duotone"
                 />
                 <p
-                  className={`text-xs font-semibold leading-tight ${c ? "text-blue-800 dark:text-blue-300" : "text-zinc-800 dark:text-zinc-200"}`}
+                  className={`text-xs font-semibold leading-tight ${c ? "text-brand-800 dark:text-brand-300" : "text-zinc-800 dark:text-zinc-200"}`}
                 >
                   {l.label}
                 </p>
                 <p className="text-[10px] text-zinc-400 mt-0.5 leading-tight">{l.sub}</p>
                 {i !== null && (
                   <span
-                    className={`mt-2 text-xs font-bold px-1.5 py-0.5 rounded-md ${c ? "bg-blue-200 dark:bg-blue-900/60 text-blue-800 dark:text-blue-300" : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400"}`}
+                    className={`mt-2 text-xs font-bold px-1.5 py-0.5 rounded-md ${c ? "bg-brand-200 dark:bg-brand-900/60 text-brand-800 dark:text-brand-300" : "bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400"}`}
                   >
                     {i}
                     {" tenant"}
@@ -248,7 +248,7 @@ function L() {
       </div>
       <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-5">
         <div className="flex items-center gap-2 mb-4">
-          <span className="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 text-xs font-bold flex items-center justify-center">
+          <span className="w-6 h-6 rounded-full bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300 text-xs font-bold flex items-center justify-center">
             2
           </span>
           <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">Choose a Template</h3>
@@ -262,9 +262,9 @@ function L() {
                 c(e.subject);
                 o(e.body);
               }}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/30 transition-colors"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-700 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:border-brand-400 hover:bg-brand-50 dark:hover:bg-brand-950/30 transition-colors"
             >
-              <Sparkle className="w-3 h-3 text-blue-500" />
+              <Sparkle className="w-3 h-3 text-brand-500" />
               {e.label}
             </button>
           ))}
@@ -272,7 +272,7 @@ function L() {
       </div>
       <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-5 space-y-4">
         <div className="flex items-center gap-2 mb-1">
-          <span className="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 text-xs font-bold flex items-center justify-center">
+          <span className="w-6 h-6 rounded-full bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300 text-xs font-bold flex items-center justify-center">
             3
           </span>
           <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">Compose Email</h3>
@@ -499,7 +499,7 @@ export function MessageCenter() {
               {F.map((t) => (
                 <div
                   key={t.id}
-                  className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-4 hover:border-blue-300 hover:shadow-sm transition-all cursor-pointer"
+                  className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 p-4 hover:border-brand-300 hover:shadow-sm transition-all cursor-pointer"
                   onClick={() => e.push(`/messages/${t.id}`)}
                 >
                   <div className="flex items-start justify-between gap-4">
@@ -508,7 +508,7 @@ export function MessageCenter() {
                         <span className="font-medium text-zinc-900 dark:text-zinc-100 truncate">
                           {t.subject}
                         </span>
-                        <span className="text-xs bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded-full flex-shrink-0">
+                        <span className="text-xs bg-brand-50 dark:bg-brand-950/40 text-brand-700 dark:text-brand-300 px-2 py-0.5 rounded-full flex-shrink-0">
                           {t._count.messages}
                           {" msg"}
                           {t._count.messages !== 1 ? "s" : ""}

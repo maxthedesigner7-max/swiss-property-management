@@ -227,14 +227,14 @@ function CK({ lease, onCollapse }) {
             )}
           </Button>
         </div>
-        <div className="flex-1 min-w-[240px] bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900/40 rounded-lg p-4">
+        <div className="flex-1 min-w-[240px] bg-brand-50 dark:bg-brand-950/20 border border-brand-200 dark:border-brand-900/40 rounded-lg p-4">
           <div className="flex items-start gap-2 mb-3">
-            <FileText className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" />
+            <FileText className="w-5 h-5 text-brand-600 dark:text-brand-400 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm font-semibold text-blue-900 dark:text-blue-300">
+              <p className="text-sm font-semibold text-brand-900 dark:text-brand-300">
                 Annual Tenancy Agreement
               </p>
-              <p className="text-xs text-blue-700 dark:text-blue-400 mt-0.5">
+              <p className="text-xs text-brand-700 dark:text-brand-400 mt-0.5">
                 Fixed 12-month contract with annual rent total, monthly installment breakdown, and
                 90-day notice clause.
               </p>
@@ -418,7 +418,7 @@ export function ContractGenerator() {
     <div className="flex-1 p-6 space-y-5 max-w-5xl">
       <div>
         <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-          <FileText className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+          <FileText className="w-6 h-6 text-brand-600 dark:text-brand-400" />
           Contract Generator
         </h1>
         <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1">
@@ -439,7 +439,7 @@ export function ContractGenerator() {
           <button
             key={e}
             onClick={() => x(e)}
-            className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${m === e ? "bg-blue-600 text-white" : "bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800"}`}
+            className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${m === e ? "bg-brand-500 text-zinc-950" : "bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800"}`}
           >
             {e === "ALL" ? "All Leases" : e.charAt(0) + e.slice(1).toLowerCase()}
           </button>
@@ -465,7 +465,7 @@ export function ContractGenerator() {
               <button
                 key={e.id}
                 onClick={() => j(e.id)}
-                className="w-full text-left bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:border-blue-300 dark:hover:border-blue-700 hover:shadow-sm transition-all px-5 py-3.5 flex items-center gap-4"
+                className="w-full text-left bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:border-brand-300 dark:hover:border-brand-700 hover:shadow-sm transition-all px-5 py-3.5 flex items-center gap-4"
               >
                 <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center flex-shrink-0">
                   <User className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />

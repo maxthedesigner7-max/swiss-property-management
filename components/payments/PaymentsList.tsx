@@ -57,7 +57,7 @@ function E(e) {
 }
 // Tenant initials: one accent colour for everyone (no per-letter colours).
 function V(e) {
-  return "bg-blue-50 text-blue-700 dark:bg-blue-500/10 dark:text-blue-300";
+  return "bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300";
 }
 function A(e) {
   return e === "PAID"
@@ -347,8 +347,8 @@ export function PaymentsList() {
         <StatTile index={3} tone="amber" icon={<Clock weight="duotone" />} label="Pending" value={eg} format={formatCurrency} />
       </div>
       {B.size > 0 && (
-        <div className="flex items-center gap-3 mb-4 p-3 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-xl flex-wrap">
-          <span className="text-sm font-medium text-blue-700 dark:text-blue-300">
+        <div className="flex items-center gap-3 mb-4 p-3 bg-brand-50 dark:bg-brand-950/40 border border-brand-200 dark:border-brand-800 rounded-xl flex-wrap">
+          <span className="text-sm font-medium text-brand-700 dark:text-brand-300">
             {B.size}
             {" selected"}
           </span>
@@ -423,7 +423,7 @@ export function PaymentsList() {
                 en("asc");
               }
             }}
-            className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors border ${ea === e ? "bg-blue-50 border-blue-300 text-blue-700 dark:bg-blue-950/40 dark:border-blue-800 dark:text-blue-300" : "bg-white border-zinc-200 text-zinc-500 hover:bg-zinc-50 dark:bg-zinc-900 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"}`}
+            className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors border ${ea === e ? "bg-brand-50 border-brand-300 text-brand-700 dark:bg-brand-950/40 dark:border-brand-800 dark:text-brand-300" : "bg-white border-zinc-200 text-zinc-500 hover:bg-zinc-50 dark:bg-zinc-900 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"}`}
           >
             {e === "dueDate" ? "Due Date" : e.charAt(0).toUpperCase() + e.slice(1)}
             {ea === e && <ArrowsDownUp className="w-3 h-3" />}
@@ -472,10 +472,10 @@ export function PaymentsList() {
                 _(new Set(e));
               }
             }}
-            className="flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-blue-600 dark:text-zinc-400 dark:hover:text-blue-400 transition-colors pr-3 mr-1 border-r border-zinc-200 dark:border-zinc-700"
+            className="flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-brand-600 dark:text-zinc-400 dark:hover:text-brand-400 transition-colors pr-3 mr-1 border-r border-zinc-200 dark:border-zinc-700"
           >
             {ev.length > 0 && ev.every((e) => B.has(e.id)) ? (
-              <CheckSquare className="w-4 h-4 text-blue-600" />
+              <CheckSquare className="w-4 h-4 text-brand-600" />
             ) : (
               <Square className="w-4 h-4" />
             )}
@@ -585,7 +585,7 @@ export function PaymentsList() {
                   return (
                     <div
                       key={e.id}
-                      className={`flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:flex-nowrap hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors ${B.has(e.id) ? "bg-blue-50 dark:bg-blue-950/30" : ""}`}
+                      className={`flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:flex-nowrap hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors ${B.has(e.id) ? "bg-brand-50 dark:bg-brand-950/30" : ""}`}
                     >
                       <button role="checkbox" aria-checked={B.has(e.id)} aria-label={`Select payment from ${e.lease.tenant.firstName} ${e.lease.tenant.lastName}, due ${formatDate(e.dueDate)}`}
                         type="button"
@@ -593,10 +593,10 @@ export function PaymentsList() {
                           t.stopPropagation();
                           eA(e.id);
                         }}
-                        className="flex items-center justify-center text-zinc-400 hover:text-blue-600 transition-colors flex-shrink-0"
+                        className="flex items-center justify-center text-zinc-400 hover:text-brand-600 transition-colors flex-shrink-0"
                       >
                         {B.has(e.id) ? (
-                          <CheckSquare className="w-4 h-4 text-blue-600" />
+                          <CheckSquare className="w-4 h-4 text-brand-600" />
                         ) : (
                           <Square className="w-4 h-4" />
                         )}
@@ -708,7 +708,7 @@ export function PaymentsList() {
                     return (
                       <div
                         key={e.id}
-                        className={`flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:flex-nowrap hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors ${B.has(e.id) ? "bg-blue-50 dark:bg-blue-950/30" : ""}`}
+                        className={`flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:flex-nowrap hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors ${B.has(e.id) ? "bg-brand-50 dark:bg-brand-950/30" : ""}`}
                       >
                         <button role="checkbox" aria-checked={B.has(e.id)} aria-label={`Select payment from ${e.lease.tenant.firstName} ${e.lease.tenant.lastName}, due ${formatDate(e.dueDate)}`}
                           type="button"
@@ -716,10 +716,10 @@ export function PaymentsList() {
                             t.stopPropagation();
                             eA(e.id);
                           }}
-                          className="flex items-center justify-center text-zinc-400 hover:text-blue-600 transition-colors flex-shrink-0"
+                          className="flex items-center justify-center text-zinc-400 hover:text-brand-600 transition-colors flex-shrink-0"
                         >
                           {B.has(e.id) ? (
-                            <CheckSquare className="w-4 h-4 text-blue-600" />
+                            <CheckSquare className="w-4 h-4 text-brand-600" />
                           ) : (
                             <Square className="w-4 h-4" />
                           )}
@@ -794,7 +794,7 @@ export function PaymentsList() {
                               </a>
                               <Link
                                 href={`/payments/${e.id}`}
-                                className="text-xs text-blue-600 hover:underline"
+                                className="text-xs text-brand-600 hover:underline"
                                 onClick={(e) => e.stopPropagation()}
                               >
                                 View →
@@ -806,7 +806,7 @@ export function PaymentsList() {
                             e.status !== "PAID" && (
                               <Link
                                 href={`/payments/${e.id}`}
-                                className="text-xs text-blue-600 hover:underline"
+                                className="text-xs text-brand-600 hover:underline"
                                 onClick={(e) => e.stopPropagation()}
                               >
                                 View →

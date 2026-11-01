@@ -178,7 +178,7 @@ export function CompanySettingsPanel() {
           status === "on"
             ? "border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-100"
             : status === "scheduled"
-              ? "border-blue-200 bg-blue-50 text-blue-900 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-100"
+              ? "border-brand-200 bg-brand-50 text-brand-900 dark:border-brand-500/30 dark:bg-brand-500/10 dark:text-brand-100"
               : "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100"
         }`}
         role="status"
@@ -220,7 +220,7 @@ export function CompanySettingsPanel() {
 
       <Card className="p-6">
         <div className="mb-5 flex items-start gap-3">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-100 dark:bg-blue-500/10 dark:text-blue-300 dark:ring-blue-400/20">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-100 dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-400/20">
             <Buildings className="h-[18px] w-[18px]" />
           </span>
           <div>
@@ -257,7 +257,7 @@ export function CompanySettingsPanel() {
 
       <Card className="p-6">
         <div className="mb-5 flex items-start gap-3">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-100 dark:bg-blue-500/10 dark:text-blue-300 dark:ring-blue-400/20">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700 ring-1 ring-inset ring-brand-100 dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-400/20">
             <Receipt className="h-[18px] w-[18px]" />
           </span>
           <div className="flex-1">
@@ -272,7 +272,7 @@ export function CompanySettingsPanel() {
           <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-[var(--dash-card-border)] p-3">
             <input
               type="checkbox"
-              className="h-4 w-4 accent-blue-600"
+              className="h-4 w-4 accent-brand-600"
               checked={form.vatRegistered}
               disabled={readOnly}
               onChange={(event) => update({ vatRegistered: event.target.checked })}
@@ -421,7 +421,7 @@ export function CompanySettingsPanel() {
                 </div>
                 <Link
                   href={`/leases/${lease.id}`}
-                  className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-blue-700 hover:underline dark:text-blue-300"
+                  className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300"
                 >
                   Open lease <ArrowRight className="h-3.5 w-3.5" />
                 </Link>

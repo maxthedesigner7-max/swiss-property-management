@@ -1,4 +1,5 @@
 "use client";
+import { cn } from "@/lib/utils";
 import { useEffect, useRef, useState } from "react";
 
 /** True when the viewer's system asks for less motion. Always false on the server and first render. */
@@ -58,7 +59,7 @@ export function AnimatedNumber({
 }) {
   const current = useCountUp(value);
   return (
-    <span className={className}>
+    <span className={cn("relative", className)}>
       <span aria-hidden="true">{format(current)}</span>
       <span className="sr-only">{format(value)}</span>
     </span>

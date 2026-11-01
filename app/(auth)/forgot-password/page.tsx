@@ -31,34 +31,22 @@ export default function ForgotPasswordPage() {
   };
   return (
     <AuthBackdrop>
-      <div className="dash-enter w-full max-w-md">
-        <div className="bg-white rounded-3xl shadow-2xl shadow-black/40 ring-1 ring-white/10 overflow-hidden">
-          <div
-            style={{
-              height: 140,
-              backgroundImage: "url('/logo.png')",
-              backgroundSize: "50%",
-              backgroundRepeat: "no-repeat",
-              backgroundPosition: "center",
-            }}
-            className="logo-plate"
-            role="img"
-            aria-label="Swiss Properties"
-          />
-          <div className="px-8 py-6">
+      <div className="w-full">
+        <div>
+          <div>
             {CP ? (
               <div className="text-center py-4">
-                <div className="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Envelope className="w-7 h-7 text-blue-600" />
+                <div className="w-14 h-14 bg-brand-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Envelope className="w-7 h-7 text-brand-600" />
                 </div>
-                <h2 className="text-xl font-bold text-gray-900 mb-2">Check your email</h2>
-                <p className="text-sm text-gray-500 mb-6">
+                <h1 className="font-display text-[28px] font-bold leading-tight tracking-[-0.02em] text-zinc-950 dark:text-zinc-50 mb-2">Check your email</h1>
+                <p className="text-[15px] text-zinc-600 dark:text-zinc-400 mb-8">
                   {"If an account with "}
                   <strong>{e}</strong>exists, we've sent a reset link. It expires in 1 hour.
                 </p>
                 <Link
                   href="/login"
-                  className="text-sm text-blue-600 hover:underline flex items-center justify-center gap-1"
+                  className="text-sm font-semibold text-brand-ink hover:underline flex items-center justify-center gap-1"
                 >
                   <ArrowLeft className="w-4 h-4" />
                   {" Back to login"}
@@ -66,8 +54,8 @@ export default function ForgotPasswordPage() {
               </div>
             ) : (
               <>
-                <h2 className="text-xl font-bold text-gray-900 mb-1">Forgot password?</h2>
-                <p className="text-sm text-gray-500 mb-6">
+                <h1 className="font-display text-[28px] font-bold leading-tight tracking-[-0.02em] text-zinc-950 dark:text-zinc-50 mb-2">Forgot password?</h1>
+                <p className="text-[15px] text-zinc-600 dark:text-zinc-400 mb-8">
                   Enter your email and we'll send a reset link.
                 </p>
                 <form onSubmit={y} className="space-y-4">
@@ -97,7 +85,7 @@ export default function ForgotPasswordPage() {
                 <div className="mt-4 text-center">
                   <Link
                     href="/login"
-                    className="text-sm text-blue-600 hover:underline flex items-center justify-center gap-1"
+                    className="text-sm font-semibold text-brand-ink hover:underline flex items-center justify-center gap-1"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     {" Back to login"}

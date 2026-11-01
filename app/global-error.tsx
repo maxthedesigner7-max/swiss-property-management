@@ -36,7 +36,7 @@ export default function RootGlobalError({ error, reset }: { error: Error & { dig
             </p>
             <button
               onClick={reset}
-              className="bg-blue-600 text-white px-6 py-2.5 rounded-xl font-medium hover:bg-blue-700 transition-colors"
+              className="bg-brand-500 text-zinc-950 px-6 py-2.5 rounded-xl font-medium hover:bg-brand-400 transition-colors"
             >
               Try again
             </button>

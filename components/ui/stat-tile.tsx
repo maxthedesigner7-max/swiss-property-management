@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 export type StatTone = "blue" | "emerald" | "rose" | "amber" | "violet" | "sky" | "zinc";
 
 // One accent for every icon chip (user 2026-11-01: no mixed colours); status colours live on badges.
-const ACCENT_CHIP = "bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-100 dark:bg-blue-500/10 dark:text-blue-300 dark:ring-blue-400/20";
+const ACCENT_CHIP = "bg-brand-50 text-brand-500 ring-1 ring-inset ring-brand-100 dark:bg-brand-500/10 dark:text-brand-400 dark:ring-brand-400/20";
 const TONE_CLASSES: Record<StatTone, string> = {
   blue: ACCENT_CHIP,
   emerald: ACCENT_CHIP,
@@ -60,7 +60,7 @@ export function StatTile({
         </span>
         {badge}
       </div>
-      <p className="mt-3 truncate text-lg font-semibold tracking-tight text-zinc-900 sm:text-2xl dark:text-zinc-50">
+      <p className="mt-3 break-words font-display text-lg font-bold tracking-[-0.02em] text-zinc-950 sm:text-xl xl:text-2xl dark:text-zinc-50">
         {text ?? <AnimatedNumber value={value ?? 0} format={format} />}
       </p>
       <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">{label}</p>

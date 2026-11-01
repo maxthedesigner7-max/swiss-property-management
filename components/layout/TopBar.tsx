@@ -1,10 +1,11 @@
 "use client";
-// Reconstructed from the production build (module 614642).
-import { CaretRight, House } from "@phosphor-icons/react";
+import { CaretRight } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useWorkspaceName } from "@/components/layout/WorkspaceContext";
 import { cn } from "@/lib/utils";
-const i = {
+
+const SECTION_LABELS: Record<string, string> = {
   tenants: "Tenants",
   payments: "Payments",
   leases: "Leases",
@@ -17,7 +18,6 @@ const i = {
   inspections: "Inspections",
   vendors: "Vendors",
   accounting: "Accounting",
-  payments2: "Payments",
   billing: "Billing",
   cheques: "Cheques",
   "deposit-refunds": "Deposit Refunds",
@@ -35,6 +35,7 @@ const i = {
   utilities: "Utilities",
   booking: "Booking.com",
   airbnb: "Airbnb",
+  collections: "Collections",
   new: "New",
   edit: "Edit",
   import: "Import",
@@ -47,56 +48,45 @@ const LINKABLE_SECTIONS = new Set([
 const isLinkable = (href: string) =>
   href === "/" || LINKABLE_SECTIONS.has(href) || /^\/(properties|tenants|leases|payments|messages|units)\/[^/]+$/.test(href);
 
-function CC({ className }) {
-  const d = (function (e) {
-    const a = e.split("/").filter(Boolean);
-    const t = [{ label: "Dashboard", href: "/" }];
-    let l = "";
-    for (let e = 0; e < a.length; e++) {
-      const n = a[e];
-      l += `/${n}`;
-      if (/^[a-z0-9]{20,}$/i.test(n) || /^[0-9a-f-]{36}$/i.test(n)) {
-        t.push({ label: "Details", href: l });
-      } else {
-        t.push({
-          label: i[n] ?? n.charAt(0).toUpperCase() + n.slice(1).replace(/-/g, " "),
-          href: l,
-        });
-      }
-    }
-    return t;
-  })(usePathname());
-  return d.length <= 1 ? null : (
-    <nav aria-label="Breadcrumb" className={cn("flex items-center gap-1 text-xs", className)}>
-      {d.map((e, l) => {
-        const s = l === d.length - 1;
+function crumbsFor(pathname: string) {
+  const segments = pathname.split("/").filter(Boolean);
+  const crumbs: { label: string; href: string }[] = [];
+  let href = "";
+  for (const segment of segments) {
+    href += `/${segment}`;
+    const isId = /^[a-z0-9]{20,}$/i.test(segment) || /^[0-9a-f-]{36}$/i.test(segment);
+    crumbs.push({
+      label: isId ? "Details" : (SECTION_LABELS[segment] ?? segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, " ")),
+      href: href,
+    });
+  }
+  return crumbs.length ? crumbs : [{ label: "Dashboard", href: "/" }];
+}
+
+/** "Swiss Properties › Payments › Details": the workspace first (links to the dashboard). */
+export function Breadcrumbs({ className }: { className?: string }) {
+  const workspace = useWorkspaceName();
+  const crumbs = crumbsFor(usePathname());
+  return (
+    <nav aria-label="Breadcrumb" className={cn("flex min-w-0 items-center gap-1.5 text-[13px]", className)}>
+      <Link href="/" className="shrink-0 text-zinc-600 transition-colors hover:text-brand-ink dark:text-zinc-400">
+        {workspace}
+      </Link>
+      {crumbs.map((crumb, index) => {
+        const last = index === crumbs.length - 1;
         return (
-          <span key={e.href} className="flex items-center gap-1">
-            {l > 0 && <CaretRight className="w-3 h-3 text-zinc-300 dark:text-zinc-600 flex-shrink-0" />}
-            {l === 0 ? (
-              <Link
-                href="/"
-                aria-label="Dashboard"
-                className="text-zinc-500 dark:text-zinc-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-              >
-                <House className="w-3 h-3" />
-              </Link>
-            ) : s || !isLinkable(e.href) ? (
+          <span key={crumb.href} className="flex min-w-0 items-center gap-1.5">
+            <CaretRight className="h-3.5 w-3.5 shrink-0 text-zinc-400 dark:text-zinc-600" aria-hidden="true" />
+            {last || !isLinkable(crumb.href) ? (
               <span
-                aria-current={s ? "page" : undefined}
-                className={cn(
-                  "truncate",
-                  s ? "text-zinc-700 dark:text-zinc-300 font-medium max-w-[160px]" : "text-zinc-500 dark:text-zinc-400 max-w-[120px]",
-                )}
+                aria-current={last ? "page" : undefined}
+                className={cn("truncate", last ? "max-w-[200px] font-semibold text-zinc-950 dark:text-zinc-100" : "max-w-[140px] text-zinc-600 dark:text-zinc-400")}
               >
-                {e.label}
+                {crumb.label}
               </span>
             ) : (
-              <Link
-                href={e.href}
-                className="text-zinc-400 dark:text-zinc-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors truncate max-w-[120px]"
-              >
-                {e.label}
+              <Link href={crumb.href} className="max-w-[140px] truncate text-zinc-600 transition-colors hover:text-brand-ink dark:text-zinc-400">
+                {crumb.label}
               </Link>
             )}
           </span>
@@ -105,16 +95,28 @@ function CC({ className }) {
     </nav>
   );
 }
-export function TopBar({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: React.ReactNode }) {
+
+/** A page's title area: breadcrumbs, title, optional subtitle and actions. */
+export function TopBar({
+  title,
+  subtitle,
+  actions,
+  className,
+}: {
+  title: string;
+  subtitle?: React.ReactNode;
+  actions?: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <header className="shrink-0 px-4 pb-1 pt-5 md:px-6 md:pt-6">
-      <CC className="mb-2" />
+    <header className={cn("shrink-0 px-4 pb-1 pt-5 md:px-6 md:pt-7", className)}>
+      <Breadcrumbs className="mb-2" />
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">{title}</h1>
-          {subtitle && <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{subtitle}</p>}
+          <h1 className="font-display text-2xl font-bold tracking-[-0.02em] text-zinc-950 sm:text-[28px] sm:leading-tight dark:text-zinc-50">{title}</h1>
+          {subtitle && <p className="mt-1.5 text-[14.5px] text-zinc-600 dark:text-zinc-400">{subtitle}</p>}
         </div>
-        {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+        {actions && <div className="flex flex-wrap items-center gap-2.5">{actions}</div>}
       </div>
     </header>
   );

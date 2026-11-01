@@ -75,7 +75,7 @@ function M({ context, fields, values, onChange, onApply }) {
         <div className="flex items-center gap-2">
           <span>Filters</span>
           {g && (
-            <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-xs font-bold">
+            <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-brand-100 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 text-xs font-bold">
               {Object.values(values).filter(Boolean).length}
             </span>
           )}
@@ -98,7 +98,7 @@ function M({ context, fields, values, onChange, onApply }) {
                   <select
                     value={values[e.key] ?? ""}
                     onChange={(t) => f(e.key, t.target.value)}
-                    className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 py-1.5 text-sm bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 py-1.5 text-sm bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
                   >
                     <option value="">All</option>
                     {e.options?.map((e) => (
@@ -113,7 +113,7 @@ function M({ context, fields, values, onChange, onApply }) {
                     value={values[e.key] ?? ""}
                     onChange={(t) => f(e.key, t.target.value)}
                     placeholder={e.placeholder ?? `Funnel by ${e.label.toLowerCase()}…`}
-                    className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 py-1.5 text-sm bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 py-1.5 text-sm bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
                   />
                 )}
               </div>
@@ -149,7 +149,7 @@ function M({ context, fields, values, onChange, onApply }) {
                 value={o}
                 onChange={(e) => u(e.target.value)}
                 placeholder="Name this search…"
-                className="flex-1 rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 py-1.5 text-sm bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="flex-1 rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 py-1.5 text-sm bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
                 onKeyDown={(e) => e.key === "Enter" && b()}
                 autoFocus={true}
               />
@@ -179,7 +179,7 @@ function M({ context, fields, values, onChange, onApply }) {
                         onApply();
                         c(false);
                       }}
-                      className="text-xs text-zinc-700 dark:text-zinc-300 hover:text-blue-700 dark:hover:text-blue-400 font-medium"
+                      className="text-xs text-zinc-700 dark:text-zinc-300 hover:text-brand-700 dark:hover:text-brand-400 font-medium"
                     >
                       {a.name}
                     </button>
@@ -311,7 +311,7 @@ function C({ property }) {
         <div className="mt-auto pt-1">
           <Link
             href={`/properties/${property.id}`}
-            className="inline-flex items-center gap-1 text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
+            className="inline-flex items-center gap-1 text-sm font-medium text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 transition-colors"
           >
             View Details
             <CaretRight className="w-4 h-4" />
@@ -387,7 +387,7 @@ export function PropertiesList({ initialProperties }) {
           {initialProperties.length} {initialProperties.length === 1 ? "property" : "properties"}
           {" in portfolio"}
         </p>
-        <div className="flex items-center gap-2 ml-auto">
+        <div className="flex flex-wrap items-center justify-end gap-2 ml-auto">
           <Select value={V} onValueChange={(e) => Z(e)}>
             <SelectTrigger aria-label="Sort by" className="w-36 h-9 text-sm">
               <SelectValue placeholder="Sort by" />
@@ -560,7 +560,7 @@ export function PropertiesList({ initialProperties }) {
                     <td className="px-4 py-3 text-right">
                       <Link
                         href={`/properties/${e.id}`}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300 transition-colors"
                       >
                         View
                         <CaretRight className="w-3 h-3" />

@@ -1,17 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import NextTopLoader from "nextjs-toploader";
 import { Providers } from "@/app/providers";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 
-const inter = Inter({ subsets: ["latin"] });
+// Body text in Inter; page titles, card titles and key figures in Plus Jakarta Sans (the
+// `font-display` utility). Both are self-hosted by next/font at build time.
+const inter = Inter({ subsets: ["latin"], variable: "--font-body-face" });
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["500", "600", "700", "800"], variable: "--font-display-face" });
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="h-full" suppressHydrationWarning={true}>
+    <html lang="en" className={`h-full ${inter.variable} ${jakarta.variable}`} suppressHydrationWarning={true}>
       <body className={`${inter.className} h-full bg-gray-50 antialiased`}>
-        <NextTopLoader color="#3b82f6" showSpinner={false} height={2} shadow={false} />
+        <NextTopLoader color="#e37016" showSpinner={false} height={2} shadow={false} />
         <ThemeProvider attribute="class" defaultTheme="light" disableTransitionOnChange={true}>
           <Providers>{children}</Providers>
         </ThemeProvider>
@@ -44,4 +47,4 @@ export const metadata: Metadata = {
   },
   appleWebApp: { capable: true, statusBarStyle: "default", title: "Swiss Properties" },
 };
-export const viewport: Viewport = { themeColor: "#2563eb", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#e37016", width: "device-width", initialScale: 1 };

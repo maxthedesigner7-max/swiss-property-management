@@ -232,7 +232,7 @@ function M({ unit }) {
         </div>
         {a ? (
           <div className="flex items-center gap-2 px-4 py-2.5 bg-zinc-50 dark:bg-zinc-800/60 border-t border-zinc-100 dark:border-zinc-800">
-            <div className="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 flex items-center justify-center text-xs font-bold flex-shrink-0">
+            <div className="w-6 h-6 rounded-full bg-brand-100 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 flex items-center justify-center text-xs font-bold flex-shrink-0">
               {getInitials(`${a.firstName} ${a.lastName}`)}
             </div>
             <span className="text-xs text-zinc-600 dark:text-zinc-400 truncate">
@@ -307,7 +307,7 @@ export function PropertyDetail({ id }) {
       case "STUDIO":
       case "PENTHOUSE":
       case "DUPLEX":
-        return "from-blue-400 to-blue-600";
+        return "from-brand-400 to-brand-600";
       case "OFFICE":
         return "from-purple-400 to-purple-600";
       case "RETAIL":
@@ -354,7 +354,7 @@ export function PropertyDetail({ id }) {
                     <button
                       key={a}
                       onClick={() => E(a)}
-                      className={`w-12 h-9 rounded overflow-hidden border-2 transition-all ${N === a ? "border-blue-500 scale-105" : "border-white/40 hover:border-white"}`}
+                      className={`w-12 h-9 rounded overflow-hidden border-2 transition-all ${N === a ? "border-brand-500 scale-105" : "border-white/40 hover:border-white"}`}
                     >
                       <img src={e} alt="thumb" className="w-full h-full object-cover" />
                     </button>
@@ -384,7 +384,7 @@ export function PropertyDetail({ id }) {
               </Button>
             </div>
             <div className="absolute bottom-5 left-6 space-y-2 z-10">
-              <span className="text-xs font-semibold text-white bg-blue-500/90 px-2.5 py-1 rounded-full">
+              <span className="text-xs font-semibold text-white bg-brand-500/90 px-2.5 py-1 rounded-full">
                 {propertyTypeLabel(CP.type)}
               </span>
               <h2 className="text-2xl sm:text-3xl font-bold text-white drop-shadow-sm">

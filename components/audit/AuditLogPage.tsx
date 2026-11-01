@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 const d = {
   CREATE: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
-  UPDATE: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
+  UPDATE: "bg-brand-100 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300",
   DELETE: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
   VIEW: "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400",
   EXPORT: "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300",
@@ -51,7 +51,7 @@ function CX({ details }) {
     <div>
       <button
         onClick={() => a((e) => !e)}
-        className="flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300"
+        className="flex items-center gap-1 text-xs text-brand-600 dark:text-brand-400 hover:text-brand-700 dark:hover:text-brand-300"
       >
         {n ? <CaretDown className="w-3 h-3" /> : <CaretRight className="w-3 h-3" />}
         {n ? "Collapse" : "Expand"}
@@ -171,7 +171,7 @@ export function AuditLogPage() {
                   b(1);
                 }}
                 placeholder="Search by user…"
-                className="pl-8 pr-3 py-1.5 w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="pl-8 pr-3 py-1.5 w-full rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
               />
             </div>
           </div>
@@ -185,7 +185,7 @@ export function AuditLogPage() {
                 z(e.target.value);
                 b(1);
               }}
-              className="rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 py-1.5 text-sm bg-white dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 py-1.5 text-sm bg-white dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 focus:outline-none focus:ring-2 focus:ring-brand-500"
             >
               {u.map((e) => (
                 <option key={e} value={e}>
@@ -204,7 +204,7 @@ export function AuditLogPage() {
                 y(e.target.value);
                 b(1);
               }}
-              className="rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 py-1.5 text-sm bg-white dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 py-1.5 text-sm bg-white dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 focus:outline-none focus:ring-2 focus:ring-brand-500"
             >
               {m.map((e) => (
                 <option key={e} value={e}>
@@ -224,7 +224,7 @@ export function AuditLogPage() {
                 E(e.target.value);
                 b(1);
               }}
-              className="rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 py-1.5 text-sm bg-white dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 py-1.5 text-sm bg-white dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 focus:outline-none focus:ring-2 focus:ring-brand-500"
             />
           </div>
           <div>
@@ -238,7 +238,7 @@ export function AuditLogPage() {
                 D(e.target.value);
                 b(1);
               }}
-              className="rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 py-1.5 text-sm bg-white dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 py-1.5 text-sm bg-white dark:bg-zinc-950 text-zinc-700 dark:text-zinc-300 focus:outline-none focus:ring-2 focus:ring-brand-500"
             />
           </div>
           {T && (
@@ -302,7 +302,7 @@ export function AuditLogPage() {
                       {T && (
                         <button
                           onClick={C}
-                          className="text-blue-600 dark:text-blue-400 text-sm underline"
+                          className="text-brand-600 dark:text-brand-400 text-sm underline"
                         >
                           Clear filters
                         </button>

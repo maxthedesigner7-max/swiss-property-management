@@ -54,7 +54,7 @@ const w = {
     label: "Pending",
   },
   SENT: {
-    cls: "bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400",
+    cls: "bg-brand-100 dark:bg-brand-950/40 text-brand-700 dark:text-brand-400",
     icon: <PaperPlaneTilt className="w-3 h-3" />,
     label: "Sent",
   },
@@ -688,7 +688,7 @@ export function LeaseDetail({ id }) {
                   <p className="text-xs text-muted-foreground">Property</p>
                   <Link
                     href={`/properties/${x.unit.property.id}`}
-                    className="text-sm font-medium text-blue-600 hover:underline"
+                    className="text-sm font-medium text-brand-600 hover:underline"
                   >
                     {x.unit.property.name}
                   </Link>
@@ -697,7 +697,7 @@ export function LeaseDetail({ id }) {
                   <p className="text-xs text-muted-foreground">Unit</p>
                   <Link
                     href={`/units/${x.unit.id}`}
-                    className="text-sm font-medium text-blue-600 hover:underline"
+                    className="text-sm font-medium text-brand-600 hover:underline"
                   >
                     {"Unit "}
                     {x.unit.unitNumber}
@@ -775,7 +775,7 @@ export function LeaseDetail({ id }) {
                       O(true);
                     }
                   }}
-                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                  className="bg-brand-500 hover:bg-brand-400 text-zinc-950"
                 >
                   <ArrowsClockwise className="w-4 h-4" />
                   {" Renew Lease"}

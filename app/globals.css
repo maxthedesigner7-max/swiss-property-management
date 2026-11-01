@@ -22,6 +22,28 @@
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
+  /* The logo orange, by role (switch with the theme): fill for bars, charts and markers; ink for
+     text, icons and buttons (≥4.5:1 on white and on the soft tint); soft for selected/tinted areas. */
+  --color-brand-fill: var(--accent-fill);
+  --color-brand-ink: var(--accent-ink);
+  --color-brand-soft: var(--accent-soft);
+  --font-display: var(--font-display-face), var(--font-body-face), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* The Swiss Properties orange as a full scale (logo colour = 500). Each step has about the same
+   lightness as the Tailwind blue step it replaced, so text/background pairs keep their contrast. */
+@theme {
+  --color-brand-50: #fef5ec;
+  --color-brand-100: #fce4ce;
+  --color-brand-200: #f9cda6;
+  --color-brand-300: #f5af72;
+  --color-brand-400: #ec8b3e;
+  --color-brand-500: #e37016;
+  --color-brand-600: #ac5411;
+  --color-brand-700: #8e440d;
+  --color-brand-800: #763a0d;
+  --color-brand-900: #622f0c;
+  --color-brand-950: #3b1b07;
 }
 
 @layer base {
@@ -32,8 +54,9 @@
     --card-foreground: 20 14.3% 4.1%;
     --popover: 0 0% 100%;
     --popover-foreground: 20 14.3% 4.1%;
-    --primary: 224 71% 40%;
-    --primary-foreground: 210 40% 98%;
+    /* Buttons: the logo orange with near-black text (6:1; white text on this orange is only 3.2:1). */
+    --primary: 26 82% 49%;
+    --primary-foreground: 24 30% 6%;
     --secondary: 60 4.8% 95.9%;
     --secondary-foreground: 24 9.8% 10%;
     --muted: 60 4.8% 95.9%;
@@ -44,8 +67,14 @@
     --destructive-foreground: 60 9.1% 97.8%;
     --border: 20 5.9% 90%;
     --input: 20 5.9% 90%;
-    --ring: 221.2 83.2% 53.3%;
+    --ring: 26 82% 49%;
     --radius: 0.75rem;
+    --accent-fill: #e37016;
+    --accent-ink: #ac5411;
+    --accent-soft: #fdeedf;
+    --shell-bg: #ffffff;
+    --shell-border: #e5e7e6;
+    --surface-sunken: #f6f7f6;
     --sidebar-bg: 60 4.8% 97.3%;
     --sidebar-border: 20 5.9% 91%;
     --sidebar-active-bg: 37.7 92.1% 50.2%;
@@ -61,8 +90,9 @@
     --card-foreground: 60 6% 93%;
     --popover: 60 4% 11%;
     --popover-foreground: 60 6% 93%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    /* Dark mode: the bright logo orange with near-black text (6:1). */
+    --primary: 26 82% 49%;
+    --primary-foreground: 24 30% 6%;
     --secondary: 60 3% 14%;
     --secondary-foreground: 60 6% 93%;
     --muted: 60 3% 14%;
@@ -73,7 +103,13 @@
     --destructive-foreground: 60 9% 98%;
     --border: 60 2% 16%;
     --input: 60 2% 16%;
-    --ring: 217.2 91.2% 59.8%;
+    --ring: 26 82% 55%;
+    --accent-fill: #e37016;
+    --accent-ink: #f2a05a;
+    --accent-soft: rgb(227 112 22 / 0.14);
+    --shell-bg: #111114;
+    --shell-border: rgb(255 255 255 / 0.08);
+    --surface-sunken: #1b1b1f;
     --sidebar-bg: 60 4% 9%;
     --sidebar-border: 60 2% 16%;
     --sidebar-active-bg: 37.7 92.1% 50.2%;
@@ -204,23 +240,24 @@ select:focus {
 .dark .shadow-md { --tw-shadow: 0 4px 12px #0006; }
 
 /* ── Dashboard design system ─────────────────────────────────────────────
-   Scoped to .dash-root so other pages keep their look until they are redesigned.
-   Chart colours follow the dataviz method: slot-1 blue for the series, a neutral
-   "ghost" for targets, and a validated one-hue red ramp for overdue age. */
+   Surfaces: a light grey canvas with white, thin-bordered cards (2026-11-01 redesign).
+   Chart colours follow the dataviz method: slot 1 is the logo orange, a neutral
+   "ghost" for targets, and a validated one-hue red ramp for overdue age. Slots 1-3
+   (orange, teal, blue in drawing order) pass the validator in light and dark mode. */
 :root {
-  --dash-canvas: #f5f6f8;
+  --dash-canvas: #f4f5f4;
   --dash-card: #ffffff;
-  --dash-card-border: rgb(15 23 42 / 0.07);
-  --dash-card-shadow: 0 1px 2px rgb(16 24 40 / 0.04), 0 10px 28px -14px rgb(16 24 40 / 0.12);
-  --dash-card-shadow-hover: 0 1px 2px rgb(16 24 40 / 0.05), 0 8px 20px -12px rgb(16 24 40 / 0.16);
+  --dash-card-border: #e5e7e6;
+  --dash-card-shadow: 0 1px 2px rgb(16 24 20 / 0.04), 0 4px 14px -6px rgb(16 24 20 / 0.07);
+  --dash-card-shadow-hover: 0 2px 4px rgb(16 24 20 / 0.04), 0 16px 32px -14px rgb(16 24 20 / 0.2);
   --dash-spot: transparent;
-  --viz-series-1: #2a78d6;
-  --viz-series-1-soft: #9cc0ec;
-  --viz-series-2: #eb6834;
+  --viz-series-1: #e37016;
+  --viz-series-1-soft: #f9cda6;
+  --viz-series-2: #2a78d6;
   --viz-series-3: #1baf7a;
   --viz-ink: #3f3f46;
-  --viz-ghost: #dde2ea;
-  --viz-grid: #eceef3;
+  --viz-ghost: #dcdfdd;
+  --viz-grid: #eceeed;
   --viz-axis: #71717a;
   --viz-surface: #ffffff;
   --viz-age-current: #a1a1aa;
@@ -232,13 +269,13 @@ select:focus {
 .dark {
   --dash-canvas: #09090b;
   --dash-card: #141417;
-  --dash-card-border: rgb(255 255 255 / 0.07);
-  --dash-card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 10px 28px -14px rgb(0 0 0 / 0.7);
+  --dash-card-border: rgb(255 255 255 / 0.08);
+  --dash-card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03);
   --dash-card-shadow-hover: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 10px 24px -14px rgb(0 0 0 / 0.8);
   --dash-spot: transparent;
-  --viz-series-1: #3987e5;
-  --viz-series-1-soft: #2f4f78;
-  --viz-series-2: #d95926;
+  --viz-series-1: #e37016;
+  --viz-series-1-soft: #6b3a14;
+  --viz-series-2: #3987e5;
   --viz-series-3: #199e70;
   --viz-ink: #e4e4e7;
   --viz-ghost: #2b2c34;
@@ -267,7 +304,7 @@ select:focus {
   isolation: isolate;
   background: var(--dash-card);
   border: 1px solid var(--dash-card-border);
-  border-radius: 1.25rem;
+  border-radius: 0.875rem;
   box-shadow: var(--dash-card-shadow);
   transition:
     transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -341,7 +378,7 @@ select:focus {
   height: 100%;
   overflow: hidden;
   border-radius: inherit;
-  background: hsl(var(--primary));
+  background: var(--accent-fill);
   transform-origin: left;
   animation: dash-grow-x 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.25s backwards;
 }
@@ -432,11 +469,11 @@ select:focus {
   transition: box-shadow 0.3s, border-color 0.3s, transform 0.3s;
 }
 .dash-root :is(div, section, article, aside, form, li, ul, a, details):is(.rounded-xl, .rounded-2xl).border:is(.bg-white, .bg-card):not(.shadow-lg, .shadow-xl, .shadow-2xl) {
-  border-radius: 1rem;
+  border-radius: 0.875rem;
 }
-/* Cards that already react to hover get the dashboard's hover: a blue edge and a deeper shadow. */
+/* Cards that already react to hover get the dashboard's hover: an orange edge and a deeper shadow. */
 .dash-root :is(div, section, article, li, a):is(.rounded-lg, .rounded-xl, .rounded-2xl).border:is(.bg-white, .bg-card)[class*="hover:"]:hover {
-  border-color: rgb(59 130 246 / 0.3);
+  border-color: rgb(227 112 22 / 0.35);
   box-shadow: var(--dash-card-shadow-hover);
 }
 /* Beat the legacy ".dark .bg-white { … !important }" override further up. */
@@ -444,20 +481,20 @@ select:focus {
   background-color: var(--dash-card) !important;
 }
 
-/* Bordered form fields: softer corners and the blue focus glow. */
+/* Bordered form fields: softer corners and the orange focus glow. */
 .dash-root :is(input, select, textarea).border:not([type="checkbox"], [type="radio"], [type="range"], .rounded-full) {
-  border-radius: 0.75rem;
+  border-radius: 0.625rem;
 }
 .dash-root :is(input, select, textarea).border:focus {
   outline: none;
-  border-color: rgb(59 130 246 / 0.7);
-  box-shadow: 0 0 0 4px rgb(59 130 246 / 0.14);
+  border-color: rgb(227 112 22 / 0.75);
+  box-shadow: 0 0 0 4px rgb(227 112 22 / 0.16);
 }
 :is(input[type="checkbox"], input[type="radio"], input[type="range"]) {
-  accent-color: #2563eb;
+  accent-color: #ac5411;
 }
 ::selection {
-  background: rgb(59 130 246 / 0.2);
+  background: rgb(227 112 22 / 0.22);
 }
 
 /* Dialogs, dropdowns and their backdrops (Radix sets data-state). */
@@ -530,6 +567,7 @@ select:focus {
   :where(html:not(.dark)) .text-red-600:where(.text-\[10px\], .text-\[11px\]) { color: var(--color-red-700); }
   :where(html:not(.dark)) .text-red-700\/70 { color: var(--color-red-700); }
   :where(.bg-blue-600) .text-blue-200 { color: #eff6ff; }
+  :where(.bg-brand-600) .text-brand-200 { color: #fef5ec; }
 
   /* Dark mode: dim greys, whether set with dark: or left over from light mode */
   :where(.dark) .dark\:text-zinc-500,
@@ -539,4 +577,83 @@ select:focus {
   :where(.dark) .dark\:text-gray-500 { color: #a0a6b2; }
   :where(.dark) .text-gray-400:where(:not([class*="dark:text-"])) { color: #a8aeb9; }
   :where(.dark) .text-blue-600:where(:not([class*="dark:text-"])) { color: var(--color-blue-400); }
+  :where(.dark) .text-brand-600:where(:not([class*="dark:text-"])) { color: var(--color-brand-400); }
+}
+
+/* ── Depth and overlays (2026-11-01, "a little bit": soft, never flashy) ────── */
+
+/* Cards that open something rise slightly on hover. */
+.lift {
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s, border-color 0.25s;
+}
+.lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--dash-card-shadow-hover);
+  border-color: rgb(227 112 22 / 0.35);
+}
+.dark .lift:hover {
+  border-color: rgb(227 112 22 / 0.45);
+}
+
+/* Top bar: frosted glass over the page scrolling underneath; a soft shadow once scrolled. */
+.app-topbar {
+  background: color-mix(in srgb, var(--shell-bg) 80%, transparent);
+  -webkit-backdrop-filter: saturate(160%) blur(14px);
+  backdrop-filter: saturate(160%) blur(14px);
+  transition: box-shadow 0.2s, background-color 0.2s;
+}
+.app-topbar[data-scrolled="true"] {
+  box-shadow: 0 8px 24px -16px rgb(16 24 20 / 0.35);
+}
+.dark .app-topbar[data-scrolled="true"] {
+  box-shadow: 0 8px 24px -14px rgb(0 0 0 / 0.8);
+}
+
+/* A faint orange wash behind the top of the dashboard. */
+.dash-wash {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 420px;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 70% at 12% 0%, rgb(227 112 22 / 0.09), transparent 70%),
+    radial-gradient(40% 60% at 95% 0%, rgb(227 112 22 / 0.05), transparent 70%);
+}
+.dark .dash-wash {
+  background:
+    radial-gradient(60% 70% at 12% 0%, rgb(227 112 22 / 0.1), transparent 70%),
+    radial-gradient(40% 60% at 95% 0%, rgb(227 112 22 / 0.05), transparent 70%);
+}
+
+/* Sign-in pages: a soft wash on the form side; a dark brand panel with a glow, dot grid and logo. */
+.auth-wash {
+  background: radial-gradient(70% 100% at 0% 0%, rgb(227 112 22 / 0.1), transparent 70%);
+}
+.auth-panel {
+  background: #141716;
+}
+.auth-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(55% 45% at 88% 8%, rgb(227 112 22 / 0.3), transparent 70%),
+    radial-gradient(45% 40% at 5% 100%, rgb(227 112 22 / 0.14), transparent 70%);
+}
+.auth-dots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(70% 60% at 60% 40%, #000 25%, transparent 100%);
+  mask-image: radial-gradient(70% 60% at 60% 40%, #000 25%, transparent 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lift,
+  .lift:hover {
+    transform: none;
+    transition: none;
+  }
 }

@@ -200,7 +200,7 @@ export function CalendarView() {
                   >
                     <div className="flex items-center justify-start mb-0.5">
                       <span
-                        className={`w-7 h-7 flex items-center justify-center rounded-full text-sm font-medium ${n ? "bg-blue-600 text-white" : "text-zinc-700 dark:text-zinc-300"}`}
+                        className={`w-7 h-7 flex items-center justify-center rounded-full text-sm font-medium ${n ? "bg-brand-500 text-zinc-950" : "text-zinc-700 dark:text-zinc-300"}`}
                       >
                         {a.getDate()}
                       </span>

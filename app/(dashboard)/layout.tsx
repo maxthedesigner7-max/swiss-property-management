@@ -1,30 +1,35 @@
-// Reconstructed from the production build (module 503605).
 import { Footer } from "@/components/layout/Footer";
 import { GlobalHeader } from "@/components/layout/GlobalHeader";
 import { MobileNavProvider } from "@/components/layout/MobileNav";
 import { MobileSidebar, Sidebar } from "@/components/layout/Sidebar";
+import { WorkspaceProvider } from "@/components/layout/WorkspaceContext";
 import { SearchProvider } from "@/components/search/SearchProvider";
 import { CommandPaletteLoader } from "@/components/ui/command-palette-loader";
 import { getActiveBrand } from "@/lib/brand";
-async function RootLayout({ children }) {
-  const b = await getActiveBrand();
+
+/**
+ * The staff app shell: a full-height sidebar on the left; on the right one scroll area holding the
+ * top bar (pinned, frosted over the page scrolling underneath), the page, and the footer at its end.
+ */
+async function StaffLayout({ children }: { children: React.ReactNode }) {
+  const brand = await getActiveBrand();
   return (
     <SearchProvider>
       <MobileNavProvider>
-      <div className="flex flex-col h-full min-h-screen">
-        <GlobalHeader activeBrand={b} />
-        <div className="flex flex-1 overflow-hidden">
-          <Sidebar />
-          <div className="flex-1 flex flex-col overflow-hidden">
-            <main className="dash-root flex-1 overflow-auto">{children}</main>
-            <Footer />
+        <WorkspaceProvider brand={brand}>
+          <div className="flex h-full min-h-screen">
+            <Sidebar />
+            <div id="app-scroll" className="flex min-w-0 flex-1 flex-col overflow-auto bg-[var(--dash-canvas)]">
+              <GlobalHeader />
+              <main className="dash-root flex-[1_0_auto]">{children}</main>
+              <Footer />
+            </div>
           </div>
-        </div>
-      </div>
-      <MobileSidebar />
+          <MobileSidebar />
+        </WorkspaceProvider>
       </MobileNavProvider>
       <CommandPaletteLoader />
     </SearchProvider>
   );
 }
-export default RootLayout;
+export default StaffLayout;

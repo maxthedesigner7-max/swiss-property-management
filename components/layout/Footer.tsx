@@ -1,82 +1,79 @@
 "use client";
-// Reconstructed from the production build (module 587392).
-import {
-  Envelope,
-  Pulse,
-  ShieldCheck,
-} from "@phosphor-icons/react";
+import { Envelope, Globe, ShieldCheck } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-export function Footer() {
-  const e = new Date().getFullYear();
-  const [l, n] = useState(null);
+import { cn } from "@/lib/utils";
+
+/** System health from /api/health: null until the first check answers. */
+function useHealth() {
+  const [healthy, setHealthy] = useState<boolean | null>(null);
   useEffect(() => {
-    let e = false;
-    async function t() {
+    let cancelled = false;
+    async function check() {
       try {
-        const t = await fetch("/api/health");
-        const a = await t.json();
-        if (!e) {
-          n(t.ok && a.status === "ok");
+        const response = await fetch("/api/health");
+        const body = await response.json();
+        if (!cancelled) {
+          setHealthy(response.ok && body.status === "ok");
         }
       } catch {
-        if (!e) {
-          n(false);
+        if (!cancelled) {
+          setHealthy(false);
         }
       }
     }
-    t();
-    const a = setInterval(t, 6e4);
+    check();
+    const timer = setInterval(check, 60_000);
     return () => {
-      e = true;
-      clearInterval(a);
+      cancelled = true;
+      clearInterval(timer);
     };
   }, []);
+  return healthy;
+}
+
+const LINK = "inline-flex items-center gap-1.5 transition-colors hover:text-brand-ink";
+
+/** The footer at the end of every staff page: company, system status and help links. */
+export function Footer() {
+  const year = new Date().getFullYear();
+  const healthy = useHealth();
   return (
-    <footer className="hidden md:block w-full bg-zinc-50 dark:bg-zinc-900 shadow-[0_-4px_14px_rgba(24,24,27,0.06)] dark:shadow-[0_-4px_14px_rgba(0,0,0,0.35)] py-4 px-6 mt-auto relative z-10">
-      <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-zinc-400 dark:text-zinc-600">
-        <div className="flex items-center gap-2">
-          <span className="font-semibold text-zinc-600 dark:text-zinc-400">Swiss Properties</span>
+    <footer className="border-t border-[var(--shell-border)] bg-[var(--shell-bg)] px-4 py-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-[1480px] flex-col items-center justify-between gap-3 text-xs text-zinc-600 md:flex-row dark:text-zinc-400">
+        <div className="flex items-center gap-2.5">
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-[var(--shell-border)] bg-[#ffffff]">
+            <img src="/brand/mark.png" alt="" className="h-4 w-auto" />
+          </span>
           <span>
-            {"© "}
-            {e}
-            {" Management System. All rights reserved."}
+            <span className="font-semibold text-zinc-800 dark:text-zinc-200">Swiss Properties L.L.C</span>
+            {` · © ${year} · All rights reserved`}
           </span>
         </div>
-        <div className="flex items-center gap-4">
-          <Link
-            href="/reports"
-            className="flex items-center gap-1.5 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-          >
-            <Pulse className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500" weight="duotone" />
-            {l !== null && (
-              <span
-                className={`w-1.5 h-1.5 rounded-full shrink-0 ${l ? "bg-emerald-500 animate-pulse" : "bg-red-500"}`}
-                title={l ? "All systems operational" : "System issue detected"}
-              />
-            )}
-            System Status
-          </Link>
-          <span className="w-px h-3 bg-zinc-200 dark:bg-zinc-800" />
-          <Link
-            href="/audit"
-            className="flex items-center gap-1.5 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-          >
-            <ShieldCheck
-              className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500"
-              weight="duotone"
+        <nav aria-label="Footer" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+          <Link href="/reports" className={LINK}>
+            <span
+              aria-hidden="true"
+              className={cn(
+                "h-2 w-2 shrink-0 rounded-full",
+                healthy === null ? "bg-zinc-300 dark:bg-zinc-600" : healthy ? "bg-emerald-500" : "bg-red-500",
+              )}
             />
-            Security & Audit
+            {healthy === false ? "System issue detected" : "All systems operational"}
           </Link>
-          <span className="w-px h-3 bg-zinc-200 dark:bg-zinc-800" />
-          <a
-            href="mailto:info@swissproperties.ae"
-            className="flex items-center gap-1.5 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
-          >
-            <Envelope className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500" weight="duotone" />
-            Support Helpdesk
+          <Link href="/audit" className={LINK}>
+            <ShieldCheck className="h-3.5 w-3.5" />
+            Security & audit
+          </Link>
+          <a href="mailto:info@swissproperties.ae" className={LINK}>
+            <Envelope className="h-3.5 w-3.5" />
+            Support
           </a>
-        </div>
+          <a href="https://www.swissproperties.ae" target="_blank" rel="noreferrer" className={LINK}>
+            <Globe className="h-3.5 w-3.5" />
+            swissproperties.ae
+          </a>
+        </nav>
       </div>
     </footer>
   );

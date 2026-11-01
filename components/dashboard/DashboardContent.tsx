@@ -1,30 +1,50 @@
 "use client";
-import { ChartLineUp } from "@phosphor-icons/react";
+import { ChartLineUp, Plus, Receipt } from "@phosphor-icons/react";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useState } from "react";
 import { ChartCard, ChartLegend, ChartSkeleton, ChartTable } from "@/components/dashboard/ChartCard";
 import { CollectionsPanel } from "@/components/dashboard/CollectionsPanel";
-import { DashboardHero } from "@/components/dashboard/DashboardHero";
-import { longMonth, percentOf } from "@/components/dashboard/format";
-import { ExpiringTile, OccupancyTile, OverdueTile, PortfolioTile } from "@/components/dashboard/KpiTiles";
+import { longMonth, monthName, percentOf, wholeNumber } from "@/components/dashboard/format";
+import { ExpiringTile, OccupancyTile, OverdueTile, RentTile } from "@/components/dashboard/KpiTiles";
+import { PropertyCards } from "@/components/dashboard/PropertyCards";
 import { QuickBillDialog } from "@/components/dashboard/QuickBillDialog";
 import { RecordPaymentDialog } from "@/components/dashboard/RecordPaymentDialog";
 import type { DashboardStats } from "@/components/dashboard/types";
-import { formatCurrency } from "@/lib/utils";
+import { TopBar } from "@/components/layout/TopBar";
+import { Button } from "@/components/ui/button";
+import { formatCurrency, formatCurrencyCompact } from "@/lib/utils";
 
-// The charts (Recharts, the largest library on this page) load after the page shows.
+// The chart (Recharts, the largest library on this page) loads after the page shows.
 const RevenueChart = dynamic(() => import("@/components/dashboard/DashboardCharts").then((module) => module.RevenueChart), {
   ssr: false,
   loading: () => <ChartSkeleton height={268} />,
 });
-const OccupancyTrendChart = dynamic(
-  () => import("@/components/dashboard/DashboardCharts").then((module) => module.OccupancyTrendChart),
-  { ssr: false, loading: () => <ChartSkeleton height={268} /> },
-);
 
 const REFRESH_INTERVAL_MS = 30_000;
 
-export function DashboardContent({ initialData, userName }: { initialData: DashboardStats | null; userName?: string | null }) {
+/** "6 of 12 units occupied · AED 30.9K collected in November · AED 7,150 overdue" */
+function Summary({ stats }: { stats: DashboardStats }) {
+  const month = stats.monthlyRevenue[stats.monthlyRevenue.length - 1];
+  const strong = "font-semibold text-zinc-950 dark:text-zinc-50";
+  return (
+    <>
+      <strong className={strong}>
+        {stats.occupiedUnits} of {stats.totalUnits}
+      </strong>{" "}
+      units occupied
+      {month && (
+        <>
+          {" · "}
+          <strong className={strong}>{formatCurrencyCompact(month.collected)}</strong> collected in {monthName(month.month)}
+        </>
+      )}
+      {" · "}
+      <strong className={strong}>AED {wholeNumber(stats.overdueAmount)}</strong> overdue
+    </>
+  );
+}
+
+export function DashboardContent({ initialData }: { initialData: DashboardStats | null }) {
   const [stats, setStats] = useState(initialData);
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [billOpen, setBillOpen] = useState(false);
@@ -59,33 +79,46 @@ export function DashboardContent({ initialData, userName }: { initialData: Dashb
 
   const billed = stats.monthlyRevenue.reduce((sum, month) => sum + month.expected, 0);
   const collected = stats.monthlyRevenue.reduce((sum, month) => sum + month.collected, 0);
+  const currentMonth = stats.monthlyRevenue[stats.monthlyRevenue.length - 1]?.month ?? "";
   const afterSave = () => refresh(true);
 
   return (
-    <div className="dash-root min-h-full">
-      <div className="mx-auto w-full max-w-[1480px] space-y-4 p-4 sm:space-y-5 sm:p-6 lg:p-8">
-        <h1 className="sr-only">Dashboard</h1>
-        <DashboardHero
-          userName={userName}
-          collected={stats.collectedThisMonth}
-          expected={stats.expectedMonthlyRevenue}
-          onRecordPayment={() => setPaymentOpen(true)}
-          onQuickBill={() => setBillOpen(true)}
+    <div className="dash-root relative min-h-full">
+      <div aria-hidden="true" className="dash-wash" />
+      <div className="relative mx-auto flex w-full max-w-[1480px] flex-col gap-6 px-4 pb-10 pt-5 sm:px-6 md:pt-7 lg:px-8">
+        <TopBar
+          className="p-0 md:p-0"
+          title="Dashboard"
+          subtitle={<Summary stats={stats} />}
+          actions={
+            <>
+              <Button variant="outline" onClick={() => setBillOpen(true)}>
+                <Receipt />
+                Quick bill
+              </Button>
+              <Button onClick={() => setPaymentOpen(true)}>
+                <Plus weight="bold" />
+                Record payment
+              </Button>
+            </>
+          }
         />
 
-        <section aria-label="Key figures" className="grid gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-4">
-          <OccupancyTile index={1} stats={stats} />
-          <OverdueTile index={2} stats={stats} />
-          <PortfolioTile index={3} stats={stats} />
+        <section aria-label="Key figures" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <RentTile index={1} stats={stats} />
+          <OccupancyTile index={2} stats={stats} />
+          <OverdueTile index={3} stats={stats} />
           <ExpiringTile index={4} stats={stats} />
         </section>
 
-        <section aria-label="Trends" className="grid gap-4 sm:gap-5 lg:grid-cols-5">
+        <PropertyCards properties={stats.properties} month={currentMonth} />
+
+        <div className="flex flex-wrap gap-4">
           <ChartCard
             index={5}
-            className="lg:col-span-3"
+            className="min-w-0 flex-[2_1_520px]"
             title="Rent collection"
-            subtitle={billed > 0 ? `${percentOf(collected, billed)}% of billed rent collected over 6 months` : "Last 6 months"}
+            subtitle={billed > 0 ? `${percentOf(collected, billed)}% of billed rent collected over the last 6 months` : "Last 6 months"}
             legend={
               <ChartLegend
                 items={[
@@ -111,33 +144,18 @@ export function DashboardContent({ initialData, userName }: { initialData: Dashb
               <div className="grid h-[268px] place-items-center text-center">
                 <div>
                   <ChartLineUp className="mx-auto h-8 w-8 text-zinc-300 dark:text-zinc-600" weight="duotone" />
-                  <p className="mt-2 text-sm font-medium text-zinc-600 dark:text-zinc-300">No rent billed in the last 6 months</p>
-                  <p className="text-xs text-zinc-400">Bills appear here once leases generate them.</p>
+                  <p className="mt-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">No rent billed in the last 6 months</p>
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400">Bills appear here once leases generate them.</p>
                 </div>
               </div>
             ) : (
               <RevenueChart data={stats.monthlyRevenue} />
             )}
           </ChartCard>
-
-          <ChartCard
-            index={6}
-            className="lg:col-span-2"
-            title="Occupancy trend"
-            subtitle="Share of units under lease, last 6 months"
-            table={
-              <ChartTable
-                caption="Share of units under lease per month"
-                columns={["Month", "Units leased"]}
-                rows={stats.occupancyTrend.map((month) => [longMonth(month.month), `${month.occupancyRate}%`])}
-              />
-            }
-          >
-            <OccupancyTrendChart data={stats.occupancyTrend} />
-          </ChartCard>
-        </section>
-
-        <CollectionsPanel index={7} summary={stats.arrearsSummary} />
+          <div className="flex min-w-0 flex-[1_1_300px]">
+            <CollectionsPanel index={6} summary={stats.arrearsSummary} />
+          </div>
+        </div>
       </div>
 
       <RecordPaymentDialog open={paymentOpen} onClose={() => setPaymentOpen(false)} onSuccess={afterSave} />

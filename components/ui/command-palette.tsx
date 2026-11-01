@@ -921,7 +921,7 @@ export function CommandPalette({ defaultOpen = false }: { defaultOpen?: boolean 
         >
           <div className="flex items-center gap-2 border-b border-zinc-100 px-4 dark:border-zinc-800">
             <MagnifyingGlass
-              className={`w-4 h-4 flex-shrink-0 ${d ? "text-blue-500 animate-pulse" : "text-zinc-400"}`}
+              className={`w-4 h-4 flex-shrink-0 ${d ? "text-brand-500 animate-pulse" : "text-zinc-400"}`}
             />
             <V.Input
               autoFocus={true}
@@ -946,14 +946,14 @@ export function CommandPalette({ defaultOpen = false }: { defaultOpen?: boolean 
             {c.tenants.length > 0 && (
               <V.Group
                 heading="Tenants"
-                className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-blue-600 [&_[cmdk-group-heading]]:dark:text-blue-400"
+                className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-brand-600 [&_[cmdk-group-heading]]:dark:text-brand-400"
               >
                 {c.tenants.map((e) => (
                   <V.Item
                     key={`tenant-${e.id}`}
                     value={`tenant ${e.firstName} ${e.lastName} ${e.email ?? ""}`}
                     onSelect={() => h(`/tenants/${e.id}`)}
-                    className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-zinc-700 aria-selected:bg-blue-50 aria-selected:text-blue-900 dark:text-zinc-300 dark:aria-selected:bg-blue-950/30"
+                    className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-zinc-700 aria-selected:bg-brand-50 aria-selected:text-brand-900 dark:text-zinc-300 dark:aria-selected:bg-brand-950/30"
                   >
                     <div className="w-7 h-7 rounded-full bg-zinc-100 flex items-center justify-center flex-shrink-0 dark:bg-zinc-900">
                       <User className="w-3.5 h-3.5 text-zinc-500" />
@@ -972,14 +972,14 @@ export function CommandPalette({ defaultOpen = false }: { defaultOpen?: boolean 
             {c.properties.length > 0 && (
               <V.Group
                 heading="Properties"
-                className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-blue-600 [&_[cmdk-group-heading]]:dark:text-blue-400"
+                className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-brand-600 [&_[cmdk-group-heading]]:dark:text-brand-400"
               >
                 {c.properties.map((e) => (
                   <V.Item
                     key={`prop-${e.id}`}
                     value={`property ${e.name} ${e.city}`}
                     onSelect={() => h(`/properties/${e.id}`)}
-                    className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-zinc-700 aria-selected:bg-blue-50 aria-selected:text-blue-900 dark:text-zinc-300 dark:aria-selected:bg-blue-950/30"
+                    className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-zinc-700 aria-selected:bg-brand-50 aria-selected:text-brand-900 dark:text-zinc-300 dark:aria-selected:bg-brand-950/30"
                   >
                     <div className="w-7 h-7 rounded-full bg-zinc-100 flex items-center justify-center flex-shrink-0 dark:bg-zinc-900">
                       <Buildings className="w-3.5 h-3.5 text-zinc-500" />
@@ -996,14 +996,14 @@ export function CommandPalette({ defaultOpen = false }: { defaultOpen?: boolean 
             {c.leases.length > 0 && (
               <V.Group
                 heading="Leases"
-                className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-blue-600 [&_[cmdk-group-heading]]:dark:text-blue-400"
+                className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-brand-600 [&_[cmdk-group-heading]]:dark:text-brand-400"
               >
                 {c.leases.map((e) => (
                   <V.Item
                     key={`lease-${e.id}`}
                     value={`lease ${e.tenant.firstName} ${e.tenant.lastName} ${e.unit.property.name}`}
                     onSelect={() => h(`/leases/${e.id}`)}
-                    className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-zinc-700 aria-selected:bg-blue-50 aria-selected:text-blue-900 dark:text-zinc-300 dark:aria-selected:bg-blue-950/30"
+                    className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-zinc-700 aria-selected:bg-brand-50 aria-selected:text-brand-900 dark:text-zinc-300 dark:aria-selected:bg-brand-950/30"
                   >
                     <div className="w-7 h-7 rounded-full bg-zinc-100 flex items-center justify-center flex-shrink-0 dark:bg-zinc-900">
                       <FileText className="w-3.5 h-3.5 text-zinc-500" />
@@ -1028,14 +1028,14 @@ export function CommandPalette({ defaultOpen = false }: { defaultOpen?: boolean 
             {c.payments.length > 0 && (
               <V.Group
                 heading="Payments"
-                className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-blue-600 [&_[cmdk-group-heading]]:dark:text-blue-400"
+                className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-[10px] [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-brand-600 [&_[cmdk-group-heading]]:dark:text-brand-400"
               >
                 {c.payments.map((e) => (
                   <V.Item
                     key={`pay-${e.id}`}
                     value={`payment ${e.lease.tenant.firstName} ${e.lease.tenant.lastName}`}
                     onSelect={() => h(`/payments/${e.id}`)}
-                    className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-zinc-700 aria-selected:bg-blue-50 aria-selected:text-blue-900 dark:text-zinc-300 dark:aria-selected:bg-blue-950/30"
+                    className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-zinc-700 aria-selected:bg-brand-50 aria-selected:text-brand-900 dark:text-zinc-300 dark:aria-selected:bg-brand-950/30"
                   >
                     <div className="w-7 h-7 rounded-full bg-zinc-100 flex items-center justify-center flex-shrink-0 dark:bg-zinc-900">
                       <CurrencyDollar className="w-3.5 h-3.5 text-zinc-500" />
@@ -1070,7 +1070,7 @@ export function CommandPalette({ defaultOpen = false }: { defaultOpen?: boolean 
                         key={e.href}
                         value={`${e.label} ${e.group}`}
                         onSelect={() => h(e.href)}
-                        className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-zinc-700 aria-selected:bg-blue-50 aria-selected:text-blue-900 dark:text-zinc-300 dark:aria-selected:bg-blue-950/30"
+                        className="flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm text-zinc-700 aria-selected:bg-brand-50 aria-selected:text-brand-900 dark:text-zinc-300 dark:aria-selected:bg-brand-950/30"
                       >
                         <CA className="w-4 h-4 flex-shrink-0 text-zinc-400" />
                         <span className="flex-1">{e.label}</span>

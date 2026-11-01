@@ -1,7 +1,7 @@
 "use client";
 // Reconstructed from the production build (module 523426).
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CircleNotch, Eye, EyeSlash } from "@phosphor-icons/react";
+import { ArrowRight, CircleNotch, EnvelopeSimple, Eye, EyeSlash, LockSimple } from "@phosphor-icons/react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -17,8 +17,6 @@ const h = z.object({
   password: z.string().min(1, "Password is required"),
 });
 export default function LoginPage() {
-  let e;
-  let s;
   const g = useRouter();
   const [y, b] = useState(null);
   const [x, v] = useState(false);
@@ -103,164 +101,134 @@ export default function LoginPage() {
       g.refresh();
     }
   };
+  const lockMinutes = Math.floor(_ / 60).toString().padStart(2, "0");
+  const lockSeconds = (_ % 60).toString().padStart(2, "0");
+  const errorBox = (message: string, countdown = false) => (
+    <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
+      <p>{message}</p>
+      {countdown && <p className="mt-1 font-medium tabular-nums">{`Try again in ${lockMinutes}:${lockSeconds}`}</p>}
+    </div>
+  );
   return (
     <AuthBackdrop>
-      <div className="dash-enter w-full max-w-md">
-        <div className="bg-white dark:bg-gray-900 rounded-3xl shadow-2xl shadow-black/40 ring-1 ring-white/10 overflow-hidden">
-          <div
-            style={{
-              height: 170,
-              backgroundImage: "url('/logo.png')",
-              backgroundSize: "50%",
-              backgroundRepeat: "no-repeat",
-              backgroundPosition: "center 50%",
-            }}
-            className="logo-plate"
-            role="img"
-            aria-label="Swiss Properties"
-          />
-          <div className="px-8 py-6">
-            {x ? (
-              <>
-                <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-1">
-                  Two-factor authentication
-                </h2>
-                <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-                  Enter the 6-digit code from your authenticator app.
-                </p>
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="twoFactorCode">Authentication code</Label>
-                    <Input
-                      id="twoFactorCode"
-                      type="text"
-                      inputMode="numeric"
-                      autoComplete="one-time-code"
-                      placeholder="000000"
-                      maxLength={8}
-                      value={C}
-                      onChange={(e) => A(e.target.value)}
-                      autoFocus={true}
-                    />
-                  </div>
-                  <label className="flex items-center gap-2 cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      className="h-4 w-4 rounded border-gray-300 accent-orange-500"
-                      checked={M}
-                      onChange={(e) => k(e.target.checked)}
-                    />
-                    <span className="text-sm text-gray-600 dark:text-gray-400">
-                      Remember this device for 30 days
-                    </span>
-                  </label>
-                  {y && (
-                    <div className="p-3 rounded-md bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800">
-                      <p className="text-sm text-red-600 dark:text-red-300">{y}</p>
-                    </div>
-                  )}
-                  <Button className="w-full" disabled={E} onClick={_z}>
-                    {E ? (
-                      <>
-                        <CircleNotch className="w-4 h-4 animate-spin" />
-                        Verifying...
-                      </>
-                    ) : (
-                      "Verify"
-                    )}
-                  </Button>
-                  <button
-                    type="button"
-                    className="text-sm text-blue-600 hover:underline w-full text-center"
-                    onClick={() => {
-                      v(false);
-                      j(null);
-                      b(null);
-                    }}
-                  >
-                    Back to login
-                  </button>
-                </div>
-              </>
-            ) : (
-              <>
-                <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100 mb-1">Sign in</h2>
-                <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-                  Enter your credentials to access the system
-                </p>
-                <form onSubmit={U} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="email">Email</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      placeholder="admin@example.com"
-                      {...register("email")}
-                    />
-                    {errors.email && <p className="text-xs text-red-500">{errors.email.message}</p>}
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="password">Password</Label>
-                    <div className="relative">
-                      <Input
-                        id="password"
-                        type={S ? "text" : "password"}
-                        placeholder="••••••••"
-                        className="pr-10"
-                        {...register("password")}
-                      />
-                      <button
-                        type="button"
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
-                        onClick={() => Z((e) => !e)}
-                        tabIndex={-1}
-                        aria-label={S ? "Hide password" : "Show password"}
-                      >
-                        {S ? <EyeSlash className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
-                    </div>
-                    {errors.password && (
-                      <p className="text-xs text-red-500">{errors.password.message}</p>
-                    )}
-                  </div>
-                  {y && (
-                    <div className="p-3 rounded-md bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800">
-                      <p className="text-sm text-red-600 dark:text-red-300">{y}</p>
-                      {P && (
-                        <p className="text-sm text-red-600 dark:text-red-300 mt-1 font-medium tabular-nums">
-                          {"Try again in "}
-                          {
-                            ((e = Math.floor(_ / 60)
-                              .toString()
-                              .padStart(2, "0")),
-                            (s = (_ % 60).toString().padStart(2, "0")),
-                            `${e}:${s}`)
-                          }
-                        </p>
-                      )}
-                    </div>
-                  )}
-                  <Button type="submit" className="w-full" disabled={isSubmitting || P}>
-                    {isSubmitting ? (
-                      <>
-                        <CircleNotch className="w-4 h-4 animate-spin" />
-                        Signing in...
-                      </>
-                    ) : (
-                      "Sign In"
-                    )}
-                  </Button>
-                </form>
-                <div className="mt-4 text-center">
-                  <Link href="/forgot-password" className="text-sm text-blue-600 hover:underline">
-                    Forgot password?
-                  </Link>
-                </div>
-              </>
-            )}
+      {x ? (
+        <>
+          <h1 className="font-display text-[28px] font-bold leading-tight tracking-[-0.02em]">Two-factor authentication</h1>
+          <p className="mt-2 text-[15px] text-zinc-600 dark:text-zinc-400">Enter the 6-digit code from your authenticator app.</p>
+          <div className="mt-8 space-y-5">
+            <div className="space-y-2">
+              <Label htmlFor="twoFactorCode">Authentication code</Label>
+              <Input
+                id="twoFactorCode"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                placeholder="000000"
+                maxLength={8}
+                value={C}
+                onChange={(e) => A(e.target.value)}
+                autoFocus={true}
+                className="h-11 tracking-[0.3em]"
+              />
+            </div>
+            <label className="flex cursor-pointer select-none items-center gap-2">
+              <input type="checkbox" className="h-4 w-4 rounded border-zinc-300" checked={M} onChange={(e) => k(e.target.checked)} />
+              <span className="text-sm text-zinc-700 dark:text-zinc-300">Remember this device for 30 days</span>
+            </label>
+            {y && errorBox(y)}
+            <Button className="h-11 w-full text-[15px]" disabled={E} onClick={_z}>
+              {E ? (
+                <>
+                  <CircleNotch className="animate-spin" />
+                  Verifying…
+                </>
+              ) : (
+                "Verify"
+              )}
+            </Button>
+            <button
+              type="button"
+              className="w-full text-center text-sm font-semibold text-brand-ink hover:underline"
+              onClick={() => {
+                v(false);
+                j(null);
+                b(null);
+              }}
+            >
+              Back to sign in
+            </button>
           </div>
-        </div>
-      </div>
+        </>
+      ) : (
+        <>
+          <h1 className="font-display text-[30px] font-bold leading-tight tracking-[-0.02em]">Welcome back</h1>
+          <p className="mt-2 text-[15px] text-zinc-600 dark:text-zinc-400">Sign in to manage your properties, tenants and rent.</p>
+          <form onSubmit={U} className="mt-8 space-y-5">
+            <div className="space-y-2">
+              <Label htmlFor="email">Email</Label>
+              <div className="relative">
+                <EnvelopeSimple className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-zinc-500" />
+                <Input id="email" type="email" autoComplete="email" placeholder="you@company.com" className="h-11 pl-10" {...register("email")} />
+              </div>
+              {errors.email && <p className="text-xs text-red-600 dark:text-red-400">{errors.email.message}</p>}
+            </div>
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="password">Password</Label>
+                <Link href="/forgot-password" className="text-[13px] font-semibold text-brand-ink hover:underline">
+                  Forgot password?
+                </Link>
+              </div>
+              <div className="relative">
+                <LockSimple className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-zinc-500" />
+                <Input
+                  id="password"
+                  type={S ? "text" : "password"}
+                  autoComplete="current-password"
+                  placeholder="••••••••"
+                  className="h-11 pl-10 pr-11"
+                  {...register("password")}
+                />
+                <button
+                  type="button"
+                  className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-800 dark:hover:bg-white/10 dark:hover:text-zinc-200"
+                  onClick={() => Z((e) => !e)}
+                  tabIndex={-1}
+                  aria-label={S ? "Hide password" : "Show password"}
+                >
+                  {S ? <EyeSlash className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
+                </button>
+              </div>
+              {errors.password && <p className="text-xs text-red-600 dark:text-red-400">{errors.password.message}</p>}
+            </div>
+            {y && errorBox(y, P)}
+            <Button type="submit" className="h-11 w-full text-[15px]" disabled={isSubmitting || P}>
+              {isSubmitting ? (
+                <>
+                  <CircleNotch className="animate-spin" />
+                  Signing in…
+                </>
+              ) : (
+                <>
+                  Sign in
+                  <ArrowRight weight="bold" />
+                </>
+              )}
+            </Button>
+          </form>
+          <p className="mt-8 text-center text-[13px] text-zinc-600 dark:text-zinc-400">
+            {"Tenant or owner? Use the "}
+            <Link href="/portal/login" className="font-semibold text-brand-ink hover:underline">
+              tenant portal
+            </Link>
+            {" or the "}
+            <Link href="/owner/login" className="font-semibold text-brand-ink hover:underline">
+              owner portal
+            </Link>
+            .
+          </p>
+        </>
+      )}
     </AuthBackdrop>
   );
 }

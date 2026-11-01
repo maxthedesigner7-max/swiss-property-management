@@ -1,5 +1,4 @@
 "use client";
-import { ChartBar, Table } from "@phosphor-icons/react";
 import { type CSSProperties, type ReactNode, useState } from "react";
 import { DashCard } from "@/components/ui/dash-card";
 import { cn } from "@/lib/utils";
@@ -97,26 +96,26 @@ export function ChartCard({
   const [view, setView] = useState<"chart" | "table">("chart");
   const toggleClass = (active: boolean) =>
     cn(
-      "grid h-7 w-8 place-items-center rounded-md transition-colors",
+      "h-7 rounded-[7px] px-2.5 text-[12.5px] transition-colors",
       active
-        ? "bg-[var(--dash-card)] text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-zinc-50"
-        : "text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-200",
+        ? "bg-[var(--dash-card)] font-semibold text-zinc-950 shadow-[0_1px_2px_rgb(16_24_20/0.1)] dark:bg-white/10 dark:text-zinc-50"
+        : "font-medium text-zinc-700 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-100",
     );
   return (
-    <DashCard className={cn("dash-enter flex flex-col p-5 sm:p-6", className)} style={{ "--i": index } as CSSProperties}>
+    <DashCard className={cn("dash-enter flex flex-col p-5", className)} style={{ "--i": index } as CSSProperties}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">{title}</h2>
-          {subtitle && <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">{subtitle}</p>}
+          <h2 className="font-display text-base font-bold text-zinc-950 dark:text-zinc-50">{title}</h2>
+          {subtitle && <p className="mt-0.5 text-[13px] text-zinc-600 dark:text-zinc-400">{subtitle}</p>}
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4">
           {view === "chart" && legend}
-          <div className="flex rounded-lg bg-zinc-100 p-0.5 dark:bg-zinc-800/80" role="group" aria-label={`${title}: view as`}>
-            <button type="button" className={toggleClass(view === "chart")} aria-pressed={view === "chart"} aria-label="Chart" title="Chart" onClick={() => setView("chart")}>
-              <ChartBar className="h-4 w-4" weight="bold" />
+          <div className="flex gap-0.5 rounded-[9px] border border-[var(--dash-card-border)] bg-[var(--surface-sunken)] p-[3px]" role="group" aria-label={`${title}: view as`}>
+            <button type="button" className={toggleClass(view === "chart")} aria-pressed={view === "chart"} onClick={() => setView("chart")}>
+              Chart
             </button>
-            <button type="button" className={toggleClass(view === "table")} aria-pressed={view === "table"} aria-label="Table" title="Table" onClick={() => setView("table")}>
-              <Table className="h-4 w-4" weight="bold" />
+            <button type="button" className={toggleClass(view === "table")} aria-pressed={view === "table"} onClick={() => setView("table")}>
+              Table
             </button>
           </div>
         </div>

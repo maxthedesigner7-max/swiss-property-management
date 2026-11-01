@@ -269,7 +269,7 @@ export function TenantsList() {
                 T("asc");
               }
             }}
-            className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors border ${C === e ? "bg-blue-50 border-blue-300 text-blue-700 dark:bg-blue-950/40 dark:border-blue-800 dark:text-blue-300" : "bg-white border-zinc-200 text-zinc-500 hover:bg-zinc-50 dark:bg-zinc-900 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"}`}
+            className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors border ${C === e ? "bg-brand-50 border-brand-300 text-brand-700 dark:bg-brand-950/40 dark:border-brand-800 dark:text-brand-300" : "bg-white border-zinc-200 text-zinc-500 hover:bg-zinc-50 dark:bg-zinc-900 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"}`}
           >
             {e.charAt(0).toUpperCase() + e.slice(1)}
             {C === e && <ArrowsDownUp className="w-3 h-3" />}
@@ -294,7 +294,7 @@ export function TenantsList() {
           title="Select all"
         >
           {ei.length > 0 && ei.every((e) => I.has(e.id)) ? (
-            <CheckSquare className="w-4 h-4 text-blue-600" />
+            <CheckSquare className="w-4 h-4 text-brand-600" />
           ) : (
             <Square className="w-4 h-4" />
           )}
@@ -352,7 +352,7 @@ export function TenantsList() {
             const r = `${e.firstName} ${e.lastName}`;
             const s =
               (t = (e.firstName[0] ?? "a").toLowerCase()) >= "a" && t <= "f"
-                ? "bg-blue-100 text-blue-700"
+                ? "bg-brand-100 text-brand-700"
                 : t >= "g" && t <= "m"
                   ? "bg-green-100 text-green-700"
                   : t >= "n" && t <= "s"
@@ -375,7 +375,7 @@ export function TenantsList() {
             return (
               <div
                 key={e.id}
-                className={`relative bg-white dark:bg-zinc-900 border rounded-xl hover:shadow-md hover:border-zinc-300 dark:hover:border-zinc-600 transition-all flex flex-col ${d ? "border-blue-400 ring-1 ring-blue-200 dark:ring-blue-800" : "border-zinc-200 dark:border-zinc-700"}`}
+                className={`relative bg-white dark:bg-zinc-900 border rounded-xl hover:shadow-md hover:border-zinc-300 dark:hover:border-zinc-600 transition-all flex flex-col ${d ? "border-brand-400 ring-1 ring-brand-200 dark:ring-brand-800" : "border-zinc-200 dark:border-zinc-700"}`}
               >
                 <button role="checkbox" aria-checked={d} aria-label={`Select ${e.firstName} ${e.lastName}`}
                   type="button"
@@ -392,10 +392,10 @@ export function TenantsList() {
                       return t;
                     });
                   }}
-                  className="absolute top-3 left-3 z-10 text-zinc-400 hover:text-blue-600 transition-colors"
+                  className="absolute top-3 left-3 z-10 text-zinc-400 hover:text-brand-600 transition-colors"
                 >
                   {d ? (
-                    <CheckSquare className="w-4 h-4 text-blue-600" />
+                    <CheckSquare className="w-4 h-4 text-brand-600" />
                   ) : (
                     <Square className="w-4 h-4" />
                   )}
@@ -492,7 +492,7 @@ export function TenantsList() {
                 J(e.target.value);
                 ee(null);
               }}
-              className="h-8 px-2 text-xs border border-zinc-200 dark:border-zinc-700 rounded-md bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 focus:outline-none focus:ring-2 focus:ring-blue-400"
+              className="h-8 px-2 text-xs border border-zinc-200 dark:border-zinc-700 rounded-md bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 focus:outline-none focus:ring-2 focus:ring-brand-400"
               disabled={K}
             >
               <option value="email">Email</option>
@@ -606,7 +606,7 @@ export function TenantsList() {
                     Message
                   </label>
                   <textarea id="tenants-list-message"
-                    className="w-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
+                    className="w-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent"
                     rows={8}
                     placeholder="Write your message here..."
                     value={U}

@@ -17,8 +17,8 @@ function CU({ icon: Icon, primary, secondary, onClick }) {
       onClick={onClick}
       className="w-full flex items-center gap-3 px-4 py-2.5 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors text-left group"
     >
-      <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center shrink-0 group-hover:bg-blue-50 dark:group-hover:bg-blue-950/40 transition-colors">
-        <Icon className="w-4 h-4 text-zinc-500 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors" />
+      <div className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center shrink-0 group-hover:bg-brand-50 dark:group-hover:bg-brand-950/40 transition-colors">
+        <Icon className="w-4 h-4 text-zinc-500 group-hover:text-brand-600 dark:group-hover:text-brand-400 transition-colors" />
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate">{primary}</p>

@@ -45,7 +45,7 @@ function O({ checked, onChange }) {
     <button
       type="button"
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${checked ? "bg-blue-600" : "bg-zinc-200 dark:bg-zinc-700"}`}
+      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${checked ? "bg-brand-500" : "bg-zinc-200 dark:bg-zinc-700"}`}
     >
       <span
         className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${checked ? "translate-x-6" : "translate-x-1"}`}
@@ -326,21 +326,21 @@ function F() {
               key={value}
               type="button"
               onClick={() => setTheme(value)}
-              className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all text-center ${theme === value ? "border-blue-500 bg-blue-50 dark:bg-blue-950/20" : "border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700"}`}
+              className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all text-center ${theme === value ? "border-brand-500 bg-brand-50 dark:bg-brand-950/20" : "border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700"}`}
             >
               <Icon
-                className={`w-6 h-6 ${theme === value ? "text-blue-600 dark:text-blue-400" : "text-zinc-400"}`}
+                className={`w-6 h-6 ${theme === value ? "text-brand-600 dark:text-brand-400" : "text-zinc-400"}`}
               />
               <div>
                 <p
-                  className={`text-sm font-semibold ${theme === value ? "text-blue-700 dark:text-blue-400" : "text-zinc-700 dark:text-zinc-300"}`}
+                  className={`text-sm font-semibold ${theme === value ? "text-brand-700 dark:text-brand-400" : "text-zinc-700 dark:text-zinc-300"}`}
                 >
                   {label}
                 </p>
                 <p className="text-xs text-zinc-400 mt-0.5 leading-tight">{desc}</p>
               </div>
               {theme === value && (
-                <span className="text-xs bg-blue-600 text-white px-2 py-0.5 rounded-full font-medium">
+                <span className="text-xs bg-brand-500 text-zinc-950 px-2 py-0.5 rounded-full font-medium">
                   Active
                 </span>
               )}
@@ -489,9 +489,9 @@ function I() {
           ))}
         {n === "setup-qr" && (
           <div className="space-y-4">
-            <div className="bg-blue-50 dark:bg-blue-950/20 rounded-xl p-4 text-sm text-blue-800 dark:text-blue-300">
+            <div className="bg-brand-50 dark:bg-brand-950/20 rounded-xl p-4 text-sm text-brand-800 dark:text-brand-300">
               <p className="font-medium mb-1">Scan with your authenticator app</p>
-              <p className="text-blue-600 dark:text-blue-400 text-xs">
+              <p className="text-brand-600 dark:text-brand-400 text-xs">
                 Use Google Authenticator, Authy, or any TOTP app.
               </p>
             </div>
@@ -539,7 +539,7 @@ function I() {
               placeholder="000000"
               autoFocus={true}
               onKeyDown={(e) => e.key === "Enter" && R()}
-              className="w-36 text-center text-xl tracking-[0.4em] border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono bg-white dark:bg-zinc-950 text-zinc-800 dark:text-zinc-100"
+              className="w-36 text-center text-xl tracking-[0.4em] border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500 font-mono bg-white dark:bg-zinc-950 text-zinc-800 dark:text-zinc-100"
             />
             {M && (
               <p className="text-sm text-red-600 dark:text-red-400 flex items-center gap-1.5">
@@ -688,10 +688,10 @@ export function AccountSettings() {
                 type="button"
                 onClick={() => t(id)}
                 aria-current={e === id ? "page" : undefined}
-                className={`flex shrink-0 items-center gap-2.5 whitespace-nowrap px-3 py-2.5 rounded-lg text-sm font-medium text-left transition-colors md:w-full ${e === id ? "bg-blue-50 text-blue-700 dark:bg-blue-950/20 dark:text-blue-400" : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-900"}`}
+                className={`flex shrink-0 items-center gap-2.5 whitespace-nowrap px-3 py-2.5 rounded-lg text-sm font-medium text-left transition-colors md:w-full ${e === id ? "bg-brand-50 text-brand-700 dark:bg-brand-950/20 dark:text-brand-400" : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-900"}`}
               >
                 <Icon
-                  className={`w-4 h-4 flex-shrink-0 ${e === id ? "text-blue-600 dark:text-blue-400" : "text-zinc-400"}`}
+                  className={`w-4 h-4 flex-shrink-0 ${e === id ? "text-brand-600 dark:text-brand-400" : "text-zinc-400"}`}
                 />
                 {label}
               </button>

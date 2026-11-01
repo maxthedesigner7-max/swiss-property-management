@@ -101,7 +101,7 @@ export function TenantDetail({ id }) {
         <CardContent className="p-4 sm:p-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex min-w-0 items-center gap-4">
-              <div className="w-14 h-14 bg-blue-50 dark:bg-blue-950/40 rounded-full flex items-center justify-center text-blue-700 dark:text-blue-400 font-bold text-lg">
+              <div className="w-14 h-14 bg-brand-50 dark:bg-brand-950/40 rounded-full flex items-center justify-center text-brand-700 dark:text-brand-400 font-bold text-lg">
                 {getInitials(`${h.firstName} ${h.lastName}`)}
               </div>
               <div>
@@ -157,7 +157,7 @@ export function TenantDetail({ id }) {
               <p className="text-xs text-muted-foreground mb-1">Current Unit</p>
               <Link
                 href={`/properties/${q.unit.property.id}`}
-                className="text-sm font-medium text-blue-600 hover:underline"
+                className="text-sm font-medium text-brand-600 hover:underline"
               >
                 {q.unit.property.name}
                 {" · Unit "}
@@ -282,7 +282,7 @@ export function TenantDetail({ id }) {
                     href={O}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 min-w-0 truncate text-sm text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1.5"
+                    className="flex-1 min-w-0 truncate text-sm text-brand-600 dark:text-brand-400 hover:underline flex items-center gap-1.5"
                   >
                     <LinkSimple className="w-3.5 h-3.5 shrink-0" />
                     {O}
@@ -340,7 +340,7 @@ You can view your lease, payments, and submit maintenance requests there.`,
                     "all",
                   )
                 }
-                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-blue-600 text-white text-xs font-medium hover:bg-blue-700"
+                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md bg-brand-500 text-zinc-950 text-xs font-medium hover:bg-brand-400"
               >
                 {T === "all" ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                 {T === "all" ? "Copied message" : "Copy message to send"}
@@ -371,7 +371,7 @@ You can view your lease, payments, and submit maintenance requests there.`,
                 <button
                   type="submit"
                   disabled={C}
-                  className="h-9 px-4 rounded-md bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
+                  className="h-9 px-4 rounded-md bg-brand-500 text-zinc-950 text-sm font-medium hover:bg-brand-400 disabled:opacity-50"
                 >
                   {C ? "Saving..." : "Save"}
                 </button>
@@ -390,7 +390,7 @@ You can view your lease, payments, and submit maintenance requests there.`,
               <button
                 type="button"
                 onClick={() => D(true)}
-                className="text-sm text-blue-600 hover:underline font-medium"
+                className="text-sm text-brand-600 hover:underline font-medium"
               >
                 {h.hasPortalAccess ? "Change Portal Password" : "Set Portal Password"}
               </button>
@@ -403,7 +403,7 @@ You can view your lease, payments, and submit maintenance requests there.`,
               </p>
               <Link
                 href={`/tenants/${id}/edit`}
-                className="inline-block mt-2 text-sm font-medium text-blue-600 hover:underline"
+                className="inline-block mt-2 text-sm font-medium text-brand-600 hover:underline"
               >
                 Add an email address →
               </Link>

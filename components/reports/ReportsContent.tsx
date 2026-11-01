@@ -97,7 +97,7 @@ function CP() {
                     v("");
                     CP("none");
                   }}
-                  className={`flex flex-col items-center gap-0.5 p-2 rounded-lg border text-xs font-medium transition-colors ${e === a.value ? "border-blue-500 bg-blue-50 dark:bg-blue-950/30 text-blue-700 dark:text-blue-400" : "border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800"}`}
+                  className={`flex flex-col items-center gap-0.5 p-2 rounded-lg border text-xs font-medium transition-colors ${e === a.value ? "border-brand-500 bg-brand-50 dark:bg-brand-950/30 text-brand-700 dark:text-brand-400" : "border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800"}`}
                 >
                   <span className="text-base">{a.icon}</span>
                   {a.label}
@@ -112,7 +112,7 @@ function CP() {
             <select id="reports-content-group-by"
               value={d}
               onChange={(e) => CP(e.target.value)}
-              className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 py-2 text-sm bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 py-2 text-sm bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
             >
               {x.map((e) => (
                 <option key={e.value} value={e.value}>
@@ -129,7 +129,7 @@ function CP() {
                   <select id="reports-content-status"
                     value={j}
                     onChange={(e) => v(e.target.value)}
-                    className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 py-1.5 text-sm bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 py-1.5 text-sm bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
                   >
                     <option value="">All statuses</option>
                     {F.map((e) => (
@@ -151,7 +151,7 @@ function CP() {
                 type="date"
                 value={h}
                 onChange={(e) => b(e.target.value)}
-                className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 py-1.5 text-sm bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 py-1.5 text-sm bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
               />
             </div>
             <div>
@@ -162,7 +162,7 @@ function CP() {
                 type="date"
                 value={g}
                 onChange={(e) => f(e.target.value)}
-                className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 py-1.5 text-sm bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 py-1.5 text-sm bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
               />
             </div>
             <div>
@@ -175,7 +175,7 @@ function CP() {
                 min={10}
                 max={500}
                 onChange={(e) => k(parseInt(e.target.value) || 100)}
-                className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 py-1.5 text-sm bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded-lg border border-zinc-200 dark:border-zinc-700 px-3 py-1.5 text-sm bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
               />
             </div>
           </div>
@@ -393,7 +393,7 @@ export function ReportsContent() {
         <>
           <div>
             <h2 className="text-2xl font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-              <ChartBar className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+              <ChartBar className="w-6 h-6 text-brand-600 dark:text-brand-400" />
               Reports
             </h2>
             <p className="text-sm text-muted-foreground mt-1">
@@ -555,11 +555,11 @@ export function ReportsContent() {
                         Open
                       </p>
                     </div>
-                    <div className="rounded-lg bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 p-4 text-center">
-                      <p className="text-2xl font-bold text-blue-700 dark:text-blue-400">
+                    <div className="rounded-lg bg-brand-50 dark:bg-brand-950/30 border border-brand-200 dark:border-brand-800 p-4 text-center">
+                      <p className="text-2xl font-bold text-brand-700 dark:text-brand-400">
                         {y.maintenance.inProgress}
                       </p>
-                      <p className="text-xs font-medium text-blue-600 dark:text-blue-500 mt-1">
+                      <p className="text-xs font-medium text-brand-600 dark:text-brand-500 mt-1">
                         In Progress
                       </p>
                     </div>

@@ -82,6 +82,7 @@ export const cache = {
 
 export const CacheKeys = {
   dashboard: (brand: string) => `dashboard:summary:${brand}`,
+  navSummary: (brand: string) => `nav:summary:${brand}`,
   properties: (brand?: string | null) => `properties:list:${brand ?? "all"}`,
   property: (propertyId: string) => `property:${propertyId}`,
   tenants: () => "tenants:list",

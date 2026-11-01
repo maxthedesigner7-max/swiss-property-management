@@ -34,6 +34,19 @@ export function longMonth(key: string) {
   return parsed ? `${LONG_MONTHS[parsed.month]} ${parsed.year}` : key;
 }
 
+/** "2026-10" → "October". */
+export function monthName(key: string) {
+  const parsed = parseMonthKey(key);
+  return parsed ? LONG_MONTHS[parsed.month] : key;
+}
+
+/** An ISO date → "1 Dec", read in the UAE (where bills fall due), the same on server and browser. */
+export function shortDate(iso: string) {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dubai", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date(iso));
+  const value = (type: string) => Number(parts.find((part) => part.type === type)?.value);
+  return `${value("day")} ${SHORT_MONTHS[value("month") - 1]}`;
+}
+
 /** 12345.6 → "12,346". */
 export function wholeNumber(value: number) {
   return Math.round(value).toLocaleString("en-US");

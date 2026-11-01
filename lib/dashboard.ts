@@ -1,6 +1,6 @@
 import type { Brand } from "@prisma/client";
 import { endOfMonth, startOfMonth } from "date-fns";
-import { bucketArrears } from "@/lib/arrears";
+import { bucketArrears, daysOverdue } from "@/lib/arrears";
 import { BUSINESS_TIME_ZONE } from "@/lib/dates";
 import {
   arrearsWhere,
@@ -12,9 +12,168 @@ import {
   sumMoney,
 } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
+
+/** "YYYY-MM" of `date` in the business time zone, where the company's calendar months are counted. */
+function businessMonthKey(date: Date) {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: BUSINESS_TIME_ZONE, year: "numeric", month: "2-digit" }).formatToParts(date);
+  const value = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
+  return `${value("year")}-${value("month")}`;
+}
+
+/** The last `count` month keys ending with the month of `date` (business time zone), oldest first. */
+function lastMonthKeys(date: Date, count: number) {
+  const [year, month] = businessMonthKey(date).split("-").map(Number);
+  return Array.from({ length: count }, (_, index) => {
+    const offset = month - 1 - (count - 1 - index);
+    const shiftedYear = year + Math.floor(offset / 12);
+    const shiftedMonth = ((offset % 12) + 12) % 12;
+    return `${shiftedYear}-${String(shiftedMonth + 1).padStart(2, "0")}`;
+  });
+}
+
+/**
+ * One row per property for the dashboard's property cards. Money follows the rent-collection chart:
+ * bills are counted in the month they are due (business time zone) and "collected" is what was paid
+ * on them. Also the overdue balance (any month), the next unpaid due date and 6 months of history.
+ */
+export async function getPropertyCollections(brand: Brand, now = new Date()) {
+  const timeZone = BUSINESS_TIME_ZONE;
+  const months = lastMonthKeys(now, 6);
+  const currentMonth = months[months.length - 1];
+  const [properties, monthRows, overdueCandidates, upcomingBills] = await Promise.all([
+    prisma.property.findMany({
+      where: { brand: brand },
+      select: { id: true, name: true, type: true, city: true, emirate: true, units: { select: { status: true } } },
+      orderBy: { name: "asc" },
+    }),
+    prisma.$queryRaw<{ propertyId: string; month: string; collected: number; billed: number }[]>`
+      WITH bills AS (
+        SELECT u."propertyId" AS property_id, p."dueDate" AT TIME ZONE 'UTC' AT TIME ZONE ${timeZone} AS due_local, p.status, p.amount, p."amountPaid"
+        FROM "Payment" p
+        JOIN "Lease" l ON l.id = p."leaseId"
+        JOIN "Unit" u ON u.id = l."unitId"
+        JOIN "Property" pr ON pr.id = u."propertyId"
+        WHERE pr."brand" = ${brand}::"Brand"
+          AND p."dueDate" >= NOW() - INTERVAL '7 months'
+          AND p."dueDate" < NOW() + INTERVAL '2 months'
+      )
+      SELECT
+        property_id AS "propertyId",
+        TO_CHAR(due_local, 'YYYY-MM') AS month,
+        COALESCE(SUM(CASE WHEN status = 'PAID' THEN amount WHEN status = 'PARTIAL' THEN "amountPaid" ELSE 0 END), 0)::float AS collected,
+        COALESCE(SUM(amount), 0)::float AS billed
+      FROM bills
+      GROUP BY property_id, TO_CHAR(due_local, 'YYYY-MM')
+    `,
+    prisma.payment.findMany({
+      where: { ...overdueCandidatesWhere(now), lease: { unit: { property: { brand: brand } } } },
+      select: { amount: true, amountPaid: true, status: true, dueDate: true, lease: { select: { unit: { select: { propertyId: true } } } } },
+    }),
+    prisma.payment.findMany({
+      where: {
+        status: { in: ["PENDING", "PARTIAL"] },
+        dueDate: { gte: now, lte: new Date(now.getTime() + 120 * 864e5) },
+        lease: { unit: { property: { brand: brand } } },
+      },
+      select: { dueDate: true, lease: { select: { unit: { select: { propertyId: true } } } } },
+      orderBy: { dueDate: "asc" },
+    }),
+  ]);
+  const money = new Map<string, { collected: number; billed: number }>();
+  for (const row of monthRows) {
+    money.set(`${row.propertyId}|${row.month}`, { collected: Number(row.collected), billed: Number(row.billed) });
+  }
+  const overdue = new Map<string, { amount: number; count: number; oldestDays: number }>();
+  for (const payment of overdueCandidates) {
+    if (!isOverdue(payment, now)) {
+      continue;
+    }
+    const propertyId = payment.lease.unit.propertyId;
+    const entry = overdue.get(propertyId) ?? { amount: 0, count: 0, oldestDays: 0 };
+    entry.amount += balanceOf(payment);
+    entry.count += 1;
+    entry.oldestDays = Math.max(entry.oldestDays, daysOverdue(payment.dueDate, now));
+    overdue.set(propertyId, entry);
+  }
+  const nextDue = new Map<string, Date>();
+  for (const bill of upcomingBills) {
+    if (!nextDue.has(bill.lease.unit.propertyId)) {
+      nextDue.set(bill.lease.unit.propertyId, bill.dueDate);
+    }
+  }
+  return properties.map((property) => {
+    const thisMonth = money.get(`${property.id}|${currentMonth}`) ?? { collected: 0, billed: 0 };
+    const owed = overdue.get(property.id);
+    return {
+      id: property.id,
+      name: property.name,
+      type: property.type as string,
+      city: property.city,
+      emirate: property.emirate,
+      units: property.units.length,
+      occupied: property.units.filter((unit) => unit.status === "OCCUPIED").length,
+      vacant: property.units.filter((unit) => unit.status === "VACANT").length,
+      maintenance: property.units.filter((unit) => unit.status === "MAINTENANCE").length,
+      month: currentMonth,
+      billed: thisMonth.billed,
+      collected: thisMonth.collected,
+      overdueAmount: Math.round((owed?.amount ?? 0) * 100) / 100,
+      overdueCount: owed?.count ?? 0,
+      oldestDaysOverdue: owed?.oldestDays ?? 0,
+      nextDueDate: nextDue.get(property.id)?.toISOString() ?? null,
+      history: months.map((month) => money.get(`${property.id}|${month}`)?.collected ?? 0),
+    };
+  });
+}
+
+/**
+ * The small figures the app shell shows on every page: menu counts and this month's rent
+ * (bills due this month in the business time zone, and what was paid on them).
+ */
+export async function getNavSummary(brand: Brand) {
+  const now = new Date();
+  const timeZone = BUSINESS_TIME_ZONE;
+  const [properties, tenants, leases, overdueCandidates, rentRows] = await Promise.all([
+    prisma.property.count({ where: { brand: brand } }),
+    prisma.tenant.count({ where: { brand: brand } }),
+    prisma.lease.count({ where: { status: "ACTIVE", unit: { property: { brand: brand } } } }),
+    prisma.payment.findMany({
+      where: { ...overdueCandidatesWhere(now), lease: { unit: { property: { brand: brand } } } },
+      select: { amount: true, amountPaid: true, status: true, dueDate: true },
+    }),
+    prisma.$queryRaw<{ collected: number; billed: number }[]>`
+      SELECT
+        COALESCE(SUM(CASE WHEN p.status = 'PAID' THEN p.amount WHEN p.status = 'PARTIAL' THEN p."amountPaid" ELSE 0 END), 0)::float AS collected,
+        COALESCE(SUM(p.amount), 0)::float AS billed
+      FROM "Payment" p
+      JOIN "Lease" l ON l.id = p."leaseId"
+      JOIN "Unit" u ON u.id = l."unitId"
+      JOIN "Property" pr ON pr.id = u."propertyId"
+      WHERE pr."brand" = ${brand}::"Brand"
+        AND p."dueDate" >= NOW() - INTERVAL '2 months'
+        AND p."dueDate" < NOW() + INTERVAL '2 months'
+        AND TO_CHAR(p."dueDate" AT TIME ZONE 'UTC' AT TIME ZONE ${timeZone}, 'YYYY-MM') = ${businessMonthKey(now)}
+    `,
+  ]);
+  return {
+    counts: {
+      properties: properties,
+      tenants: tenants,
+      leases: leases,
+      overduePayments: overdueCandidates.filter((payment) => isOverdue(payment, now)).length,
+    },
+    rent: {
+      month: businessMonthKey(now),
+      billed: Number(rentRows[0]?.billed ?? 0),
+      collected: Number(rentRows[0]?.collected ?? 0),
+    },
+  };
+}
+
 /** Everything the dashboard shows for one workspace, gathered in a single round of parallel queries. */
 export async function getDashboardStats(brand: Brand) {
   const now = new Date();
+  const propertiesPromise = getPropertyCollections(brand, now);
   const monthStart = startOfMonth(now);
   const monthEnd = endOfMonth(now);
   const moneyFields = { amount: true, amountPaid: true, status: true, dueDate: true } as const;
@@ -24,7 +183,7 @@ export async function getDashboardStats(brand: Brand) {
     prisma.unit.groupBy({ by: ["status"], _count: true, where: { property: { brand: brand } } }),
     prisma.lease.findMany({
       where: { status: "ACTIVE", unit: { property: { brand: brand } } },
-      select: { rentAmount: true },
+      select: { rentAmount: true, endDate: true },
     }),
     prisma.payment.findMany({
       where: {
@@ -140,11 +299,17 @@ export async function getDashboardStats(brand: Brand) {
     now,
   );
   const overduePayments = overdueCandidates.filter((payment) => isOverdue(payment, now));
+  const properties = await propertiesPromise;
   return {
     totalProperties: propertyCount,
     totalUnits: totalUnits,
     occupiedUnits: occupiedUnits,
     vacantUnits: vacantUnits,
+    maintenanceUnits: unitsByStatus.find((group) => group.status === "MAINTENANCE")?._count ?? 0,
+    activeLeaseCount: activeLeases.length,
+    openEndedLeaseCount: activeLeases.filter((lease) => lease.endDate === null).length,
+    overdueTenantCount: arrears.byTenant.filter((tenant) => tenant.oldestDaysOverdue > 0).length,
+    properties: properties,
     occupancyRate: totalUnits > 0 ? Math.round((occupiedUnits / totalUnits) * 100) : 0,
     expectedMonthlyRevenue: expectedMonthlyRevenue,
     collectedThisMonth: sumMoney(receivedThisMonth.map(receivedOf)),

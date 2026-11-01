@@ -144,7 +144,7 @@ export function PaymentVatCard({
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3">
         <CardTitle className="flex items-center gap-2 text-base">
-          <Receipt className="h-4 w-4 text-blue-600 dark:text-blue-400" /> VAT
+          <Receipt className="h-4 w-4 text-brand-600 dark:text-brand-400" /> VAT
         </CardTitle>
         <Badge variant={bill.vatTreatment === "STANDARD" ? "default" : "secondary"}>
           {bill.vatTreatment === "STANDARD"

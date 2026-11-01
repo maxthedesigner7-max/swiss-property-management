@@ -318,7 +318,7 @@ export function PropertyForm({ property, defaultBrand }) {
             </div>
             <div className="space-y-3 pt-2">
               <Label className="text-sm font-semibold flex items-center gap-1.5">
-                <Image className="w-4 h-4 text-blue-500" aria-hidden="true" />
+                <Image className="w-4 h-4 text-brand-500" aria-hidden="true" />
                 {" Property Pictures"}
               </Label>
               {w.length > 0 && (
@@ -360,7 +360,7 @@ export function PropertyForm({ property, defaultBrand }) {
                 <div className="flex flex-col items-center justify-center space-y-2 pointer-events-none">
                   {H ? (
                     <>
-                      <CircleNotch className="w-8 h-8 text-blue-500 animate-spin" />
+                      <CircleNotch className="w-8 h-8 text-brand-500 animate-spin" />
                       <p className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
                         Uploading pictures...
                       </p>
@@ -370,10 +370,10 @@ export function PropertyForm({ property, defaultBrand }) {
                     </>
                   ) : (
                     <>
-                      <UploadSimple className="w-8 h-8 text-zinc-400 group-hover:text-blue-500 transition-colors" />
+                      <UploadSimple className="w-8 h-8 text-zinc-400 group-hover:text-brand-500 transition-colors" />
                       <p className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
                         {"Drag & drop or "}
-                        <span className="text-blue-500">browse</span>
+                        <span className="text-brand-500">browse</span>
                       </p>
                       <p className="text-xs text-zinc-400 dark:text-zinc-500">
                         Supports PNG, JPG, JPEG, WEBP (multiple allowed)
@@ -431,7 +431,7 @@ export function PropertyForm({ property, defaultBrand }) {
                             ? V((e) => e.filter((e) => e !== a))
                             : V((e) => [...e, a]));
                         }}
-                        className={`flex-shrink-0 relative w-20 rounded-md overflow-hidden border-2 transition-all ${l ? "border-blue-500 ring-2 ring-blue-500/20" : "border-transparent hover:opacity-85"}`}
+                        className={`flex-shrink-0 relative w-20 rounded-md overflow-hidden border-2 transition-all ${l ? "border-brand-500 ring-2 ring-brand-500/20" : "border-transparent hover:opacity-85"}`}
                       >
                         <img src={e.url} alt={e.name} className="w-20 h-14 object-cover" />
                         <div className="absolute inset-x-0 bottom-0 bg-black/60 text-[10px] text-white py-0.5 text-center truncate">

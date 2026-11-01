@@ -300,7 +300,7 @@ export function PaymentDetail({ id }) {
                   <span className="text-muted-foreground">{"Tenant: "}</span>
                   <Link
                     href={`/tenants/${C.lease.tenant.id}`}
-                    className="font-medium text-blue-600 hover:underline"
+                    className="font-medium text-brand-600 hover:underline"
                   >
                     {C.lease.tenant.firstName} {C.lease.tenant.lastName}
                   </Link>
@@ -309,7 +309,7 @@ export function PaymentDetail({ id }) {
                   <span className="text-muted-foreground">{"Unit: "}</span>
                   <Link
                     href={`/units/${C.lease.unit.id}`}
-                    className="font-medium text-blue-600 hover:underline"
+                    className="font-medium text-brand-600 hover:underline"
                   >
                     {C.lease.unit.property.name}
                     {" · Unit "}
@@ -320,7 +320,7 @@ export function PaymentDetail({ id }) {
                   <span className="text-muted-foreground">{"Lease: "}</span>
                   <Link
                     href={`/leases/${C.lease.id}`}
-                    className="font-medium text-blue-600 hover:underline"
+                    className="font-medium text-brand-600 hover:underline"
                   >
                     View Lease
                   </Link>
@@ -360,7 +360,7 @@ export function PaymentDetail({ id }) {
                 {C.receiptNumber && (
                   <div>
                     <span className="text-muted-foreground">{"Receipt: "}</span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 px-2 py-0.5 font-mono text-xs text-blue-700 dark:text-blue-400 font-medium">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-brand-50 dark:bg-brand-950/30 border border-brand-200 dark:border-brand-800 px-2 py-0.5 font-mono text-xs text-brand-700 dark:text-brand-400 font-medium">
                       <Receipt className="w-3 h-3" />
                       {C.receiptNumber}
                     </span>

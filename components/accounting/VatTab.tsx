@@ -259,7 +259,7 @@ export function VatTab() {
                     <td className="px-5 py-2.5">
                       {invoice.paymentId ? (
                         <a
-                          className="inline-flex items-center gap-1 font-medium text-blue-700 hover:underline dark:text-blue-300"
+                          className="inline-flex items-center gap-1 font-medium text-brand-700 hover:underline dark:text-brand-300"
                           href={`/api/payments/${invoice.paymentId}/tax-invoice`}
                         >
                           <FileText className="h-4 w-4" /> {invoice.number}
@@ -303,7 +303,7 @@ export function VatTab() {
                   <tr key={note.id}>
                     <td className="px-5 py-2.5">
                       <a
-                        className="inline-flex items-center gap-1 font-medium text-blue-700 hover:underline dark:text-blue-300"
+                        className="inline-flex items-center gap-1 font-medium text-brand-700 hover:underline dark:text-brand-300"
                         href={`/api/tax-credit-notes/${note.id}/pdf`}
                       >
                         <FileText className="h-4 w-4" /> {note.number}

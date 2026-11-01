@@ -200,8 +200,8 @@ export function LeasesList() {
         <StatTile index={3} tone="violet" icon={<Buildings weight="duotone" />} label="Monthly Rent" value={ed} format={formatCurrency} />
       </div>
       {U.size > 0 && (
-        <div className="flex items-center gap-3 mb-4 p-3 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 rounded-xl flex-wrap">
-          <span className="text-sm font-medium text-blue-700 dark:text-blue-300">
+        <div className="flex items-center gap-3 mb-4 p-3 bg-brand-50 dark:bg-brand-950/40 border border-brand-200 dark:border-brand-800 rounded-xl flex-wrap">
+          <span className="text-sm font-medium text-brand-700 dark:text-brand-300">
             {U.size}
             {" selected"}
           </span>
@@ -254,7 +254,7 @@ export function LeasesList() {
           <button
             key={e.key}
             onClick={() => $(e.key)}
-            className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors border ${O === e.key ? "bg-blue-50 border-blue-300 text-blue-700 dark:bg-blue-950/40 dark:border-blue-800 dark:text-blue-300" : "bg-white border-zinc-200 text-zinc-500 hover:bg-zinc-50 dark:bg-zinc-900 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"}`}
+            className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium transition-colors border ${O === e.key ? "bg-brand-50 border-brand-300 text-brand-700 dark:bg-brand-950/40 dark:border-brand-800 dark:text-brand-300" : "bg-white border-zinc-200 text-zinc-500 hover:bg-zinc-50 dark:bg-zinc-900 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"}`}
           >
             {e.label}
             {O === e.key && <ArrowsDownUp className="w-3 h-3" />}
@@ -302,7 +302,7 @@ export function LeasesList() {
             title="Select all on this page"
           >
             {ep ? (
-              <CheckSquare className="w-4 h-4 text-blue-600" weight="duotone" />
+              <CheckSquare className="w-4 h-4 text-brand-600" weight="duotone" />
             ) : (
               <Square className="w-4 h-4" />
             )}
@@ -381,7 +381,7 @@ export function LeasesList() {
             return (
               <div
                 key={e.id}
-                className={`bg-white dark:bg-zinc-900 border border-l-4 ${c} border-zinc-200 dark:border-zinc-700 rounded-xl hover:shadow-md transition-shadow flex ${d ? "ring-1 ring-blue-300 dark:ring-blue-800" : ""}`}
+                className={`bg-white dark:bg-zinc-900 border border-l-4 ${c} border-zinc-200 dark:border-zinc-700 rounded-xl hover:shadow-md transition-shadow flex ${d ? "ring-1 ring-brand-300 dark:ring-brand-800" : ""}`}
               >
                 <div className="flex items-start pt-4 pl-4">
                   <button role="checkbox" aria-checked={d} aria-label={`Select lease of ${e.tenant.firstName} ${e.tenant.lastName}`}
@@ -399,10 +399,10 @@ export function LeasesList() {
                         return t;
                       });
                     }}
-                    className="flex items-center justify-center text-zinc-400 hover:text-blue-600 transition-colors flex-shrink-0"
+                    className="flex items-center justify-center text-zinc-400 hover:text-brand-600 transition-colors flex-shrink-0"
                   >
                     {d ? (
-                      <CheckSquare className="w-4 h-4 text-blue-600" weight="duotone" />
+                      <CheckSquare className="w-4 h-4 text-brand-600" weight="duotone" />
                     ) : (
                       <Square className="w-4 h-4" />
                     )}
@@ -458,7 +458,7 @@ export function LeasesList() {
                   <div className="px-5 pb-3">
                     <div className="w-full bg-zinc-100 dark:bg-zinc-800 rounded-full h-1.5">
                       <div
-                        className="bg-blue-500 h-1.5 rounded-full transition-all"
+                        className="bg-brand-500 h-1.5 rounded-full transition-all"
                         style={{ width: `${r}%` }}
                       />
                     </div>
@@ -467,7 +467,7 @@ export function LeasesList() {
                   <div className="flex items-center justify-between px-5 py-3 border-t border-zinc-100 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/50 rounded-b-xl">
                     <Link
                       href={`/leases/${e.id}`}
-                      className="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-800 dark:hover:text-blue-300 font-medium"
+                      className="text-sm text-brand-600 dark:text-brand-400 hover:text-brand-800 dark:hover:text-brand-300 font-medium"
                     >
                       View Lease →
                     </Link>

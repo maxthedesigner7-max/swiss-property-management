@@ -15,11 +15,42 @@ export interface OccupancyMonth {
   occupancyRate: number;
 }
 
+/** One property card: this month's bills by due date (business time zone) and what was paid on them. */
+export interface PropertyCollection {
+  id: string;
+  name: string;
+  /** PropertyType, e.g. "APARTMENT", "MIXED_USE". */
+  type: string;
+  city: string;
+  emirate: string;
+  units: number;
+  occupied: number;
+  vacant: number;
+  maintenance: number;
+  /** "YYYY-MM" */
+  month: string;
+  billed: number;
+  collected: number;
+  overdueAmount: number;
+  overdueCount: number;
+  oldestDaysOverdue: number;
+  /** ISO date of the next unpaid bill, if one is due within 120 days. */
+  nextDueDate: string | null;
+  /** Collected per month, the last 6 months, oldest first. */
+  history: number[];
+}
+
 export interface DashboardStats {
   totalProperties: number;
   totalUnits: number;
   occupiedUnits: number;
   vacantUnits: number;
+  maintenanceUnits: number;
+  activeLeaseCount: number;
+  openEndedLeaseCount: number;
+  /** Tenants with at least one bill past its due date. */
+  overdueTenantCount: number;
+  properties: PropertyCollection[];
   occupancyRate: number;
   expectedMonthlyRevenue: number;
   collectedThisMonth: number;
