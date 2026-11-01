@@ -87,6 +87,18 @@ export function OccupancyTile({ index, stats }: { index: number; stats: Dashboar
         <Pill tone="neutral">{vacantUnits} vacant</Pill>
         {maintenanceUnits > 0 && <Pill tone="warning">{maintenanceUnits} maintenance</Pill>}
       </div>
+      {totalUnits > 0 && (
+        <div
+          className="flex h-1.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-white/10"
+          title={`${occupiedUnits} occupied, ${vacantUnits} vacant, ${maintenanceUnits} maintenance`}
+        >
+          <div style={{ width: `${(occupiedUnits / totalUnits) * 100}%` }} className="bg-emerald-500" />
+          <div style={{ width: `${(vacantUnits / totalUnits) * 100}%` }} className="bg-zinc-300 dark:bg-zinc-600" />
+          {maintenanceUnits > 0 && (
+            <div style={{ width: `${(maintenanceUnits / totalUnits) * 100}%` }} className="bg-amber-500" />
+          )}
+        </div>
+      )}
       <p className={SUB}>
         {plural(totalUnits, "unit")} across {plural(totalProperties, "property", "properties")}
       </p>

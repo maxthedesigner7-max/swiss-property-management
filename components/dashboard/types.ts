@@ -13,6 +13,30 @@ export interface OccupancyMonth {
   /** "YYYY-MM" */
   month: string;
   occupancyRate: number;
+  occupied?: number;
+  total?: number;
+}
+
+export interface UpcomingExpiration {
+  id: string;
+  endDate: string;
+  rentAmount: number;
+  tenantName: string;
+  propertyName: string;
+  propertyId: string;
+  unitNumber: string;
+  daysRemaining: number;
+}
+
+export interface RecentPaymentItem {
+  id: string;
+  amount: number;
+  paidDate: string | null;
+  method: string | null;
+  tenantName: string;
+  propertyName: string;
+  unitNumber: string;
+  leaseId: string;
 }
 
 /** One property card: this month's bills by due date (business time zone) and what was paid on them. */
@@ -72,4 +96,6 @@ export interface DashboardStats {
       oldestDaysOverdue: number;
     }[];
   };
+  upcomingExpirations?: UpcomingExpiration[];
+  recentPayments?: RecentPaymentItem[];
 }

@@ -178,7 +178,19 @@ export async function getDashboardStats(brand: Brand) {
   const monthEnd = endOfMonth(now);
   const moneyFields = { amount: true, amountPaid: true, status: true, dueDate: true } as const;
   const timeZone = BUSINESS_TIME_ZONE;
-  const [propertyCount, unitsByStatus, activeLeases, receivedThisMonth, overdueCandidates, monthlyRevenueRows, occupancyRows, unpaidPayments, leasesEndingSoon] = await Promise.all([
+  const [
+    propertyCount,
+    unitsByStatus,
+    activeLeases,
+    receivedThisMonth,
+    overdueCandidates,
+    monthlyRevenueRows,
+    occupancyRows,
+    unpaidPayments,
+    leasesEndingSoon,
+    upcomingExpirations,
+    recentPayments,
+  ] = await Promise.all([
     prisma.property.count({ where: { brand: brand } }),
     prisma.unit.groupBy({ by: ["status"], _count: true, where: { property: { brand: brand } } }),
     prisma.lease.findMany({
@@ -269,6 +281,44 @@ export async function getDashboardStats(brand: Brand) {
         unit: { property: { brand: brand } },
       },
     }),
+    prisma.lease.findMany({
+      where: {
+        status: "ACTIVE",
+        endDate: { gte: now, lte: new Date(now.getTime() + 60 * 864e5) },
+        unit: { property: { brand: brand } },
+      },
+      select: {
+        id: true,
+        endDate: true,
+        rentAmount: true,
+        tenant: { select: { id: true, firstName: true, lastName: true } },
+        unit: { select: { unitNumber: true, property: { select: { id: true, name: true } } } },
+      },
+      orderBy: { endDate: "asc" },
+      take: 6,
+    }),
+    prisma.payment.findMany({
+      where: {
+        status: "PAID",
+        paidDate: { not: null },
+        lease: { unit: { property: { brand: brand } } },
+      },
+      select: {
+        id: true,
+        amount: true,
+        paidDate: true,
+        method: true,
+        lease: {
+          select: {
+            id: true,
+            tenant: { select: { id: true, firstName: true, lastName: true } },
+            unit: { select: { unitNumber: true, property: { select: { id: true, name: true } } } },
+          },
+        },
+      },
+      orderBy: { paidDate: "desc" },
+      take: 6,
+    }),
   ]);
   const totalUnits = unitsByStatus.reduce((sum, group) => sum + group._count, 0);
   const occupiedUnits = unitsByStatus.find((group) => group.status === "OCCUPIED")?._count ?? 0;
@@ -311,6 +361,8 @@ export async function getDashboardStats(brand: Brand) {
     occupancyTrend: occupancyRows.map((month) => ({
       month: month.month,
       occupancyRate: totalUnits > 0 ? Math.round((Number(month.occupied) / totalUnits) * 100) : 0,
+      occupied: Number(month.occupied),
+      total: totalUnits,
     })),
     monthlyRevenue: monthlyRevenueRows.map((month) => ({
       month: month.month,
@@ -323,6 +375,26 @@ export async function getDashboardStats(brand: Brand) {
       buckets: arrears.buckets,
       topTenants: arrears.byTenant.slice(0, 5),
     },
+    upcomingExpirations: upcomingExpirations.map((l) => ({
+      id: l.id,
+      endDate: l.endDate?.toISOString() ?? "",
+      rentAmount: Number(l.rentAmount),
+      tenantName: `${l.tenant.firstName} ${l.tenant.lastName}`,
+      propertyName: l.unit.property.name,
+      propertyId: l.unit.property.id,
+      unitNumber: l.unit.unitNumber,
+      daysRemaining: l.endDate ? Math.max(0, Math.ceil((l.endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))) : 0,
+    })),
+    recentPayments: recentPayments.map((p) => ({
+      id: p.id,
+      amount: Number(p.amount),
+      paidDate: p.paidDate?.toISOString() ?? null,
+      method: p.method,
+      tenantName: `${p.lease.tenant.firstName} ${p.lease.tenant.lastName}`,
+      propertyName: p.lease.unit.property.name,
+      unitNumber: p.lease.unit.unitNumber,
+      leaseId: p.lease.id,
+    })),
     avgDaysVacant: null,
   };
 }

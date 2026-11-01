@@ -75,6 +75,11 @@ export function ChartTable({
   );
 }
 
+export interface ChartTabItem {
+  key: string;
+  label: string;
+}
+
 /** A chart in a card, with a Chart/Table switch so every value can be read without hovering. */
 export function ChartCard({
   index,
@@ -82,6 +87,7 @@ export function ChartCard({
   subtitle,
   legend,
   table,
+  tabs,
   className,
   children,
 }: {
@@ -90,6 +96,11 @@ export function ChartCard({
   subtitle?: ReactNode;
   legend?: ReactNode;
   table: ReactNode;
+  tabs?: {
+    active: string;
+    onChange: (key: string) => void;
+    items: ChartTabItem[];
+  };
   className?: string;
   children: ReactNode;
 }) {
@@ -108,7 +119,23 @@ export function ChartCard({
           <h2 className="font-display text-base font-bold text-zinc-950 dark:text-zinc-50">{title}</h2>
           {subtitle && <p className="mt-0.5 text-[13px] text-zinc-600 dark:text-zinc-400">{subtitle}</p>}
         </div>
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex flex-wrap items-center gap-3">
+          {tabs && (
+            <div className="flex gap-0.5 rounded-[9px] border border-[var(--dash-card-border)] bg-[var(--surface-sunken)] p-[3px]" role="tablist">
+              {tabs.items.map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  role="tab"
+                  className={toggleClass(tabs.active === tab.key)}
+                  aria-selected={tabs.active === tab.key}
+                  onClick={() => tabs.onChange(tab.key)}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          )}
           {view === "chart" && legend}
           <div className="flex gap-0.5 rounded-[9px] border border-[var(--dash-card-border)] bg-[var(--surface-sunken)] p-[3px]" role="group" aria-label={`${title}: view as`}>
             <button type="button" className={toggleClass(view === "chart")} aria-pressed={view === "chart"} onClick={() => setView("chart")}>
