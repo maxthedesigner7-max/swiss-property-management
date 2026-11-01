@@ -65,7 +65,7 @@ export const GET = withErrorHandler(async function GET(e, { params }) {
       vatRate: u.unit.property.brand === VAT_BRAND && u.vatTreatment === "STANDARD" ? u.vatRate : 0,
     },
   };
-  const g = React.createElement(TasdeeqDocument, { data: m });
+  const g = React.createElement(TasdeeqDocument, { data: m }) as never;
   const T = await renderToBuffer(g);
   const w = f?.ejariNumber
     ? `tasdeeq-${f.ejariNumber}.pdf`

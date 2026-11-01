@@ -155,10 +155,27 @@ model Lease {
   unit                Unit               @relation(fields: [unitId], references: [id], onDelete: Cascade)
   payments            Payment[]
   signatures          SignatureRequest[]
+  contractEdits       ContractEdit[]
 
   @@index([unitId])
   @@index([tenantId])
   @@index([status])
+}
+
+/// A contract edited by hand on the Contracts page: its whole printed content (lib/contracts/content.ts
+/// ContractContent) as JSON. Without a row the PDF is built from the lease; deleting the row resets it.
+model ContractEdit {
+  id        String   @id @default(cuid())
+  leaseId   String
+  /// "hosting" (monthly hosting contract) or "tenancy" (annual tenancy contract)
+  kind      String
+  content   Json
+  updatedBy String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  lease     Lease    @relation(fields: [leaseId], references: [id], onDelete: Cascade)
+
+  @@unique([leaseId, kind])
 }
 
 /// A negotiated arrangement to clear an overdue balance in instalments.

@@ -21,6 +21,7 @@ export const GET = withErrorHandler(async () => {
       ejariRegistration: {
         select: { ejariNumber: true, tawtheeqNumber: true, status: true, expiryDate: true },
       },
+      contractEdits: { select: { kind: true, updatedAt: true } },
     },
     orderBy: [{ status: "asc" }, { startDate: "desc" }],
   });
@@ -33,6 +34,8 @@ export const GET = withErrorHandler(async () => {
       rentAmount: Number(e.rentAmount),
       tenant: e.tenant,
       unit: { unitNumber: e.unit.unitNumber, property: { name: e.unit.property.name } },
+      // Contracts edited by hand on this page (kind -> when).
+      editedContracts: Object.fromEntries(e.contractEdits.map((edit) => [edit.kind, edit.updatedAt.toISOString()])),
       ejariRegistration: e.ejariRegistration
         ? {
             ejariNumber: e.ejariRegistration.ejariNumber,

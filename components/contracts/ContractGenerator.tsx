@@ -10,9 +10,11 @@ import {
   DownloadSimple,
   FileText,
   MagnifyingGlass,
+  PencilSimple,
   User,
   Warning,
 } from "@phosphor-icons/react";
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -64,15 +66,26 @@ const N = {
     cls: "text-zinc-500 dark:text-zinc-400 bg-zinc-50 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700",
   },
 };
+/** Marks a contract that was edited by hand (its PDF prints the saved version). */
+function EditedBadge() {
+  return (
+    <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-zinc-900 dark:text-zinc-100" title="Edited by hand: the PDF prints the saved version">
+      Edited
+    </span>
+  );
+}
 async function v(e, t) {
   const a = await fetch(e);
   if (!a.ok) {
     throw Error(await a.text());
   }
   const r = await a.blob();
+  const disposition = a.headers.get("Content-Disposition");
+  const match = disposition?.match(/filename="?([^";]+)"?/);
+  const filename = match?.[1] || t;
   const s = document.createElement("a");
   s.href = URL.createObjectURL(r);
-  s.download = t;
+  s.download = filename;
   document.body.appendChild(s);
   s.click();
   s.remove();
@@ -87,8 +100,10 @@ function CK({ lease, onCollapse }) {
   const [A, R] = useState("");
   const [F, T] = useState("");
   const [V, H] = useState("");
+  const [hostContact, setHostContact] = useState("");
   const I = N[lease.ejariRegistration?.status ?? "DRAFT"];
-  const X = async (t, a) => {
+  const edited = lease.editedContracts ?? {};
+  const X = async (t, a?) => {
     const r = t === "monthly" ? x : t === "yearly" ? y : C;
     r(true);
     E(null);
@@ -111,10 +126,10 @@ function CK({ lease, onCollapse }) {
   };
   const U = async () => {
     try {
-      localStorage.setItem(j, JSON.stringify({ fullName: A, nationality: F, emiratesId: V }));
+      localStorage.setItem(j, JSON.stringify({ fullName: A, nationality: F, emiratesId: V, contactNumber: hostContact }));
     } catch {}
     S(false);
-    await X("monthly", { hostFullName: A, hostNationality: F, hostEmiratesId: V });
+    await X("monthly", { hostFullName: A, hostNationality: F, hostEmiratesId: V, hostContactNumber: hostContact });
   };
   return (
     <div className="bg-white dark:bg-zinc-900 rounded-xl border border-zinc-200 dark:border-zinc-800 shadow-sm overflow-hidden">
@@ -186,8 +201,9 @@ function CK({ lease, onCollapse }) {
           <div className="flex items-start gap-2 mb-3">
             <FileText className="w-5 h-5 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm font-semibold text-amber-900 dark:text-amber-300">
+              <p className="flex items-center gap-2 text-sm font-semibold text-amber-900 dark:text-amber-300">
                 Monthly Hosting Contract
+                {edited.hosting && <EditedBadge />}
               </p>
               <p className="text-xs text-amber-700 dark:text-amber-400 mt-0.5">
                 Swiss Properties hosting agreement — confirm the signing host's details, then
@@ -195,9 +211,16 @@ function CK({ lease, onCollapse }) {
               </p>
             </div>
           </div>
+          <div className="flex gap-2">
+          <Button asChild size="sm" variant="outline" className="gap-1.5">
+            <Link href={`/contracts/${lease.id}/edit?kind=hosting`}>
+              <PencilSimple className="w-3.5 h-3.5" />
+              Edit contract
+            </Link>
+          </Button>
           <Button
             size="sm"
-            className="gap-1.5 w-full"
+            className="gap-1.5 flex-1"
             onClick={() => {
               try {
                 const e = localStorage.getItem(j);
@@ -205,10 +228,17 @@ function CK({ lease, onCollapse }) {
                 R(t?.fullName ?? "");
                 T(t?.nationality ?? "");
                 H(t?.emiratesId ?? "");
+                setHostContact(t?.contactNumber ?? "");
               } catch {
                 R("");
                 T("");
                 H("");
+                setHostContact("");
+              }
+              // An edited contract already holds the host's details: print it as saved.
+              if (edited.hosting) {
+                X("monthly");
+                return;
               }
               S(true);
             }}
@@ -226,13 +256,15 @@ function CK({ lease, onCollapse }) {
               </>
             )}
           </Button>
+          </div>
         </div>
         <div className="flex-1 min-w-[240px] bg-brand-50 dark:bg-brand-950/20 border border-brand-200 dark:border-brand-900/40 rounded-lg p-4">
           <div className="flex items-start gap-2 mb-3">
             <FileText className="w-5 h-5 text-brand-600 dark:text-brand-400 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm font-semibold text-brand-900 dark:text-brand-300">
+              <p className="flex items-center gap-2 text-sm font-semibold text-brand-900 dark:text-brand-300">
                 Annual Tenancy Agreement
+                {edited.tenancy && <EditedBadge />}
               </p>
               <p className="text-xs text-brand-700 dark:text-brand-400 mt-0.5">
                 Fixed 12-month contract with annual rent total, monthly installment breakdown, and
@@ -240,9 +272,16 @@ function CK({ lease, onCollapse }) {
               </p>
             </div>
           </div>
+          <div className="flex gap-2">
+          <Button asChild size="sm" variant="outline" className="gap-1.5">
+            <Link href={`/contracts/${lease.id}/edit?kind=tenancy`}>
+              <PencilSimple className="w-3.5 h-3.5" />
+              Edit contract
+            </Link>
+          </Button>
           <Button
             size="sm"
-            className="gap-1.5 w-full"
+            className="gap-1.5 flex-1"
             onClick={() => X("yearly")}
             disabled={w}
           >
@@ -258,6 +297,7 @@ function CK({ lease, onCollapse }) {
               </>
             )}
           </Button>
+          </div>
         </div>
         <div className="flex-1 min-w-[260px] bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/40 rounded-lg p-4">
           <div className="flex items-start gap-2 mb-3">
@@ -335,6 +375,16 @@ function CK({ lease, onCollapse }) {
                 value={V}
                 onChange={(e) => H(e.target.value)}
                 placeholder="e.g. 784-XXXX-XXXXXXX-X"
+              />
+            </div>
+            <div>
+              <label htmlFor="contract-generator-contact" className="text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-1 block">
+                Contact number
+              </label>
+              <Input id="contract-generator-contact"
+                value={hostContact}
+                onChange={(e) => setHostContact(e.target.value)}
+                placeholder="Leave empty to use the company phone"
               />
             </div>
           </div>

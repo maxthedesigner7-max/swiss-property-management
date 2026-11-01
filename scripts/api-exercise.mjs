@@ -227,6 +227,18 @@ await admin.call("POST", "/api/leases/bulk-renew", { leaseIds: [leaseId], extens
 for (const kind of ["yearly", "monthly", "tasdeeq"]) {
   record(`${kind} contract PDF`, isPdf(await admin.call("GET", `/api/contracts/${leaseId}/${kind}`, undefined, { raw: true })));
 }
+{
+  const fetched = await admin.call("GET", `/api/contracts/${leaseId}/content?kind=tenancy`);
+  record("contract content GET", fetched.status === 200 && fetched.json?.content?.kind === "tenancy");
+  if (fetched.json?.content) {
+    const saved = await admin.call("PUT", `/api/contracts/${leaseId}/content?kind=tenancy`, {
+      content: { ...fetched.json.content, subtitle: "Customized via API Test" },
+    });
+    record("contract content PUT", saved.status === 200 && saved.json?.edited === true);
+    const reset = await admin.call("DELETE", `/api/contracts/${leaseId}/content?kind=tenancy`);
+    record("contract content DELETE (reset)", reset.status === 200 && reset.json?.edited === false);
+  }
+}
 
 // ------------------------------------------------------------------ C. documents, uploads
 section("C. documents, uploads");
