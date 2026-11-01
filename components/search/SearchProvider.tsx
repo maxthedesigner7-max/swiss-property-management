@@ -10,7 +10,7 @@ import {
   Wrench,
 } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useEffect, useRef, useState } from "react";
 function CU({ icon: Icon, primary, secondary, onClick }) {
   return (
     <button
@@ -229,7 +229,4 @@ export function SearchProvider({ children }) {
       {r && <CH onClose={i} />}
     </CP.Provider>
   );
-}
-export function useSearch() {
-  return useContext(CP);
 }

@@ -12,8 +12,6 @@ export const installmentsPerYearSchema = z.union([
   z.literal(12),
 ]);
 
-export type InstallmentsPerYear = z.infer<typeof installmentsPerYearSchema>;
-
 type Db = PrismaClient | Prisma.TransactionClient;
 
 export interface ScheduledLease {

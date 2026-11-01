@@ -17,12 +17,6 @@ export const VAT_BRAND: Brand = "SWISS_PROPERTIES";
 
 type Db = PrismaClient | Prisma.TransactionClient;
 
-export const VAT_TREATMENT_LABELS: Record<VatTreatment, string> = {
-  EXEMPT: "Exempt — residential",
-  STANDARD: "Standard rated — 5% (commercial / serviced)",
-  ZERO_RATED: "Zero rated — 0% (first residential supply)",
-};
-
 function round2(amount: number) {
   return Math.round(100 * amount) / 100;
 }

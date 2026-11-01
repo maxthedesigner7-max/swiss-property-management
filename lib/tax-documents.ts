@@ -144,19 +144,6 @@ export async function issueDueTaxInvoices(now = new Date()) {
   return { issued, failed };
 }
 
-/** Money already credited against an invoice. */
-export async function creditedOn(db: Prisma.TransactionClient | typeof prisma, invoiceId: string) {
-  const sums = await db.taxCreditNote.aggregate({
-    where: { invoiceId },
-    _sum: { netAmount: true, vatAmount: true, totalAmount: true },
-  });
-  return {
-    net: Number(sums._sum.netAmount ?? 0),
-    vat: Number(sums._sum.vatAmount ?? 0),
-    total: Number(sums._sum.totalAmount ?? 0),
-  };
-}
-
 /**
  * Issues a tax credit note reducing (or cancelling) a bill's tax invoice by `netAmount`
  * before VAT, and lowers the bill to match. A bill credited in full with nothing received
