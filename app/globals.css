@@ -595,7 +595,9 @@ select:focus {
   border-color: rgb(227 112 22 / 0.45);
 }
 
-/* Top bar: frosted glass over the page scrolling underneath; a soft shadow once scrolled. */
+/* Top bar and footer: frosted glass over the page scrolling underneath; a soft shadow while
+   content is hidden beneath them (top bar: once scrolled; footer: while more is below). */
+.app-bar,
 .app-topbar {
   background: color-mix(in srgb, var(--shell-bg) 80%, transparent);
   -webkit-backdrop-filter: saturate(160%) blur(14px);
@@ -607,6 +609,12 @@ select:focus {
 }
 .dark .app-topbar[data-scrolled="true"] {
   box-shadow: 0 8px 24px -14px rgb(0 0 0 / 0.8);
+}
+.app-footbar[data-more="true"] {
+  box-shadow: 0 -8px 24px -16px rgb(16 24 20 / 0.35);
+}
+.dark .app-footbar[data-more="true"] {
+  box-shadow: 0 -8px 24px -14px rgb(0 0 0 / 0.8);
 }
 
 /* A faint orange wash behind the top of the dashboard. */
@@ -648,6 +656,17 @@ select:focus {
   background-size: 22px 22px;
   -webkit-mask-image: radial-gradient(70% 60% at 60% 40%, #000 25%, transparent 100%);
   mask-image: radial-gradient(70% 60% at 60% 40%, #000 25%, transparent 100%);
+}
+
+/* Workspace picker: a faint dot grid fading out from the top centre. */
+.workspace-dots {
+  background-image: radial-gradient(rgb(16 24 20 / 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(60% 80% at 50% 0%, #000 20%, transparent 100%);
+  mask-image: radial-gradient(60% 80% at 50% 0%, #000 20%, transparent 100%);
+}
+.dark .workspace-dots {
+  background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);
 }
 
 @media (prefers-reduced-motion: reduce) {

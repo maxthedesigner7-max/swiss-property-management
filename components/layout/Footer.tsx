@@ -1,6 +1,7 @@
 "use client";
 import { Envelope, Globe, ShieldCheck } from "@phosphor-icons/react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -32,26 +33,61 @@ function useHealth() {
   return healthy;
 }
 
-const LINK = "inline-flex items-center gap-1.5 transition-colors hover:text-brand-ink";
+/** Whether page content continues below the footer (so it can cast a soft shadow upwards). */
+function useMoreBelow() {
+  const pathname = usePathname();
+  const [more, setMore] = useState(false);
+  useEffect(() => {
+    const area = document.getElementById("app-scroll");
+    if (!area) {
+      return;
+    }
+    const update = () => setMore(area.scrollTop + area.clientHeight < area.scrollHeight - 4);
+    update();
+    area.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    // Pages grow after their data loads: watch the content's size too.
+    const observer = new ResizeObserver(update);
+    const main = area.querySelector("main");
+    if (main) {
+      observer.observe(main);
+    }
+    return () => {
+      area.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      observer.disconnect();
+    };
+  }, [pathname]);
+  return more;
+}
 
-/** The footer at the end of every staff page: company, system status and help links. */
+const LINK = "inline-flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-brand-ink";
+
+/**
+ * The footer, pinned to the bottom of the screen like the top bar (frosted glass over the page
+ * scrolling underneath): company, system status and help links.
+ */
 export function Footer() {
   const year = new Date().getFullYear();
   const healthy = useHealth();
+  const moreBelow = useMoreBelow();
   return (
-    <footer className="border-t border-[var(--shell-border)] bg-[var(--shell-bg)] px-4 py-4 sm:px-6 lg:px-8">
-      <div className="mx-auto flex w-full max-w-[1480px] flex-col items-center justify-between gap-3 text-xs text-zinc-600 md:flex-row dark:text-zinc-400">
-        <div className="flex items-center gap-2.5">
+    <footer
+      data-more={moreBelow}
+      className="app-bar app-footbar sticky bottom-0 z-20 flex h-11 shrink-0 items-center border-t border-[var(--shell-border)] px-3 text-xs text-zinc-600 md:h-12 md:px-6 lg:px-8 dark:text-zinc-400"
+    >
+      <div className="flex w-full min-w-0 items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-2.5">
           <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-[var(--shell-border)] bg-[#ffffff]">
             <img src="/brand/mark.png" alt="" className="h-4 w-auto" />
           </span>
-          <span>
+          <span className="truncate">
             <span className="font-semibold text-zinc-800 dark:text-zinc-200">Swiss Properties L.L.C</span>
-            {` · © ${year} · All rights reserved`}
+            <span className="hidden sm:inline">{` · © ${year} · All rights reserved`}</span>
           </span>
         </div>
-        <nav aria-label="Footer" className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-          <Link href="/reports" className={LINK}>
+        <nav aria-label="Footer" className="flex shrink-0 items-center gap-x-5">
+          <Link href="/reports" className={LINK} title={healthy === false ? "System issue detected" : "All systems operational"}>
             <span
               aria-hidden="true"
               className={cn(
@@ -59,9 +95,10 @@ export function Footer() {
                 healthy === null ? "bg-zinc-300 dark:bg-zinc-600" : healthy ? "bg-emerald-500" : "bg-red-500",
               )}
             />
-            {healthy === false ? "System issue detected" : "All systems operational"}
+            <span className="hidden md:inline">{healthy === false ? "System issue detected" : "All systems operational"}</span>
+            <span className="md:hidden">{healthy === false ? "Issue" : "Online"}</span>
           </Link>
-          <Link href="/audit" className={LINK}>
+          <Link href="/audit" className={cn(LINK, "hidden lg:inline-flex")}>
             <ShieldCheck className="h-3.5 w-3.5" />
             Security & audit
           </Link>
@@ -69,7 +106,7 @@ export function Footer() {
             <Envelope className="h-3.5 w-3.5" />
             Support
           </a>
-          <a href="https://www.swissproperties.ae" target="_blank" rel="noreferrer" className={LINK}>
+          <a href="https://www.swissproperties.ae" target="_blank" rel="noreferrer" className={cn(LINK, "hidden xl:inline-flex")}>
             <Globe className="h-3.5 w-3.5" />
             swissproperties.ae
           </a>

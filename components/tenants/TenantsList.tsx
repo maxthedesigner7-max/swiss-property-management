@@ -461,7 +461,7 @@ export function TenantsList() {
         </AnimateIn>
       )}
       {I.size > 0 && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2">
+        <div className="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2">
           {Y && (
             <div
               className={`flex items-center gap-3 px-4 py-2 rounded-lg text-sm font-medium shadow-md border ${Y.failed === 0 ? "bg-emerald-50 border-emerald-200 text-emerald-800" : Y.sent === 0 ? "bg-red-50 border-red-200 text-red-800" : "bg-amber-50 border-amber-200 text-amber-800"}`}

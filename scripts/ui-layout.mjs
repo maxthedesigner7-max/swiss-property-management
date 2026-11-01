@@ -19,6 +19,12 @@ await lp.click('button[type="submit"]');
 await lp.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 15000 }).catch(() => {});
 await login.addCookies([{ name: "active-brand", value: "SWISS_PROPERTIES", url: BASE }]);
 const state = await login.storageState();
+// The footer is pinned to the bottom of the screen (like the top bar), even on long pages.
+const footerOnScreen = (page) => page.evaluate(() => {
+  const box = document.querySelector("footer").getBoundingClientRect();
+  return { top: Math.round(box.top), bottom: Math.round(box.bottom), screen: window.innerHeight };
+});
+const footerVisible = (f) => f.top < f.screen && f.bottom <= f.screen + 1 && f.bottom - f.top >= 40;
 const results = [];
 const check = (name, ok, info = "") => { results.push(ok); console.log(`${ok ? "PASS" : "FAIL"}  ${name}${info ? "  — " + info : ""}`); };
 
@@ -54,6 +60,8 @@ check("phone: choosing a page navigates and closes the menu", p.url().endsWith("
 await shot(p, "m-payments");
 const payOverflow = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 check("phone: no sideways scrolling on payments", payOverflow <= 0, `overflow ${payOverflow}px`);
+const phoneFooter = await footerOnScreen(p);
+check("phone: footer visible without scrolling", footerVisible(phoneFooter), JSON.stringify(phoneFooter));
 await p.getByRole("button", { name: "Notifications" }).click();
 await p.waitForTimeout(300);
 const panel = await p.locator("text=Notifications").last().boundingBox();
@@ -87,6 +95,11 @@ for (const [width, height] of [[1440, 900], [1366, 768], [1280, 720]]) {
   const nav = await d.evaluate(() => { const n = document.querySelector("aside nav"); return { content: n.scrollHeight, visible: n.clientHeight }; });
   check(`desktop ${width}×${height}: whole sidebar menu fits`, nav.content <= nav.visible + 1, JSON.stringify(nav));
 }
+await d.setViewportSize({ width: 1440, height: 900 });
+await d.goto(BASE + "/payments", { waitUntil: "networkidle" });
+await d.waitForTimeout(500);
+const deskFooter = await footerOnScreen(d);
+check("desktop: footer visible without scrolling on a long page", footerVisible(deskFooter), JSON.stringify(deskFooter));
 await browser.close();
 const passed = results.filter(Boolean).length;
 console.log(`\n${passed}/${results.length} layout checks passed`);

@@ -256,7 +256,7 @@ function ExportButton() {
 }
 
 /** Avatar, name and role; opens a menu with account settings and sign-out. */
-function AccountMenu() {
+export function AccountMenu() {
   const { data } = useSession();
   const name = data?.user?.name ?? "User";
   const role = data?.user?.role ? data.user.role.charAt(0) + data.user.role.slice(1).toLowerCase() : "";
