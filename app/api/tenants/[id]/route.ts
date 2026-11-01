@@ -11,7 +11,7 @@ import { withErrorHandler } from "@/lib/api-handler";
 const w = z.object({
   firstName: z.string().min(1).optional(),
   lastName: z.string().min(1).optional(),
-  email: z.string().email().optional().nullable(),
+  email: z.string().trim().toLowerCase().email().optional().nullable(),
   phone: z.string().optional().nullable(),
   dateOfBirth: z.string().optional().nullable(),
   nationalId: z.string().optional().nullable(),

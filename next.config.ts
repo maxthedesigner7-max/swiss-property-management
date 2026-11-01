@@ -21,7 +21,9 @@ const nextConfig: NextConfig = {
   // optimizer endpoint (/_next/image) off removes a frequent source of security advisories.
   images: { unoptimized: true },
   typescript: {
-    // The reconstructed code is untyped JavaScript in .ts/.tsx files; see RECONSTRUCTION.md.
+    // Kept off until the reconstructed files are typed: the codebase still carries the
+    // reconstruction-era types (see the "Reconstructed from the production build" headers).
+    // Turn off temporarily to surface real type errors during refactors.
     ignoreBuildErrors: true,
   },
   async headers() {

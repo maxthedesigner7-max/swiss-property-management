@@ -30,7 +30,7 @@ export const POST = withErrorHandler(async function POST(e) {
   if (!c || !c.portalPassword || !(await bcrypt.compare(password, c.portalPassword))) {
     return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
   }
-  const p = await signOwnerToken(c.id);
+  const p = await signOwnerToken(c.id, c.sessionVersion);
   const h = NextResponse.json({
     owner: {
       id: c.id,

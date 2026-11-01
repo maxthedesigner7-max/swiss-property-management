@@ -17,7 +17,13 @@ export function withErrorHandler<Args extends any[]>(handler: (...args: Args) =>
           return NextResponse.json({ error: "Record not found" }, { status: 404 });
         }
         if (error.code === "P2002") {
-          return NextResponse.json({ error: "A record with this value already exists" }, { status: 409 });
+          const target = Array.isArray(error.meta?.target)
+            ? error.meta.target.join(",")
+            : String(error.meta?.target ?? "");
+          return NextResponse.json(
+            { error: target.includes("email") ? "Email already in use" : "A record with this value already exists" },
+            { status: 409 },
+          );
         }
         if (error.code === "P2003") {
           return NextResponse.json({ error: "Related record not found" }, { status: 400 });

@@ -129,8 +129,9 @@ export interface PaymentChange {
  * The amountPaid and paidDate a payment should end up with after `change`.
  * PAID stores the full amount; PARTIAL keeps or takes the amount received;
  * PENDING and OVERDUE mean nothing was received, so they clear both (setting a
- * paid payment back to unpaid removes the money recorded on it). A payment that
- * becomes PAID, or whose part payment changes, without a paid date is dated `now`.
+ * paid payment back to unpaid removes the money recorded on it). `paidDate` is
+ * the date the first money arrived and is kept when later instalments complete
+ * the payment, so a partial receipt never migrates to a later reporting month.
  * Throws PaymentAmountError with a user-facing message.
  */
 export function resolvePaymentChange(current: PaymentState, change: PaymentChange, now = new Date()) {
@@ -143,9 +144,7 @@ export function resolvePaymentChange(current: PaymentState, change: PaymentChang
   });
   let paidDate: Date | null = null;
   if (status === "PAID" || status === "PARTIAL") {
-    const newlyReceived =
-      status !== current.status || (status === "PARTIAL" && toFils(amountPaid) !== toFils(current.amountPaid));
-    paidDate = change.paidDate ?? (newlyReceived ? now : (current.paidDate ?? now));
+    paidDate = change.paidDate ?? current.paidDate ?? now;
   }
   return { status, amount, amountPaid, paidDate };
 }

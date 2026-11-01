@@ -1,5 +1,6 @@
 import type { VatTreatment } from "@prisma/client";
 import { getCompany } from "@/lib/company";
+import { csvCell } from "@/lib/csv";
 import { prisma } from "@/lib/prisma";
 import { issueDueTaxInvoices } from "@/lib/tax-documents";
 import { VAT_BRAND, returnDueDate, suggestVatTreatment, vatActiveOn } from "@/lib/vat";
@@ -282,10 +283,7 @@ export async function leasesToReview() {
 
 /** CSV of the return (boxes, then the invoices and credit notes behind them). */
 export function vatReturnCsv(data: Awaited<ReturnType<typeof buildVatReturn>>) {
-  const cell = (value: unknown) => {
-    const text = value == null ? "" : String(value);
-    return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
-  };
+  const cell = csvCell;
   const money = (value: number) => value.toFixed(2);
   const day = (iso: string) => iso.slice(0, 10);
   const lines: string[][] = [

@@ -7,17 +7,8 @@ import { BUCKET_LABELS, bucketArrears } from "@/lib/arrears";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { arrearsWhere, balanceOf } from "@/lib/payments";
+import { toCsv } from "@/lib/csv";
 import { prisma } from "@/lib/prisma";
-function m(e) {
-  if (e == null) {
-    return "";
-  }
-  const t = String(e);
-  return t.includes(",") || t.includes('"') || t.includes("\n") ? `"${t.replace(/"/g, '""')}"` : t;
-}
-function h(...e) {
-  return e.map(m).join(",");
-}
 export const GET = withErrorHandler(async (e) => {
   if (!(await getServerSession(authOptions))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -71,18 +62,8 @@ export const GET = withErrorHandler(async (e) => {
     now,
   );
   if (i === "csv") {
-    const e = h(
-      "Tenant",
-      "Property",
-      "Unit",
-      "Due date",
-      "Days overdue",
-      "Aging bucket",
-      "Status",
-      "Outstanding (AED)",
-    );
     const t = f.rows.map((e) =>
-      h(
+      [
         e.tenantName,
         e.propertyName,
         e.unitNumber,
@@ -91,9 +72,12 @@ export const GET = withErrorHandler(async (e) => {
         BUCKET_LABELS[e.bucket],
         e.status,
         e.outstanding.toFixed(2),
-      ),
+      ] as Array<string | number>,
     );
-    const n = [e, ...t].join("\n");
+    const n = toCsv([
+      ["Tenant", "Property", "Unit", "Due date", "Days overdue", "Aging bucket", "Status", "Outstanding (AED)"],
+      ...t,
+    ]);
     return new NextResponse(n, {
       status: 200,
       headers: {

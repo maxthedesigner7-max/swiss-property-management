@@ -4,4 +4,3 @@ Disallow: /login
 Disallow: /portal/
 Disallow: /owner/
 Allow: /
-Sitemap: https://yourdomain.com/sitemap.xml

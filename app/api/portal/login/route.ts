@@ -32,7 +32,7 @@ export const POST = withErrorHandler(async function POST(e) {
   if (!p || !p.portalPassword || !(await bcrypt.compare(c, p.portalPassword))) {
     return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
   }
-  const h = await signPortalToken(p.id);
+  const h = await signPortalToken(p.id, p.sessionVersion);
   const f = NextResponse.json({ ok: true });
   f.cookies.set("portal_token", h, {
     httpOnly: true,

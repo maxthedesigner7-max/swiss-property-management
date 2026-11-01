@@ -9,6 +9,7 @@ declare module "next-auth" {
 
   interface User {
     role: Role;
+    sessionVersion?: number;
   }
 }
 
@@ -16,7 +17,8 @@ declare module "next-auth/jwt" {
   interface JWT {
     id?: string;
     role?: Role;
-    /** Set when the account no longer exists; the session is then treated as signed out. */
+    sessionVersion?: number;
+    /** Set when the account no longer exists or its sessions were revoked; treated as signed out. */
     revoked?: boolean;
   }
 }

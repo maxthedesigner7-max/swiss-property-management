@@ -19,6 +19,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { MobileNavButton } from "@/components/layout/MobileNav";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { clearServiceWorkerCaches } from "@/lib/client-cache";
 import { cn, getInitials } from "@/lib/utils";
 
 interface AppNotification {
@@ -256,7 +257,13 @@ export function AccountMenu() {
               Account settings
             </Link>
           </DropdownMenu.Item>
-          <DropdownMenu.Item className={itemClass} onSelect={() => signOut({ callbackUrl: "/login" })}>
+          <DropdownMenu.Item
+            className={itemClass}
+            onSelect={async () => {
+              await clearServiceWorkerCaches();
+              signOut({ callbackUrl: "/login" });
+            }}
+          >
             <SignOut className="h-[18px] w-[18px]" />
             Sign out
           </DropdownMenu.Item>

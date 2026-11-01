@@ -30,6 +30,9 @@ export const PATCH = withErrorHandler(async function PATCH(e) {
     return NextResponse.json({ error: "Current password is incorrect" }, { status: 400 });
   }
   const c = await hash(newPassword, 12);
-  await prisma.tenant.update({ where: { id: r.tenantId }, data: { portalPassword: c } });
+  await prisma.tenant.update({
+    where: { id: r.tenantId },
+    data: { portalPassword: c, sessionVersion: { increment: 1 } },
+  });
   return NextResponse.json({ success: true });
 });

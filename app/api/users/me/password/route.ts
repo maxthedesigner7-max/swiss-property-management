@@ -33,6 +33,9 @@ export const POST = withErrorHandler(async function POST(e) {
     return NextResponse.json({ error: "Current password is incorrect" }, { status: 400 });
   }
   const d = await bcrypt.hash(l.data.newPassword, 12);
-  await prisma.user.update({ where: { id: u.id }, data: { password: d } });
+  await prisma.user.update({
+    where: { id: u.id },
+    data: { password: d, sessionVersion: { increment: 1 } },
+  });
   return NextResponse.json({ success: true });
 });

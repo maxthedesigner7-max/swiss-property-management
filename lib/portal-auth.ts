@@ -8,8 +8,11 @@ if (!portalJwtSecret) {
 }
 const signingKey = new TextEncoder().encode(portalJwtSecret);
 
-export async function signPortalToken(tenantId: string) {
-  return new SignJWT({ tenantId }).setProtectedHeader({ alg: "HS256" }).setExpirationTime("7d").sign(signingKey);
+export async function signPortalToken(tenantId: string, sessionVersion = 0) {
+  return new SignJWT({ tenantId, sessionVersion })
+    .setProtectedHeader({ alg: "HS256" })
+    .setExpirationTime("7d")
+    .sign(signingKey);
 }
 
 /** The tenant logged in to the tenant portal, or null. */
@@ -22,7 +25,12 @@ export async function getPortalSession(): Promise<{ tenantId: string } | null> {
   try {
     const { payload } = await jwtVerify(token, signingKey);
     const tenantId = payload.tenantId as string;
-    if (!(await prisma.tenant.findUnique({ where: { id: tenantId }, select: { id: true } }))) {
+    const tenant = await prisma.tenant.findUnique({
+      where: { id: tenantId },
+      select: { id: true, sessionVersion: true },
+    });
+    // A password change/reset bumps sessionVersion, invalidating every older cookie.
+    if (!tenant || (payload.sessionVersion ?? 0) !== tenant.sessionVersion) {
       return null;
     }
     return { tenantId };

@@ -8,8 +8,11 @@ if (!ownerJwtSecret) {
 }
 const signingKey = new TextEncoder().encode(ownerJwtSecret);
 
-export async function signOwnerToken(ownerId: string) {
-  return new SignJWT({ ownerId }).setProtectedHeader({ alg: "HS256" }).setExpirationTime("7d").sign(signingKey);
+export async function signOwnerToken(ownerId: string, sessionVersion = 0) {
+  return new SignJWT({ ownerId, sessionVersion })
+    .setProtectedHeader({ alg: "HS256" })
+    .setExpirationTime("7d")
+    .sign(signingKey);
 }
 
 /** The property owner logged in to the investor portal, or null. */
@@ -22,7 +25,11 @@ export async function getOwnerSession(): Promise<{ ownerId: string } | null> {
   try {
     const { payload } = await jwtVerify(token, signingKey);
     const ownerId = payload.ownerId as string;
-    if (!(await prisma.propertyOwner.findUnique({ where: { id: ownerId }, select: { id: true } }))) {
+    const owner = await prisma.propertyOwner.findUnique({
+      where: { id: ownerId },
+      select: { id: true, sessionVersion: true },
+    });
+    if (!owner || (payload.sessionVersion ?? 0) !== owner.sessionVersion) {
       return null;
     }
     return { ownerId };

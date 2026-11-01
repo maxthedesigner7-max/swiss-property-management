@@ -94,7 +94,13 @@ export const authOptions: NextAuthOptions = {
           }
         }
         failedLogins.delete(email);
-        return { id: user.id, email: user.email, name: user.name, role: user.role };
+        return {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: user.role,
+          sessionVersion: user.sessionVersion,
+        };
       },
     }),
   ],
@@ -104,14 +110,19 @@ export const authOptions: NextAuthOptions = {
         token.id = user.id;
         token.name = user.name;
         token.role = user.role;
+        token.sessionVersion = user.sessionVersion;
         return token;
       }
-      // Re-check the account on every use, so a deleted user is signed out at once and a
-      // role change applies without signing in again (the token itself lives for 30 days).
+      // Re-check the account on every use, so a deleted user is signed out at once, a
+      // role change applies without signing in again, and a password reset invalidates
+      // every other session (the token itself lives for 30 days).
       const current = token.id
-        ? await prisma.user.findUnique({ where: { id: token.id }, select: { name: true, role: true } })
+        ? await prisma.user.findUnique({
+            where: { id: token.id },
+            select: { name: true, role: true, sessionVersion: true },
+          })
         : null;
-      if (!current) {
+      if (!current || (token.sessionVersion ?? 0) !== current.sessionVersion) {
         return { revoked: true };
       }
       token.name = current.name;

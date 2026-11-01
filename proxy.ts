@@ -30,6 +30,8 @@ const ru = new Set([
   "/owner/reset-password",
   "/sw.js",
   "/manifest.json",
+  "/portal-manifest.json",
+  "/robots.txt",
 ]);
 const rd = new Set(["SWISS_PROPERTIES", "SWISS_HOMES"]);
 export async function proxy(e) {
@@ -67,7 +69,7 @@ export async function proxy(e) {
           ? (ra.set(key, { count: 1, resetAt: a + windowMs }),
             ra.size > 1e4 &&
               (ro(a),
-              !(function () {
+              (function () {
                 const e = ra.size - 1e4;
                 if (e <= 0) {
                   return;
@@ -136,8 +138,15 @@ export async function proxy(e) {
     return NextResponse.next();
   }
   const staffToken = await getToken({ req: e, secret: process.env.NEXTAUTH_SECRET });
+  const staffId = staffToken?.id;
+  const account = staffId
+    ? await prisma.user.findUnique({
+        where: { id: staffId },
+        select: { id: true, sessionVersion: true },
+      })
+    : null;
   const accountExists =
-    !!staffToken?.id && !!(await prisma.user.findUnique({ where: { id: staffToken.id }, select: { id: true } }));
+    staffId != null && !!account && (staffToken?.sessionVersion ?? 0) === account.sessionVersion;
   if (!accountExists) {
     const r = e.nextUrl.clone();
     r.pathname = "/login";

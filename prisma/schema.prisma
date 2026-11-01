@@ -17,6 +17,8 @@ model User {
   twoFactorBackupCodes String[] @default([])
   twoFactorEnabled     Boolean  @default(false)
   twoFactorSecret      String?
+  /// Incremented on password change/reset and when an account is disabled, so existing JWTs stop working.
+  sessionVersion       Int      @default(0)
 }
 
 model Property {
@@ -86,7 +88,7 @@ model Tenant {
   brand             Brand                    @default(SWISS_PROPERTIES)
   firstName         String
   lastName          String
-  email             String?
+  email             String?                  @unique
   phone             String?
   dateOfBirth       DateTime?
   nationalId        String?
@@ -95,6 +97,7 @@ model Tenant {
   createdAt         DateTime                 @default(now())
   updatedAt         DateTime                 @updatedAt
   portalPassword    String?
+  sessionVersion    Int                      @default(0)
   emiratesId        String?
   emiratesIdCopy    String?
   nationality       String?
@@ -105,13 +108,12 @@ model Tenant {
   trn               String?
   documents         Document[]
   leases            Lease[]
+  maintenanceRequests MaintenanceRequest[]
   surveys           MaintenanceSurvey[]
   messageThreads    MessageThread[]
   parkingUnits      ParkingUnit[]
   storageUnits      StorageUnit[]
   pushSubscriptions TenantPushSubscription[]
-
-  @@index([email])
 }
 
 model Lease {
@@ -292,6 +294,8 @@ enum CollectionOutcome {
 model MaintenanceRequest {
   id           String              @id @default(cuid())
   unitId       String
+  /// The tenant who reported the request. Null for staff-created requests and legacy rows.
+  tenantId     String?
   title        String
   description  String?
   priority     Priority            @default(MEDIUM)
@@ -307,11 +311,13 @@ model MaintenanceRequest {
   vendorId     String?
   documents    Document[]
   unit         Unit                @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  tenant       Tenant?             @relation(fields: [tenantId], references: [id], onDelete: SetNull)
   vendor       Vendor?             @relation(fields: [vendorId], references: [id])
   survey       MaintenanceSurvey?
   workOrders   WorkOrder[]
 
   @@index([unitId])
+  @@index([tenantId])
   @@index([status])
   @@index([vendorId])
   @@index([status, priority])
@@ -341,6 +347,7 @@ model Document {
   @@index([leaseId])
   @@index([paymentId])
   @@index([maintenanceId])
+  @@index([fileKey])
 }
 
 model Expense {
@@ -659,6 +666,7 @@ model PropertyOwner {
   phone          String?
   company        String?
   portalPassword String?
+  sessionVersion Int             @default(0)
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
   properties     OwnerProperty[]

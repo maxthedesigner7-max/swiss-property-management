@@ -35,11 +35,17 @@ fi
 if [[ "${1:-}" != "--no-build" ]]; then
   echo "→ Building $(git describe --always --dirty)"
   npm run build
-  cp -r .next/static .next/standalone/.next/
-  cp -rn public .next/standalone/
   git describe --always --dirty > .next/standalone/BUILD_INFO
 fi
 [[ -f .next/standalone/server.js ]] || { echo "No build found; run without --no-build" >&2; exit 1; }
+
+# Sync on every start, not only after a build: --no-build used to serve whatever
+# static files happened to be in the standalone folder, and `cp -rn` never
+# replaced changed files such as sw.js.
+echo "→ Syncing static assets"
+rm -rf .next/standalone/.next/static .next/standalone/public
+cp -r .next/static .next/standalone/.next/static
+cp -r public .next/standalone/public
 
 # Uploaded documents are saved under <working dir>/private/uploads. Keep them in the project's
 # private/ folder rather than inside the build, which every rebuild replaces.

@@ -2,7 +2,7 @@ import webpush from "web-push";
 import { prisma } from "@/lib/prisma";
 
 // Inlined at build time from NEXT_PUBLIC_VAPID_PUBLIC_KEY in the production build.
-const VAPID_PUBLIC_KEY = "BEQVgoUwoKIcIU5GRUjf7FO1rb1YuGht24wzPy9gh-QhWbxRjLp6iqFA_byYHwhmjlMXP6JzBaFRTnvECWUeQA0";
+const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY;
 const VAPID_SUBJECT = process.env.VAPID_SUBJECT ?? "mailto:info@swissproperties.ae";
 

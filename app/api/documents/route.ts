@@ -4,6 +4,7 @@ import { z } from "zod";
 import { withErrorHandler } from "@/lib/api-handler";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
+import { isSafeDocumentUrl } from "@/lib/document-url";
 import { prisma } from "@/lib/prisma";
 
 const SERVE_PATH = "/api/documents/serve/";
@@ -22,7 +23,11 @@ function uploadedFileName(url: string) {
 
 const documentSchema = z.object({
   name: z.string().min(1),
-  url: z.string().min(1),
+  url: z
+    .string()
+    .trim()
+    .min(1)
+    .refine(isSafeDocumentUrl, "Document links must be a same-site path or an HTTPS URL"),
   type: z.enum(["LEASE", "RECEIPT", "PHOTO", "INSPECTION", "CONTRACT", "OTHER"]),
   size: z.number().int().optional().nullable(),
   tenantId: z.string().optional().nullable(),

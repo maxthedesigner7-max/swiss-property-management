@@ -19,6 +19,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { clearServiceWorkerCaches } from "@/lib/client-cache";
 function Z(e) {
   return `AED ${e.toLocaleString("en-AE", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
 }
@@ -59,6 +60,7 @@ export function OwnerDashboard() {
   const [J, W] = useState(false);
   const [G, Y] = useState("PENDING");
   async function q() {
+    await clearServiceWorkerCaches();
     await fetch("/api/owner/logout", { method: "POST" });
     e.push("/owner/login");
   }

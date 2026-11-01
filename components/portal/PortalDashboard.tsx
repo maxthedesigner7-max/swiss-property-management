@@ -40,6 +40,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { clearServiceWorkerCaches } from "@/lib/client-cache";
 function W() {
   const [e, r] = useState(null);
   const [s, l] = useState(false);
@@ -108,6 +109,7 @@ function W() {
   );
 }
 const K = "push_banner_dismissed";
+const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 function CX() {
   const [e, r] = useState("default");
   const [s, l] = useState(false);
@@ -132,24 +134,27 @@ function CX() {
     o(true);
   }
   async function x() {
+    if (!VAPID_PUBLIC_KEY) {
+      return;
+    }
     i(true);
     try {
       const e = await navigator.serviceWorker.ready;
       const t = (
         await e.pushManager.subscribe({
           userVisibleOnly: true,
-          applicationServerKey: (function (e) {
-            const t = "=".repeat((4 - (e.length % 4)) % 4);
-            const a = (e + t).replace(/-/g, "+").replace(/_/g, "/");
-            const r = window.atob(a);
-            const s = new Uint8Array(r.length);
-            for (let e = 0; e < r.length; ++e) {
-              s[e] = r.charCodeAt(e);
-            }
-            return s.buffer;
-          })(
-            "BEQVgoUwoKIcIU5GRUjf7FO1rb1YuGht24wzPy9gh-QhWbxRjLp6iqFA_byYHwhmjlMXP6JzBaFRTnvECWUeQA0",
-          ),
+          applicationServerKey: VAPID_PUBLIC_KEY
+            ? (function (e) {
+                const t = "=".repeat((4 - (e.length % 4)) % 4);
+                const a = (e + t).replace(/-/g, "+").replace(/_/g, "/");
+                const r = window.atob(a);
+                const s = new Uint8Array(r.length);
+                for (let e = 0; e < r.length; ++e) {
+                  s[e] = r.charCodeAt(e);
+                }
+                return s.buffer;
+              })(VAPID_PUBLIC_KEY)
+            : (undefined as unknown as ArrayBuffer),
         })
       ).toJSON();
       await fetch("/api/portal/push", {
@@ -1555,6 +1560,7 @@ function CES() {
     })();
   }, [e]);
   const H = async () => {
+    await clearServiceWorkerCaches();
     await fetch("/api/portal/logout", { method: "POST" });
     e.push("/portal/login");
   };

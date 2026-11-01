@@ -5,17 +5,14 @@ import { NextResponse } from "next/server";
 import { authOptions } from "@/lib/auth";
 import { getActiveBrand } from "@/lib/brand";
 import { receivedBetweenWhere, receivedOf } from "@/lib/payments";
+import { csvCell } from "@/lib/csv";
 import { prisma } from "@/lib/prisma";
 import { withErrorHandler } from "@/lib/api-handler";
-function d(e) {
-  if (e == null) {
-    return "";
-  }
-  const t = String(e);
-  return t.includes(",") || t.includes('"') || t.includes("\n") ? `"${t.replace(/"/g, '""')}"` : t;
+function d(e: unknown) {
+  return csvCell(e);
 }
-function p(...e) {
-  return e.map(d).join(",");
+function p(...e: unknown[]) {
+  return e.map((c) => csvCell(c)).join(",");
 }
 export const GET = withErrorHandler(async function GET(e) {
   if (!(await getServerSession(authOptions))) {

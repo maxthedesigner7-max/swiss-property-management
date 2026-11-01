@@ -105,7 +105,9 @@ export async function recordMoneyReceived(
         data: {
           status,
           amountPaid: (toFils(receivedOf(payment)) + appliedFils) / 100,
-          paidDate: money.paidDate,
+          // Keep the date the first money arrived. Overwriting this on every
+          // instalment moved earlier receipts into the month of the last one.
+          paidDate: payment.paidDate ?? money.paidDate,
           method: money.method,
         },
       });

@@ -1,15 +1,41 @@
+import { randomBytes } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcryptjs";
 
-const adapter = new PrismaPg({
-  connectionString:
-    process.env.DATABASE_URL ??
-    "postgresql://maxthedesigner@localhost:5432/swiss_property_db?schema=public",
-});
+const connectionString =
+  process.env.DATABASE_URL ??
+  "postgresql://maxthedesigner@localhost:5432/swiss_property_db?schema=public";
+const adapter = new PrismaPg({ connectionString });
 const prisma = new PrismaClient({ adapter });
 
+/**
+ * This script deletes every core record before inserting demo data. Running it
+ * against a shared or production database is never safe, so require an explicit
+ * opt-in whenever the connection is not clearly local.
+ */
+function assertSafeToSeed() {
+  const isProduction =
+    process.env.NODE_ENV === "production" || process.env.VERCEL_ENV === "production";
+  const isLocal = /@(localhost|127\.0\.0\.1|\[::1\])(?::|\/)/.test(connectionString);
+  const destructiveAllowed = process.env.SEED_ALLOW_DESTRUCTIVE === "1";
+
+  if ((isProduction || !isLocal) && !destructiveAllowed) {
+    console.error(
+      "Refusing to seed: this script deletes all data and the database is not local.\n" +
+        "Set SEED_ALLOW_DESTRUCTIVE=1 only if you are certain you want to wipe it.",
+    );
+    process.exit(1);
+  }
+
+  if (isProduction && !process.env.SEED_ADMIN_PASSWORD) {
+    console.error("Refusing to seed production without SEED_ADMIN_PASSWORD.");
+    process.exit(1);
+  }
+}
+
 async function main() {
+  assertSafeToSeed();
   console.log("🌱 Seeding database...");
 
   // Clean up
@@ -22,12 +48,12 @@ async function main() {
   await prisma.property.deleteMany();
   await prisma.user.deleteMany();
 
-  // Users
-  // CHANGE BEFORE PRODUCTION — set SEED_ADMIN_PASSWORD env var to override the default password
-  const hashedPassword = await bcrypt.hash(
-    process.env.SEED_ADMIN_PASSWORD ?? "CHANGE_ME_IN_PRODUCTION", // CHANGE BEFORE PRODUCTION
-    12
-  );
+  // Users. Never fall back to a published password: generate one and print it once.
+  const seedPassword = process.env.SEED_ADMIN_PASSWORD ?? randomBytes(12).toString("base64url");
+  if (!process.env.SEED_ADMIN_PASSWORD) {
+    console.warn("⚠️  SEED_ADMIN_PASSWORD is not set; generated a random password for this run.");
+  }
+  const hashedPassword = await bcrypt.hash(seedPassword, 12);
   await prisma.user.create({
     data: {
       email: "admin@swissproperties.net",
@@ -41,11 +67,7 @@ async function main() {
     data: {
       email: "manager@swissproperties.net",
       name: "Maria Al Hamdan",
-      // CHANGE BEFORE PRODUCTION — set SEED_ADMIN_PASSWORD env var or replace this password
-      password: await bcrypt.hash(
-        process.env.SEED_ADMIN_PASSWORD ?? "CHANGE_ME_IN_PRODUCTION", // CHANGE BEFORE PRODUCTION
-        12
-      ),
+      password: hashedPassword,
       role: "MANAGER",
     },
   });
@@ -293,9 +315,9 @@ async function main() {
 
   console.log("\n🎉 Seed complete!");
   console.log("\n📋 Demo credentials:");
-  console.log("   Admin: admin@swissproperties.net / [password set via SEED_ADMIN_PASSWORD or CHANGE_ME_IN_PRODUCTION]");
-  console.log("   Manager: manager@swissproperties.net / [password set via SEED_ADMIN_PASSWORD or CHANGE_ME_IN_PRODUCTION]");
-  console.log("\n⚠️  CHANGE BEFORE PRODUCTION — set SEED_ADMIN_PASSWORD env var before seeding.");
+  console.log(`   Admin: admin@swissproperties.net / ${seedPassword}`);
+  console.log(`   Manager: manager@swissproperties.net / ${seedPassword}`);
+  console.log("\n⚠️  Change these passwords after signing in.");
 }
 
 main()

@@ -30,18 +30,20 @@ export const POST = withErrorHandler(async function POST(e) {
   }
   const p = await bcrypt.hash(password, 12);
   if (portal === "ADMIN") {
-    await prisma.user.update({ where: { id: u.entityId }, data: { password: p } });
-  } else {
-    if (portal === "TENANT") {
-      await prisma.tenant.update({ where: { id: u.entityId }, data: { portalPassword: p } });
-    } else {
-      if (portal === "OWNER") {
-        await prisma.propertyOwner.update({
-          where: { id: u.entityId },
-          data: { portalPassword: p },
-        });
-      }
-    }
+    await prisma.user.update({
+      where: { id: u.entityId },
+      data: { password: p, sessionVersion: { increment: 1 } },
+    });
+  } else if (portal === "TENANT") {
+    await prisma.tenant.update({
+      where: { id: u.entityId },
+      data: { portalPassword: p, sessionVersion: { increment: 1 } },
+    });
+  } else if (portal === "OWNER") {
+    await prisma.propertyOwner.update({
+      where: { id: u.entityId },
+      data: { portalPassword: p, sessionVersion: { increment: 1 } },
+    });
   }
   await prisma.passwordResetToken.update({ where: { id: u.id }, data: { usedAt: new Date() } });
   return NextResponse.json({ ok: true });
