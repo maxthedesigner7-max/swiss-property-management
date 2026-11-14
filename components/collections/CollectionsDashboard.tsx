@@ -16,7 +16,41 @@ const d = {
   d61_90: "bg-[var(--viz-age-3)]",
   d90_plus: "bg-[var(--viz-age-4)]",
 };
-export function CollectionsDashboard({ initialArrears, initialRisk } = {}) {
+export type ArrearsBucket = { key: string; label: string; amount: number; count: number };
+export type ArrearsReport = {
+  buckets: ArrearsBucket[];
+  totalOutstanding: number;
+  totalCount: number;
+  byTenant: Array<{
+    tenantId: string;
+    tenantName: string;
+    amount: number;
+    count: number;
+    oldestDaysOverdue: number;
+  }>;
+};
+export type RiskTier = "HIGH" | "MEDIUM" | "LOW";
+export type RiskReport = {
+  summary: { HIGH: number; MEDIUM: number; LOW: number };
+  total: number;
+  data: Array<{
+    leaseId: string;
+    tenant: { name: string };
+    property: string;
+    unitNumber: string;
+    tier: RiskTier;
+    score: number;
+    factors: Array<{ label: string }>;
+    overdueAmount: number;
+  }>;
+};
+export function CollectionsDashboard({
+  initialArrears,
+  initialRisk,
+}: {
+  initialArrears?: ArrearsReport | null;
+  initialRisk?: RiskReport | null;
+} = {}) {
   const l = !!(initialArrears && initialRisk);
   const [c, o] = useState("arrears");
   const [x, m] = useState(initialArrears ?? null);
@@ -109,7 +143,7 @@ export function CollectionsDashboard({ initialArrears, initialRisk } = {}) {
                         <div
                           className={`h-full rounded ${d[e.key] ?? "bg-zinc-400"}`}
                           style={{
-                            width: `${Math.max(4 * (e.amount > 0), (e.amount / z) * 100)}%`,
+                            width: `${Math.max(e.amount > 0 ? 4 : 0, (e.amount / z) * 100)}%`,
                           }}
                         />
                       </div>
