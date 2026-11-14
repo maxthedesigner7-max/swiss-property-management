@@ -37,6 +37,7 @@ import {
 } from "@/components/ui/select";
 import { StatTile } from "@/components/ui/stat-tile";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { toCsv } from "@/lib/csv";
 import { fetchAllPayments } from "@/lib/fetch-all-payments";
 import { balanceOf, isOverdue, receivedOf, sumMoney } from "@/lib/payments";
 import { formatCurrency, formatDate, getInitials } from "@/lib/utils";
@@ -447,7 +448,7 @@ export function PaymentsList() {
                 t.method ?? "",
               ]);
             }
-            const t = e.map((e) => e.map((e) => `"${e.replace(/"/g, '""')}"`).join(",")).join("\n");
+            const t = toCsv(e);
             const a = document.createElement("a");
             a.href = URL.createObjectURL(new Blob([t], { type: "text/csv" }));
             a.download = "payments.csv";

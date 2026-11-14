@@ -19,6 +19,7 @@ import {
 import Link from "next/link";
 import { type ReactNode, useEffect, useState } from "react";
 import { AnimateIn } from "@/components/ui/animate-in";
+import { toCsv } from "@/lib/csv";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -172,7 +173,7 @@ export function TenantsList() {
         a ? "Active" : "No Lease",
       ]);
     }
-    const l = t.map((e) => e.map((e) => `"${e.replace(/"/g, '""')}"`).join(",")).join("\n");
+    const l = toCsv(t);
     const n = document.createElement("a");
     n.href = URL.createObjectURL(new Blob([l], { type: "text/csv" }));
     n.download = e && e.size > 0 ? "tenants-selected.csv" : "tenants.csv";

@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import type { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { authenticator } from "otplib";
+import { clientKeyFromIp } from "@/lib/client-key";
 import { prisma } from "@/lib/prisma";
 
 // Brute-force protection: after 5 failed logins for an email, or from one IP, within
@@ -58,10 +59,10 @@ export const authOptions: NextAuthOptions = {
         if (!credentials?.email || !credentials?.password) {
           return null;
         }
-        const email = credentials.email.toLowerCase();
-        const clientIp =
-          request?.headers?.["x-forwarded-for"]?.split(",")[0]?.trim() ?? request?.headers?.["x-real-ip"] ?? "unknown";
-        const ipKey = `ip:${clientIp}`;
+        // Normalised the way findUserByEmail matches, so " Name@x.com" can't open a fresh
+        // lockout bucket for the same account.
+        const email = credentials.email.trim().toLowerCase();
+        const ipKey = `ip:${clientKeyFromIp(request?.headers?.["x-real-ip"])}`;
         if (isLoginBlocked(email) || isLoginBlocked(ipKey)) {
           throw Error("TOO_MANY_ATTEMPTS");
         }

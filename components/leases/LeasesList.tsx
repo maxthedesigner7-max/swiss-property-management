@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/select";
 import { StatTile } from "@/components/ui/stat-tile";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { toCsv } from "@/lib/csv";
 import { formatCurrency, formatDate } from "@/lib/utils";
 function j(e) {
   return `${e.tenant.firstName} ${e.tenant.lastName}`;
@@ -277,7 +278,7 @@ export function LeasesList() {
                 a.depositAmount ? String(Number(a.depositAmount)) : "",
               ]);
             }
-            const a = e.map((e) => e.map((e) => `"${e.replace(/"/g, '""')}"`).join(",")).join("\n");
+            const a = toCsv(e);
             const t = document.createElement("a");
             t.href = URL.createObjectURL(new Blob([a], { type: "text/csv" }));
             t.download = "leases.csv";
